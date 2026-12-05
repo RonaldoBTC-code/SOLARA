@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&amp;family=IBM+Plex+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: #f2ebe6; }
+    html { scroll-behavior: smooth; }
+    a { color: #2c2c2c; text-decoration: none; }
+    a:hover { color: #000000; }
+    ::selection { background: #6C49CB; color: #f2ebe6; }
+    button { transition: transform 140ms cubic-bezier(0.23,1,0.32,1); }
+    button:active { transform: scale(0.97); }
+    header a:active, [style*="btnDark"]:active { transform: scale(0.97); }
+    @keyframes sunspin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes sunheat { 0%, 100% { opacity: 0.65; } 50% { opacity: 1; } }
+    @keyframes radiate { 0%, 100% { transform: scale(1); opacity: 0.07; } 50% { transform: scale(1.07); opacity: 0.12; } }
+    @keyframes bandpulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  </style>
+</helmet>
+<div style="background:#f2ebe6; color:#2c2c2c; font-family:'IBM Plex Sans', system-ui, sans-serif; -webkit-font-smoothing:antialiased; overflow-x:hidden;">
+
+  <!-- ===== AMANECER · la luz nace del logo SOLARA del pie ===== -->
+  <div data-sky style="position:fixed; inset:0; z-index:5; overflow:hidden; pointer-events:none;" aria-hidden="true">
+    <div data-sunwrap style="position:absolute; left:0; top:0; transform:translate(-9999px,-9999px); transform-origin:center center; opacity:0; mix-blend-mode:screen; filter:blur(3px); will-change:transform,opacity;">
+      <div data-glow style="position:absolute; left:-190px; top:-190px; width:380px; height:380px; border-radius:50%; color:#6C49CB; background:radial-gradient(circle at center, currentColor 0%, transparent 60%); opacity:0.45;"></div>
+      <svg data-rayssvg width="780" height="780" viewBox="-390 -390 780 780" fill="none" style="position:absolute; left:-390px; top:-390px; overflow:visible; color:#6C49CB;">
+        <g stroke="currentColor" stroke-width="3" stroke-linecap="round">
+          <line x1="0" y1="-26" x2="0" y2="-150" transform="rotate(0)"></line>
+          <line x1="0" y1="-26" x2="0" y2="-212" transform="rotate(15)"></line>
+          <line x1="0" y1="-26" x2="0" y2="-168" transform="rotate(30)"></line>
+          <line x1="0" y1="-26" x2="0" y2="-232" transform="rotate(45)"></line>
+          <line x1="0" y1="-26" x2="0" y2="-156" transform="rotate(60)"></line>
+          <line x1="0" y1="-26" x2="0" y2="-204" transform="rotate(75)"></line>
+          <line x1="0" y1="-26" x2="0" y2="-150" transform="rotate(90)"></line>
+          <line x1="0" y1="-26" x2="0" y2="-220" transform="rotate(105)"></line>
+          <line x1="0" y1="-26" x2="0" y2="-164" transform="rotate(120)"></line>
+          <line x1="0" y1="-26" x2="0" y2="-228" transform="rotate(135)"></line>
+          <line x1="0" y1="-26" x2="0" y2="-152" transform="rotate(150)"></line>
+          <line x1="0" y1="-26" x2="0" y2="-208" transform="rotate(165)"></line>
+          <line x1="0" y1="-26" x2="0" y2="-150" transform="rotate(180)"></line>
+          <line x1="0" y1="-26" x2="0" y2="-212" transform="rotate(195)"></line>
+          <line x1="0" y1="-26" x2="0" y2="-168" transform="rotate(210)"></line>
+          <line x1="0" y1="-26" x2="0" y2="-232" transform="rotate(225)"></line>
+          <line x1="0" y1="-26" x2="0" y2="-156" transform="rotate(240)"></line>
+          <line x1="0" y1="-26" x2="0" y2="-204" transform="rotate(255)"></line>
+          <line x1="0" y1="-26" x2="0" y2="-150" transform="rotate(270)"></line>
+          <line x1="0" y1="-26" x2="0" y2="-220" transform="rotate(285)"></line>
+          <line x1="0" y1="-26" x2="0" y2="-164" transform="rotate(300)"></line>
+          <line x1="0" y1="-26" x2="0" y2="-228" transform="rotate(315)"></line>
+          <line x1="0" y1="-26" x2="0" y2="-152" transform="rotate(330)"></line>
+          <line x1="0" y1="-26" x2="0" y2="-208" transform="rotate(345)"></line>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <!-- ===== HEADER ===== -->
+  <header style="position:sticky; top:0; z-index:20; background:#f2ebe6; border-bottom:1px solid #000000;">
+    <div style="max-width:1200px; margin:0 auto; padding:14px 20px; display:flex; align-items:center; justify-content:space-between; gap:16px;">
+      <a href="#hero" style="display:inline-flex; align-items:center;"><dc-import name="SolaraLogo" color="{{ uvColor }}" text="#2c2c2c" size="15" hint-size="90px,18px"></dc-import></a>
+      <nav style="display:flex; align-items:center; gap:22px; font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:0.08em; text-transform:uppercase;">
+        <a href="#productos">Productos</a>
+        <a href="#comprar">Comprar</a>
+        <span style="display:inline-flex; align-items:center; gap:7px; border:1px solid #000000; padding:5px 9px;">
+          <span style="width:8px; height:8px; background:{{ hoy.color }}; display:inline-block;"></span>
+          UV {{ hoy.valor }}
+        </span>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===== HERO ===== -->
+  <section id="hero" style="max-width:1200px; margin:0 auto; padding:26px 20px 8px;">
+
+    <!-- switcher -->
+    <sc-if value="{{ showControles }}" hint-placeholder-val="{{ true }}">
+    <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:34px;">
+      <span style="font-family:'IBM Plex Mono', monospace; font-size:10px; letter-spacing:0.14em; text-transform:uppercase; color:#2c2c2c;">Variación de hero</span>
+      <div style="display:flex; gap:-1px;">
+        <button onClick="{{ setHero1 }}" style="{{ tab1 }}">01</button>
+        <button onClick="{{ setHero2 }}" style="{{ tab2 }}">02</button>
+        <button onClick="{{ setHero3 }}" style="{{ tab3 }}">03</button>
+      </div>
+      <span style="font-family:'IBM Plex Mono', monospace; font-size:10px; letter-spacing:0.08em; color:#2c2c2c; opacity:0.6;">{{ heroName }}</span>
+      <span style="width:1px; height:18px; background:#000000; opacity:0.3;"></span>
+      <span style="font-family:'IBM Plex Mono', monospace; font-size:10px; letter-spacing:0.14em; text-transform:uppercase; color:#2c2c2c;">Estado</span>
+      <div style="display:flex;">
+        <button onClick="{{ demoAuto }}" style="{{ dtabAuto }}">En vivo</button>
+        <button onClick="{{ demoLoading }}" style="{{ dtabLoading }}">Cargando</button>
+        <button onClick="{{ demoOk }}" style="{{ dtabOk }}">Concedido</button>
+        <button onClick="{{ demoDenied }}" style="{{ dtabDenied }}">Denegado</button>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- VARIANT 01 — instrumento centrado -->
+    <sc-if value="{{ v1 }}" hint-placeholder-val="{{ true }}">
+      <div style="border:2px solid #000000; padding:clamp(28px,6vw,72px) 20px; display:flex; flex-direction:column; align-items:center; text-align:center; position:relative; overflow:hidden;">
+        <div style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; opacity:{{ sunOpacity }};">
+          <div style="opacity:0.09; animation:radiate 7s ease-in-out infinite;">
+            <svg viewBox="0 0 120 120" width="740" height="740" style="display:block; color:{{ uvColor }}; transform-origin:center; animation:sunspin 90s linear infinite;"><g stroke="currentColor" stroke-width="0.8" stroke-linecap="round"><line x1="60" y1="4" x2="60" y2="26"></line><line x1="60" y1="4" x2="60" y2="26" transform="rotate(30 60 60)"></line><line x1="60" y1="4" x2="60" y2="26" transform="rotate(60 60 60)"></line><line x1="60" y1="4" x2="60" y2="26" transform="rotate(90 60 60)"></line><line x1="60" y1="4" x2="60" y2="26" transform="rotate(120 60 60)"></line><line x1="60" y1="4" x2="60" y2="26" transform="rotate(150 60 60)"></line><line x1="60" y1="4" x2="60" y2="26" transform="rotate(180 60 60)"></line><line x1="60" y1="4" x2="60" y2="26" transform="rotate(210 60 60)"></line><line x1="60" y1="4" x2="60" y2="26" transform="rotate(240 60 60)"></line><line x1="60" y1="4" x2="60" y2="26" transform="rotate(270 60 60)"></line><line x1="60" y1="4" x2="60" y2="26" transform="rotate(300 60 60)"></line><line x1="60" y1="4" x2="60" y2="26" transform="rotate(330 60 60)"></line></g></svg>
+          </div>
+        </div>
+        <div style="position:relative; z-index:1; font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:0.24em; text-transform:uppercase; border-bottom:1px solid #000000; padding-bottom:8px; margin-bottom:clamp(20px,5vw,44px);">Índice UV · {{ lugar }} · Hoy</div>
+        <div style="font-family:'IBM Plex Mono', monospace; font-weight:700; font-size:clamp(120px,34vw,300px); line-height:0.9; letter-spacing:-0.05em; font-variant-numeric:tabular-nums; color:{{ uvColor }};">{{ uvValor }}</div>
+        <div style="position:relative; z-index:1; font-family:'IBM Plex Mono', monospace; font-weight:600; font-size:clamp(14px,4vw,22px); letter-spacing:0.2em; text-transform:uppercase; margin-top:10px;">{{ hoy.nivel }} <span style="opacity:0.45;">/ {{ hoy.nivelEn }}</span></div>
+        <p style="position:relative; z-index:1; max-width:640px; font-size:clamp(15px,4.4vw,19px); line-height:1.5; margin:clamp(26px,6vw,40px) 0 0; text-wrap:pretty;">A 2 850 metros y sobre la línea ecuatorial, Quito recibe una radiación UV que en otras ciudades no existe. SOLARA es protección solar formulada para leer esa cifra y responderle.</p>
+        <div style="position:relative; z-index:1; display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin-top:clamp(24px,5vw,34px);">
+          <a href="#comprar" style="{{ btnDark }}">Ver productos</a>
+          <a href="#quito" style="{{ btnGhost }}">Por qué Quito</a>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- VARIANT 02 — panel dividido -->
+    <sc-if value="{{ v2 }}" hint-placeholder-val="{{ true }}">
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); border:2px solid #000000;">
+        <div style="padding:clamp(26px,5vw,48px); display:flex; flex-direction:column; justify-content:space-between; gap:28px; border-bottom:1px solid #000000;">
+          <div style="font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:0.18em; text-transform:uppercase;">SOLARA — Protección solar de altura</div>
+          <div>
+            <h1 style="font-size:clamp(30px,7vw,52px); line-height:1.02; letter-spacing:-0.03em; font-weight:600; margin:0 0 16px;">El sol de Quito no es el sol de nadie más.</h1>
+            <p style="font-size:clamp(15px,4.4vw,18px); line-height:1.5; margin:0; max-width:44ch; text-wrap:pretty;">Latitud cero, 2 850 m de altitud, UV extremo casi todos los mediodías. Lo medimos, y formulamos para eso.</p>
+          </div>
+          <div style="display:flex; gap:12px; flex-wrap:wrap;">
+            <a href="#comprar" style="{{ btnDark }}">Ver productos</a>
+            <a href="#quito" style="{{ btnGhost }}">Por qué Quito</a>
+          </div>
+        </div>
+        <div style="padding:clamp(26px,5vw,48px); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:6px; border-left:1px solid #000000;">
+          <div style="width:100%; max-width:360px; border:2px solid #000000; padding:22px 18px 18px; position:relative; overflow:hidden;">
+            <div style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; opacity:{{ sunOpacity }};">
+              <div style="opacity:0.09; animation:radiate 7s ease-in-out infinite;">
+                <svg viewBox="0 0 120 120" width="460" height="460" style="display:block; color:{{ uvColor }}; transform-origin:center; animation:sunspin 90s linear infinite;"><g stroke="currentColor" stroke-width="0.8" stroke-linecap="round"><line x1="60" y1="4" x2="60" y2="26"></line><line x1="60" y1="4" x2="60" y2="26" transform="rotate(30 60 60)"></line><line x1="60" y1="4" x2="60" y2="26" transform="rotate(60 60 60)"></line><line x1="60" y1="4" x2="60" y2="26" transform="rotate(90 60 60)"></line><line x1="60" y1="4" x2="60" y2="26" transform="rotate(120 60 60)"></line><line x1="60" y1="4" x2="60" y2="26" transform="rotate(150 60 60)"></line><line x1="60" y1="4" x2="60" y2="26" transform="rotate(180 60 60)"></line><line x1="60" y1="4" x2="60" y2="26" transform="rotate(210 60 60)"></line><line x1="60" y1="4" x2="60" y2="26" transform="rotate(240 60 60)"></line><line x1="60" y1="4" x2="60" y2="26" transform="rotate(270 60 60)"></line><line x1="60" y1="4" x2="60" y2="26" transform="rotate(300 60 60)"></line><line x1="60" y1="4" x2="60" y2="26" transform="rotate(330 60 60)"></line></g></svg>
+              </div>
+            </div>
+            <div style="position:relative; z-index:1; display:flex; justify-content:space-between; font-family:'IBM Plex Mono', monospace; font-size:10px; letter-spacing:0.16em; text-transform:uppercase; border-bottom:1px solid #000000; padding-bottom:9px;"><span>Índice UV · Hoy</span><span>{{ hoy.rango }}</span></div>
+            <div style="font-family:'IBM Plex Mono', monospace; font-weight:700; font-size:clamp(110px,26vw,180px); line-height:0.9; letter-spacing:-0.05em; font-variant-numeric:tabular-nums; color:{{ uvColor }}; padding:16px 0 6px;">{{ uvValor }}</div>
+            <div style="position:relative; z-index:1; font-family:'IBM Plex Mono', monospace; font-weight:600; font-size:13px; letter-spacing:0.18em; text-transform:uppercase;">{{ hoy.nivel }} / {{ hoy.nivelEn }}</div>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- VARIANT 03 — radiómetro dashboard -->
+    <sc-if value="{{ v3 }}" hint-placeholder-val="{{ true }}">
+      <div style="border:2px solid #000000;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding:12px 18px; border-bottom:1px solid #000000; font-family:'IBM Plex Mono', monospace; font-size:10.5px; letter-spacing:0.16em; text-transform:uppercase;">
+          <span>Radiómetro SOLARA</span><span>{{ lugarDetalle }}</span>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr));">
+          <div style="padding:clamp(20px,4vw,40px); display:flex; flex-direction:column; justify-content:center; border-bottom:1px solid #000000; position:relative; overflow:hidden;">
+            <div style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; opacity:{{ sunOpacity }};">
+              <div style="opacity:0.09; animation:radiate 7s ease-in-out infinite;">
+                <svg viewBox="0 0 120 120" width="620" height="620" style="display:block; color:{{ uvColor }}; transform-origin:center; animation:sunspin 90s linear infinite;"><g stroke="currentColor" stroke-width="0.8" stroke-linecap="round"><line x1="60" y1="4" x2="60" y2="26"></line><line x1="60" y1="4" x2="60" y2="26" transform="rotate(30 60 60)"></line><line x1="60" y1="4" x2="60" y2="26" transform="rotate(60 60 60)"></line><line x1="60" y1="4" x2="60" y2="26" transform="rotate(90 60 60)"></line><line x1="60" y1="4" x2="60" y2="26" transform="rotate(120 60 60)"></line><line x1="60" y1="4" x2="60" y2="26" transform="rotate(150 60 60)"></line><line x1="60" y1="4" x2="60" y2="26" transform="rotate(180 60 60)"></line><line x1="60" y1="4" x2="60" y2="26" transform="rotate(210 60 60)"></line><line x1="60" y1="4" x2="60" y2="26" transform="rotate(240 60 60)"></line><line x1="60" y1="4" x2="60" y2="26" transform="rotate(270 60 60)"></line><line x1="60" y1="4" x2="60" y2="26" transform="rotate(300 60 60)"></line><line x1="60" y1="4" x2="60" y2="26" transform="rotate(330 60 60)"></line></g></svg>
+              </div>
+            </div>
+            <div style="position:relative; z-index:1; font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:0.2em; text-transform:uppercase; margin-bottom:6px;">Índice UV / UV index</div>
+            <div style="font-family:'IBM Plex Mono', monospace; font-weight:700; font-size:clamp(140px,40vw,340px); line-height:0.86; letter-spacing:-0.05em; font-variant-numeric:tabular-nums; color:{{ uvColor }};">{{ uvValor }}</div>
+            <div style="position:relative; z-index:1; font-family:'IBM Plex Mono', monospace; font-weight:600; font-size:clamp(14px,4vw,20px); letter-spacing:0.2em; text-transform:uppercase; margin-top:8px;">{{ hoy.nivel }} <span style="opacity:0.45;">/ {{ hoy.nivelEn }}</span></div>
+          </div>
+          <div style="border-left:1px solid #000000; display:flex; flex-direction:column;">
+            <sc-for list="{{ lecturas }}" as="r" hint-placeholder-count="4">
+              <div style="padding:16px clamp(18px,3vw,26px); border-bottom:1px solid #000000; display:flex; justify-content:space-between; align-items:baseline; gap:14px;">
+                <span style="font-family:'IBM Plex Mono', monospace; font-size:10.5px; letter-spacing:0.12em; text-transform:uppercase; opacity:0.7;">{{ r.k }}</span>
+                <span style="font-family:'IBM Plex Mono', monospace; font-size:clamp(15px,4vw,19px); font-weight:600; letter-spacing:-0.01em; text-align:right;">{{ r.v }}</span>
+              </div>
+            </sc-for>
+            <div style="padding:18px clamp(18px,3vw,26px); display:flex; gap:10px; flex-wrap:wrap; margin-top:auto;">
+              <a href="#comprar" style="{{ btnDark }}">Ver productos</a>
+              <a href="#quito" style="{{ btnGhost }}">Por qué Quito</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- estado de la lectura -->
+    <div style="margin-top:16px; border:1px solid #000000; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+      <span style="font-family:'IBM Plex Mono', monospace; font-size:10.5px; letter-spacing:0.1em; text-transform:uppercase;">{{ statusMsg }}</span>
+      <sc-if value="{{ showRetry }}" hint-placeholder-val="{{ false }}">
+        <button onClick="{{ onRetry }}" style="{{ btnRetry }}">Usar mi ubicación</button>
+      </sc-if>
+    </div>
+
+    <!-- escala completa (nota) -->
+    <div data-scale-watch="1" style="margin-top:16px; border:1px solid #000000; padding:14px 16px;">
+      <div style="font-family:'IBM Plex Mono', monospace; font-size:10px; letter-spacing:0.16em; text-transform:uppercase; margin-bottom:12px; opacity:0.7;">Escala OMS / WHO scale</div>
+      <div style="display:flex; flex-wrap:wrap; gap:0; border:1px solid #000000;">
+        <sc-for list="{{ escala }}" as="e" hint-placeholder-count="5">
+          <div style="flex:1 1 110px; min-width:96px; border-right:1px solid #000000; padding:12px 12px 11px; display:flex; flex-direction:column; gap:8px;">
+            <div style="width:100%; height:6px; background:rgba(0,0,0,0.08);"><div style="height:6px; background:{{ e.color }}; width:100%; transform:{{ e.fill }}; transform-origin:left; transition:transform 240ms ease-out {{ e.delay }}; animation:{{ e.pulse }};"></div></div>
+            <div style="font-family:'IBM Plex Mono', monospace; font-size:11px; font-weight:600; letter-spacing:-0.01em;">{{ e.rango }}</div>
+            <div style="font-family:'IBM Plex Mono', monospace; font-size:9.5px; letter-spacing:0.1em; text-transform:uppercase; opacity:0.75;">{{ e.nivel }}</div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== POR QUÉ QUITO (invertida) ===== -->
+  <section id="quito" style="background:#191919; color:#f2ebe6; margin-top:clamp(50px,9vw,96px);">
+    <div style="max-width:1200px; margin:0 auto; padding:clamp(48px,9vw,96px) 20px;">
+      <div style="font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:0.2em; text-transform:uppercase; opacity:0.6; margin-bottom:22px;">01 — Por qué Quito / Why Quito</div>
+      <h2 style="font-size:clamp(28px,6.5vw,50px); line-height:1.05; letter-spacing:-0.03em; font-weight:600; margin:0 0 clamp(36px,7vw,60px); max-width:20ch; text-wrap:pretty;">La ciudad está más cerca del sol, y su piel también.</h2>
+      <div style="display:flex; flex-wrap:wrap; gap:1px; background:#3a3a3a; border:1px solid #3a3a3a;">
+        <div data-reveal="1" data-reveal-i="0" style="background:#191919; flex:1 1 280px; max-width:420px; min-height:340px; position:relative;">
+          <img src="uploads/pasted-1784425824709-0.png" alt="La ciudad andina bajo el sol de la tarde" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center top; display:block;">
+        </div>
+        <div style="flex:2 1 320px; display:grid; grid-template-columns:repeat(2, 1fr); gap:1px; background:#3a3a3a;">
+        <sc-for list="{{ datosQuito }}" as="d" hint-placeholder-count="4">
+          <div data-reveal="1" data-reveal-i="{{ $index }}" style="background:#191919; padding:clamp(22px,4vw,34px) clamp(18px,3vw,26px); display:flex; flex-direction:column; gap:10px;">
+            <div data-count="1" style="font-family:'IBM Plex Mono', monospace; font-weight:700; font-size:clamp(34px,8vw,54px); line-height:0.95; letter-spacing:-0.04em; font-variant-numeric:tabular-nums; color:{{ d.color }};">{{ d.big }}</div>
+            <div style="font-family:'IBM Plex Mono', monospace; font-size:10.5px; letter-spacing:0.12em; text-transform:uppercase; opacity:0.55;">{{ d.k }}</div>
+            <div style="font-size:14px; line-height:1.45; opacity:0.92; text-wrap:pretty;">{{ d.desc }}</div>
+          </div>
+        </sc-for>
+        </div>
+      </div>
+      <p style="font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:0.04em; line-height:1.7; opacity:0.5; margin:24px 0 0; max-width:70ch;">La altitud reduce la atmósfera que filtra la radiación: cerca de +10% de UV por cada 1 000 m. Sumado a la latitud cero, el mediodía quiteño alcanza índices extremos con frecuencia.</p>
+    </div>
+  </section>
+
+  <!-- ===== PRODUCTO / FÓRMULA ===== -->
+  <section id="productos" style="max-width:1200px; margin:0 auto; padding:clamp(50px,9vw,100px) 20px 0;">
+    <div style="font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:0.2em; text-transform:uppercase; opacity:0.6; margin-bottom:22px;">02 — Producto y fórmula / Product &amp; formula</div>
+    <h2 style="font-size:clamp(28px,6.5vw,50px); line-height:1.05; letter-spacing:-0.03em; font-weight:600; margin:0 0 clamp(30px,6vw,52px); max-width:22ch; text-wrap:pretty;">Una fórmula, probada a 2 850 metros.</h2>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:1px; background:#000; border:1px solid #000; margin-bottom:clamp(36px,7vw,60px);">
+      <sc-for list="{{ formula }}" as="f" hint-placeholder-count="4">
+        <div data-reveal="1" data-reveal-i="{{ $index }}" style="background:#f2ebe6; padding:clamp(20px,4vw,30px) clamp(16px,3vw,24px); display:flex; flex-direction:column; gap:8px;">
+          <div style="font-family:'IBM Plex Mono', monospace; font-size:10px; letter-spacing:0.14em; opacity:0.5;">{{ f.n }}</div>
+          <div style="font-family:'IBM Plex Mono', monospace; font-weight:600; font-size:15px; letter-spacing:-0.01em;">{{ f.t }}</div>
+          <div style="font-size:13.5px; line-height:1.5; opacity:0.85; text-wrap:pretty;">{{ f.d }}</div>
+        </div>
+      </sc-for>
+    </div>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:1px; background:#000; border:1px solid #000;">
+      <sc-for list="{{ productos }}" as="p" hint-placeholder-count="3">
+        <div data-reveal="1" data-reveal-i="{{ $index }}" style="background:#f2ebe6; padding:clamp(24px,4vw,34px) clamp(20px,3vw,28px); display:flex; flex-direction:column; min-height:340px;">
+          <div style="display:flex; justify-content:space-between; align-items:baseline; border-bottom:1px solid #000; padding-bottom:12px;">
+            <span style="font-family:'IBM Plex Mono', monospace; font-size:10px; letter-spacing:0.14em; text-transform:uppercase; opacity:0.6;">{{ p.cat }}</span>
+            <span style="font-family:'IBM Plex Mono', monospace; font-size:10px; letter-spacing:0.1em;">{{ p.sku }}</span>
+          </div>
+          <div style="display:flex; align-items:flex-end; gap:8px; margin:20px 0 4px;">
+            <span style="font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:0.1em; text-transform:uppercase; opacity:0.6; margin-bottom:10px;">FPS</span>
+            <span style="font-family:'IBM Plex Mono', monospace; font-weight:700; font-size:clamp(56px,14vw,84px); line-height:0.85; letter-spacing:-0.05em; font-variant-numeric:tabular-nums;">{{ p.spf }}</span>
+          </div>
+          <h3 style="font-size:20px; font-weight:600; letter-spacing:-0.02em; margin:14px 0 6px;">{{ p.nombre }}</h3>
+          <p style="font-size:14px; line-height:1.5; opacity:0.85; margin:0; text-wrap:pretty;">{{ p.desc }}</p>
+          <div style="margin-top:auto; padding-top:20px; display:flex; align-items:center; justify-content:space-between; gap:12px;">
+            <span style="font-family:'IBM Plex Mono', monospace; font-weight:600; font-size:18px;">{{ p.precio }}</span>
+            <a href="#comprar" style="{{ btnDarkSm }}">Comprar</a>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+
+  <!-- ===== COMPRAR / PRECIO ===== -->
+  <section id="comprar" style="max-width:1200px; margin:0 auto; padding:clamp(50px,9vw,100px) 20px 0;">
+    <div style="font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:0.2em; text-transform:uppercase; opacity:0.6; margin-bottom:22px;">03 — Comprar / Buy</div>
+    <h2 style="font-size:clamp(28px,6.5vw,50px); line-height:1.05; letter-spacing:-0.03em; font-weight:600; margin:0 0 clamp(30px,6vw,52px); max-width:20ch; text-wrap:pretty;">Elige tu protección.</h2>
+    <div style="border:2px solid #000;">
+      <sc-for list="{{ productos }}" as="p" hint-placeholder-count="3">
+        <div style="display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:clamp(14px,3vw,28px); padding:clamp(18px,4vw,26px) clamp(18px,4vw,28px); border-bottom:1px solid #000;">
+          <span style="font-family:'IBM Plex Mono', monospace; font-weight:700; font-size:clamp(28px,7vw,44px); letter-spacing:-0.04em; font-variant-numeric:tabular-nums; min-width:1.6em;">{{ p.spf }}</span>
+          <div style="min-width:0;">
+            <div style="font-weight:600; font-size:clamp(16px,4vw,19px); letter-spacing:-0.01em;">{{ p.nombre }}</div>
+            <div style="font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:0.08em; text-transform:uppercase; opacity:0.55; margin-top:3px;">{{ p.cat }} · FPS {{ p.spf }}</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:clamp(12px,3vw,22px);">
+            <span style="font-family:'IBM Plex Mono', monospace; font-weight:600; font-size:clamp(15px,4vw,19px);">{{ p.precio }}</span>
+            <a href="#comprar" style="{{ btnDarkSm }}">Añadir</a>
+          </div>
+        </div>
+      </sc-for>
+      <div style="padding:clamp(16px,4vw,22px) clamp(18px,4vw,28px); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:0.06em;">
+        <span style="opacity:0.6; text-transform:uppercase;">Envío nacional · Ecuador · USD</span>
+        <span>Kit completo — $46</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== NEWSLETTER ===== -->
+  <section style="max-width:1200px; margin:0 auto; padding:clamp(50px,9vw,100px) 20px 0;">
+    <div style="border:2px solid #000; padding:clamp(28px,6vw,56px);">
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:clamp(24px,5vw,48px); align-items:end;">
+        <div>
+          <div style="font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:0.2em; text-transform:uppercase; opacity:0.6; margin-bottom:14px;">Índice UV diario / Daily UV</div>
+          <h2 style="font-size:clamp(24px,5.5vw,38px); line-height:1.08; letter-spacing:-0.03em; font-weight:600; margin:0; text-wrap:pretty;">Recibe el índice UV de Quito cada mañana.</h2>
+        </div>
+        <form onSubmit="{{ onSubmit }}" style="display:flex; flex-direction:column; gap:10px;">
+          <div style="display:flex; border:1px solid #000;">
+            <input type="email" required="" placeholder="tu@correo.ec" value="{{ email }}" onChange="{{ onEmail }}" style="flex:1; border:none; background:transparent; padding:14px 14px; font-family:'IBM Plex Mono', monospace; font-size:14px; color:#2c2c2c; outline:none; min-width:0;">
+            <button type="submit" style="border:none; border-left:1px solid #000; background:#191919; color:#f2ebe6; font-family:'IBM Plex Mono', monospace; font-size:12px; letter-spacing:0.1em; text-transform:uppercase; padding:0 18px; cursor:pointer;">{{ subLabel }}</button>
+          </div>
+          <span style="font-family:'IBM Plex Mono', monospace; font-size:10px; letter-spacing:0.04em; opacity:0.55;">Sin spam. Solo la cifra y el nivel del día. / Just the number.</span>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer style="background:#191919; color:#f2ebe6; margin-top:clamp(50px,9vw,100px);">
+    <div style="max-width:1200px; margin:0 auto; padding:clamp(40px,7vw,72px) 20px clamp(28px,5vw,40px); display:flex; flex-direction:column; gap:clamp(30px,6vw,52px);">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:28px;">
+        <div data-footer-brand style="display:flex; padding-top:14px;"><dc-import name="SolaraLogo" color="{{ uvColor }}" text="#f2ebe6" size="40" hint-size="260px,44px"></dc-import></div>
+        <div style="display:flex; gap:clamp(30px,6vw,64px); flex-wrap:wrap; font-family:'IBM Plex Mono', monospace; font-size:12px; letter-spacing:0.06em;">
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <span style="opacity:0.5; text-transform:uppercase; font-size:10px; letter-spacing:0.14em;">Marca</span>
+            <a href="#productos" style="color:#f2ebe6;">Productos</a>
+            <a href="#quito" style="color:#f2ebe6;">Por qué Quito</a>
+            <a href="#comprar" style="color:#f2ebe6;">Comprar</a>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <span style="opacity:0.5; text-transform:uppercase; font-size:10px; letter-spacing:0.14em;">Contacto</span>
+            <a href="#" style="color:#f2ebe6;">hola@solara.ec</a>
+            <a href="#" style="color:#f2ebe6;">Instagram</a>
+            <a href="#" style="color:#f2ebe6;">Distribuidores</a>
+          </div>
+        </div>
+      </div>
+      <div style="border-top:1px solid #3a3a3a; padding-top:22px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; font-family:'IBM Plex Mono', monospace; font-size:10.5px; letter-spacing:0.05em; opacity:0.55;">
+        <span>© 2026 SOLARA · Quito, Ecuador</span>
+        <span>Escala UV según OMS / WHO · Cifras de referencia</span>
+      </div>
+    </div>
+  </footer>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:390,&quot;height&quot;:844},&quot;escenario&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;En vivo&quot;,&quot;options&quot;:[&quot;En vivo&quot;,&quot;Bajo (2)&quot;,&quot;Moderado (4)&quot;,&quot;Alto (7)&quot;,&quot;Muy alto (9)&quot;,&quot;Extremo (11+)&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Lectura UV&quot;},&quot;solPresencia&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;default&quot;:100,&quot;min&quot;:0,&quot;max&quot;:100,&quot;step&quot;:5,&quot;unit&quot;:&quot;%&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Atmósfera&quot;},&quot;mostrarControles&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Página&quot;}}">
+class Component extends DCLogic {
+  state = { hero: 1, email: "", subscribed: false, uv: null, target: null, bars: false, phase: "loading", lugar: "", lat: null, lon: null, demo: "auto", barsSeen: false, sim: false };
+
+  bandColor(v) {
+    if (v <= 2) return "#3B8C1E";
+    if (v <= 5) return "#C79200";
+    if (v <= 7) return "#EE6C00";
+    if (v <= 10) return "#D8121B";
+    return "#6C49CB";
+  }
+
+  paintSky() {
+    const c = this._skyColor || "#6C49CB";
+    if (this._rayssvg) this._rayssvg.style.color = c;
+    if (this._glow) this._glow.style.color = c;
+  }
+
+  // El punto de emisión: el centro de la "O" (el sol) del logo del pie.
+  skyOrigin() {
+    const el = this._brand || (this._brand = document.querySelector("[data-footer-brand]"));
+    if (!el) return null;
+    const b = el.getBoundingClientRect();
+    if (!b.width) return null;
+    return { x: b.left + 40, y: b.top + b.height * 0.6, top: b.top };
+  }
+
+  setupSky() {
+    this._wrap = document.querySelector("[data-sunwrap]");
+    this._glow = document.querySelector("[data-glow]");
+    this._rayssvg = document.querySelector("[data-rayssvg]");
+    this._brand = document.querySelector("[data-footer-brand]");
+    if (!this._wrap) return;
+    this.paintSky();
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) {
+      const p = this.skyOrigin();
+      if (p) {
+        this._wrap.style.transform = "translate(" + p.x + "px," + p.y + "px) scale(1.08)";
+        this._wrap.style.opacity = "0.34";
+      }
+      return;
+    }
+    let cur = 0;
+    const loop = (now) => {
+      const p = this.skyOrigin();
+      if (p) {
+        const vh = window.innerHeight;
+        // El logo sube desde el borde inferior a medida que bajas: la luz nace de él y florece.
+        const rise = vh - p.top;
+        const target = Math.min(1, Math.max(0, rise / 300));
+        cur += (target - cur) * 0.09;                 // lerp — suaviza el ascenso de la luz
+        const t = (now || 0) / 1000;
+        const osc = Math.sin(t * 0.6);                // respiración natural
+        const rot = t * 3.5 + osc * 2;                // giro lento continuo
+        const s = 0.5 + cur * 0.72;
+        this._wrap.style.transform = "translate(" + p.x.toFixed(1) + "px," + p.y.toFixed(1) + "px) scale(" + s.toFixed(3) + ") rotate(" + rot.toFixed(2) + "deg)";
+        this._wrap.style.opacity = Math.max(0, cur * (0.42 + osc * 0.03)).toFixed(3);
+      }
+      this._skyRaf = requestAnimationFrame(loop);
+    };
+    this._skyRaf = requestAnimationFrame(loop);
+  }
+
+  levelFor(v) {
+    if (v <= 2) return { nivel: "Bajo", nivelEn: "Low", rango: "1–2" };
+    if (v <= 5) return { nivel: "Moderado", nivelEn: "Moderate", rango: "3–5" };
+    if (v <= 7) return { nivel: "Alto", nivelEn: "High", rango: "6–7" };
+    if (v <= 10) return { nivel: "Muy alto", nivelEn: "Very high", rango: "8–10" };
+    return { nivel: "Extremo", nivelEn: "Extreme", rango: "11+" };
+  }
+
+  init() {
+    if (!navigator.geolocation) { this.useQuito(); return; }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => this.loadUV(pos.coords.latitude, pos.coords.longitude, "ok"),
+      () => this.useQuito(),
+      { timeout: 10000, maximumAge: 600000 }
+    );
+  }
+
+  useQuito() { this.loadUV(-0.22, -78.51, "denied", "Quito"); }
+
+  async loadUV(lat, lon, phase, nombre) {
+    try {
+      const r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon + "&current=uv_index");
+      const j = await r.json();
+      const uv = Math.max(0, Math.round(j.current.uv_index));
+      const lugar = nombre || (await this.cityName(lat, lon));
+      this.setState({ phase, lugar, lat, lon, target: uv });
+      try { localStorage.setItem("solara-uv", JSON.stringify({ uv, lugar })); } catch (e) {}
+      this.startAnim(uv);
+    } catch (e) {
+      let last = null;
+      try { last = JSON.parse(localStorage.getItem("solara-uv")); } catch (e2) {}
+      if (last && typeof last.uv === "number") {
+        this.setState({ phase: "offline", lugar: last.lugar || "último valor", lat, lon, target: last.uv });
+        this.startAnim(last.uv);
+      } else {
+        this.setState({ phase: "offline", lugar: nombre || "", uv: null, target: null, lat, lon });
+      }
+    }
+  }
+
+  async cityName(lat, lon) {
+    try {
+      const r = await fetch("https://geocoding-api.open-meteo.com/v1/reverse?latitude=" + lat + "&longitude=" + lon + "&language=es");
+      const j = await r.json();
+      if (j.results && j.results[0]) return j.results[0].name;
+    } catch (e) {}
+    try {
+      const r = await fetch("https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=" + lat + "&longitude=" + lon + "&localityLanguage=es");
+      const j = await r.json();
+      if (j.city || j.locality || j.countryName) return j.city || j.locality || j.countryName;
+    } catch (e) {}
+    return lat.toFixed(2) + "°, " + lon.toFixed(2) + "°";
+  }
+
+  applyEscenario(esc) {
+    if (esc === "En vivo") {
+      this.setState({ phase: "loading", uv: null, target: null, bars: false, sim: false, demo: "auto" });
+      this.init();
+      return;
+    }
+    const v = parseInt((esc.match(/\d+/) || ["7"])[0], 10);
+    this.setState({ phase: "ok", sim: true, lugar: "Simulado", lat: null, lon: null, uv: null, bars: false, demo: "auto", target: v });
+    this.startAnim(v);
+  }
+
+  setupMotion() {
+    if (this._motion) return;
+    this._motion = true;
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || !window.IntersectionObserver) { this.setState({ barsSeen: true }); return; }
+    const scaleEl = document.querySelector("[data-scale-watch]");
+    if (scaleEl && scaleEl.getBoundingClientRect().top >= window.innerHeight) {
+      this._scaleWatch = scaleEl;
+    } else {
+      this.setState({ barsSeen: true });
+    }
+    const fmtKeep = (orig, n) => {
+      const prefix = (orig.match(/^[^0-9]*/) || [""])[0];
+      const suffix = (orig.match(/[^0-9]*$/) || [""])[0];
+      let s = String(n);
+      if (orig.indexOf(" ") >= 0) s = s.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+      return prefix + s + suffix;
+    };
+    const runCount = (el) => {
+      const orig = el.textContent;
+      const target = parseInt(orig.replace(/[^0-9]/g, ""), 10);
+      if (isNaN(target)) return;
+      const t0 = performance.now(), dur = 600;
+      const tick = (now) => {
+        const p = Math.min(1, (now - t0) / dur);
+        const e = 1 - Math.pow(1 - p, 3);
+        el.textContent = p < 1 ? fmtKeep(orig, Math.round(e * target)) : orig;
+        if (p < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    };
+    this._ioFired = false;
+    const io = new IntersectionObserver((entries) => {
+      this._ioFired = true;
+      entries.forEach((en) => {
+        if (!en.isIntersecting && en.boundingClientRect.bottom >= 0) return;
+        io.unobserve(en.target);
+        const el = en.target;
+        if (el.hasAttribute("data-scale-watch")) { this.setState({ barsSeen: true }); return; }
+        const d = (parseInt(el.getAttribute("data-reveal-i") || "0", 10) || 0) * 80;
+        setTimeout(() => {
+          el.style.opacity = "1";
+          el.style.transform = "translateY(0)";
+          el.querySelectorAll("[data-count]").forEach(runCount);
+        }, d);
+      });
+    }, { threshold: [0, 0.15] });
+    const sweep = () => {
+      document.querySelectorAll("[data-reveal]").forEach((el) => {
+        if (el.style.opacity === "0" && el.getBoundingClientRect().bottom < 0) {
+          io.unobserve(el);
+          el.style.opacity = "1";
+          el.style.transform = "translateY(0)";
+          el.querySelectorAll("[data-count]").forEach((c) => { c.textContent = c.textContent; });
+        }
+      });
+    };
+    window.addEventListener("scroll", () => { clearTimeout(this._sw); this._sw = setTimeout(sweep, 150); }, { passive: true });
+    document.querySelectorAll("[data-reveal]").forEach((el) => {
+      if (el.getBoundingClientRect().top > window.innerHeight * 0.85) {
+        el.style.opacity = "0";
+        el.style.transform = "translateY(20px)";
+        el.style.transition = "opacity 400ms cubic-bezier(0.23,1,0.32,1), transform 400ms cubic-bezier(0.23,1,0.32,1)";
+        io.observe(el);
+      }
+    });
+    if (this._scaleWatch) io.observe(this._scaleWatch);
+    setTimeout(() => {
+      if (this._ioFired) return;
+      io.disconnect();
+      document.querySelectorAll("[data-reveal]").forEach((el) => {
+        el.style.opacity = "1";
+        el.style.transform = "none";
+      });
+      this.setState({ barsSeen: true });
+    }, 3000);
+  }
+
+  startAnim(target) {
+    this.setState({ bars: false });
+    const dur = 800;
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) { this.setState({ uv: target, bars: true }); return; }
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      this.setState({ uv: target });
+      setTimeout(() => this.setState({ bars: true }), 200);
+    };
+    const t0 = performance.now();
+    const ease = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const tick = (now) => {
+      if (done) return;
+      const p = Math.min(1, (now - t0) / dur);
+      if (p < 1) { this.setState({ uv: Math.round(ease(p) * target) }); requestAnimationFrame(tick); }
+      else finish();
+    };
+    requestAnimationFrame(tick);
+    setTimeout(finish, dur + 250);
+  }
+
+  renderVals() {
+    const escProp = this.props.escenario ?? "En vivo";
+    if (!this._started) {
+      this._started = true;
+      this._esc = escProp;
+      setTimeout(() => { this.applyEscenario(this._esc); this.setupMotion(); this.setupSky(); }, 0);
+    } else if (this._esc !== escProp) {
+      this._esc = escProp;
+      setTimeout(() => this.applyEscenario(escProp), 0);
+    }
+    const hero = this.state.hero;
+    const tabBase = "font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.06em;padding:7px 13px;border:1px solid #000000;cursor:pointer;margin-left:-1px;";
+    const tabOn = tabBase + "background:#191919;color:#f2ebe6;";
+    const tabOff = tabBase + "background:#f2ebe6;color:#2c2c2c;";
+
+    const btnDark = "font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;padding:13px 22px;background:#191919;color:#f2ebe6;border:1px solid #191919;display:inline-block;";
+    const btnGhost = "font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;padding:13px 22px;background:transparent;color:#2c2c2c;border:1px solid #000000;display:inline-block;";
+    const btnDarkSm = "font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;padding:9px 16px;background:#191919;color:#f2ebe6;border:1px solid #191919;display:inline-block;white-space:nowrap;";
+
+    const heroNames = { 1: "Instrumento centrado", 2: "Panel dividido", 3: "Radiómetro" };
+
+    const st = this.state;
+    const mode = st.demo === "auto" ? st.phase : (st.demo === "ejemplo" ? "ok" : st.demo);
+    const loading = mode === "loading";
+    const val = loading || st.uv === null ? null : st.uv;
+    const uvValor = val === null ? "—" : String(val);
+    const uvColor = val === null ? "#2c2c2c" : this.bandColor(val);
+    const skyC = val === null ? "#C79200" : this.bandColor(val);
+    if (this._skyColor !== skyC) { this._skyColor = skyC; if (this._wrap) setTimeout(() => this.paintSky(), 0); }
+    let L;
+    if (loading) L = { nivel: "Midiendo…", nivelEn: "Measuring…", rango: "—" };
+    else if (st.target === null) L = { nivel: "Sin datos", nivelEn: "No data", rango: "—" };
+    else L = this.levelFor(st.target);
+    const lugarBase = st.lugar || "—";
+    const lugar = loading ? "—" : st.demo === "denied" ? "Quito" : st.demo === "ejemplo" ? lugarBase + " · ejemplo" : lugarBase;
+    const idx = st.target === null || !st.bars || !st.barsSeen ? -1 : (st.target <= 2 ? 0 : st.target <= 5 ? 1 : st.target <= 7 ? 2 : st.target <= 10 ? 3 : 4);
+    const statusMsg = loading ? "Solicitando tu ubicación para medir el UV real…"
+      : mode === "ok" ? (st.sim ? "Escenario simulado · sin dato real" : "Dato en vivo · Open-Meteo · " + lugar)
+      : mode === "denied" ? "Mostrando Quito · toca para usar tu ubicación"
+      : val === null ? "Sin conexión · sin datos" : "Sin conexión · último valor conocido";
+    const showRetry = !loading && mode !== "ok";
+
+    return {
+      hoy: { valor: uvValor, nivel: L.nivel, nivelEn: L.nivelEn, rango: L.rango, color: uvColor },
+
+      escala: [
+        { rango: "1–2",  nivel: "Bajo",     color: "#3B8C1E" },
+        { rango: "3–5",  nivel: "Moderado", color: "#C79200" },
+        { rango: "6–7",  nivel: "Alto",     color: "#EE6C00" },
+        { rango: "8–10", nivel: "Muy alto", color: "#D8121B" },
+        { rango: "11+",  nivel: "Extremo",  color: "#6C49CB" },
+      ].map((b, i) => Object.assign({}, b, {
+        fill: i <= idx ? "scaleX(1)" : "scaleX(0)",
+        pulse: i === idx ? "bandpulse 2.4s ease-in-out infinite" : "none",
+        delay: (i * 70) + "ms",
+      })),
+
+      uvValor, uvColor,
+      sunOpacity: (this.props.solPresencia ?? 100) / 100,
+      showControles: this.props.mostrarControles ?? true,
+      nivel: L.nivel, nivelEn: L.nivelEn, rango: L.rango,
+      lugar,
+      lugarDetalle: lugar + (st.lat === null ? "" : " · " + st.lat.toFixed(2) + "°, " + st.lon.toFixed(2) + "°"),
+      statusMsg, showRetry,
+      btnRetry: btnDarkSm + "cursor:pointer;",
+      onRetry: () => { this.setState({ demo: "auto", phase: "loading", uv: null, target: null, bars: false }); this.init(); },
+      demoAuto: () => this.setState({ demo: "auto" }),
+      demoLoading: () => this.setState({ demo: "loading" }),
+      demoOk: () => this.setState({ demo: "ejemplo" }),
+      demoDenied: () => this.setState({ demo: "denied" }),
+      dtabAuto: st.demo === "auto" ? tabOn : tabOff,
+      dtabLoading: st.demo === "loading" ? tabOn : tabOff,
+      dtabOk: st.demo === "ejemplo" ? tabOn : tabOff,
+      dtabDenied: st.demo === "denied" ? tabOn : tabOff,
+
+      lecturas: [
+        { k: "Nivel / Level", v: L.nivel },
+        { k: "Escala OMS", v: L.rango },
+        { k: "Lat", v: st.lat === null ? "—" : st.lat.toFixed(2) + "°" },
+        { k: "Lon", v: st.lon === null ? "—" : st.lon.toFixed(2) + "°" },
+      ],
+
+      datosQuito: [
+        { big: "2 850", k: "Metros s.n.m.", desc: "Menos atmósfera filtrando la radiación que llega a la piel.", color: "#f2ebe6" },
+        { big: "0°", k: "Latitud", desc: "Sobre la línea ecuatorial: sol casi perpendicular todo el año.", color: "#f2ebe6" },
+        { big: "+50%", k: "UV vs. nivel del mar", desc: "La altitud intensifica la radiación ultravioleta de forma sostenida.", color: "#EE6C00" },
+        { big: "11+", k: "UV al mediodía", desc: "Índice extremo con frecuencia entre las 10:00 y las 15:00.", color: "#6C49CB" },
+      ],
+
+      formula: [
+        { n: "01", t: "Amplio espectro", d: "Filtros UVA + UVB de alta protección para radiación de altura." },
+        { n: "02", t: "Resistente al agua", d: "Hasta 80 minutos. Aguanta sudor y actividad al aire libre." },
+        { n: "03", t: "Sin fragancia", d: "Formulada para pieles sensibles. No comedogénica." },
+        { n: "04", t: "Probada a 2 850 m", d: "Testeada en las condiciones reales de radiación de Quito." },
+      ],
+
+      productos: [
+        { cat: "Facial", sku: "SL-F50", spf: "50", nombre: "Protector Facial Diario", desc: "Textura ligera, acabado seco. Para uso diario bajo el sol quiteño.", precio: "$18" },
+        { cat: "Corporal", sku: "SL-C50", spf: "50", nombre: "Protector Corporal", desc: "Alta cobertura para brazos, piernas y zonas expuestas al aire libre.", precio: "$22" },
+        { cat: "Barra", sku: "SL-S50", spf: "50", nombre: "Barra Zonas Expuestas", desc: "Formato stick para nariz, orejas y labios. Cabe en una mano.", precio: "$14" },
+      ],
+
+      v1: hero === 1, v2: hero === 2, v3: hero === 3,
+      heroName: heroNames[hero],
+      tab1: hero === 1 ? tabOn : tabOff,
+      tab2: hero === 2 ? tabOn : tabOff,
+      tab3: hero === 3 ? tabOn : tabOff,
+      setHero1: () => this.setState({ hero: 1 }),
+      setHero2: () => this.setState({ hero: 2 }),
+      setHero3: () => this.setState({ hero: 3 }),
+
+      btnDark, btnGhost, btnDarkSm,
+
+      email: this.state.email,
+      subLabel: this.state.subscribed ? "Listo ✓" : "Suscribir",
+      onEmail: (e) => this.setState({ email: e.target.value }),
+      onSubmit: (e) => { e.preventDefault(); this.setState({ subscribed: true }); },
+    };
+  }
+}
+</script>
+</body>
+</html>

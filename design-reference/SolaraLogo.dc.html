@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    @keyframes solara-heat { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+    @keyframes solara-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+</helmet>
+<span style="display:inline-flex; align-items:baseline; font-family:'IBM Plex Mono', ui-monospace, monospace; font-weight:700; font-size:{{ size }}px; letter-spacing:-0.02em; line-height:1; white-space:nowrap; color:{{ text }};">S<span style="position:relative; z-index:0; display:inline-block; color:{{ color }};">O<svg viewBox="-60 -60 120 120" style="position:absolute; left:50%; top:50%; width:3em; height:3em; margin-left:-1.5em; margin-top:-1.62em; overflow:visible; pointer-events:none; z-index:-1; transform-origin:center; animation:solara-spin 40s linear infinite;"><g stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none" style="animation:solara-heat 5s ease-in-out infinite;"><line x1="20" y1="0" x2="44" y2="0"></line><line x1="20" y1="0" x2="32" y2="0" transform="rotate(30)"></line><line x1="20" y1="0" x2="46" y2="0" transform="rotate(60)"></line><line x1="20" y1="0" x2="34" y2="0" transform="rotate(90)"></line><line x1="20" y1="0" x2="40" y2="0" transform="rotate(120)"></line><line x1="20" y1="0" x2="30" y2="0" transform="rotate(150)"></line><line x1="20" y1="0" x2="46" y2="0" transform="rotate(180)"></line><line x1="20" y1="0" x2="32" y2="0" transform="rotate(210)"></line><line x1="20" y1="0" x2="42" y2="0" transform="rotate(240)"></line><line x1="20" y1="0" x2="34" y2="0" transform="rotate(270)"></line><line x1="20" y1="0" x2="48" y2="0" transform="rotate(300)"></line><line x1="20" y1="0" x2="30" y2="0" transform="rotate(330)"></line></g></svg></span>LARA</span>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:280,&quot;height&quot;:100},&quot;color&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#EE6C00&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;options&quot;:[&quot;#3B8C1E&quot;,&quot;#C79200&quot;,&quot;#EE6C00&quot;,&quot;#D8121B&quot;,&quot;#6C49CB&quot;]},&quot;text&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#2c2c2c&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;options&quot;:[&quot;#2c2c2c&quot;,&quot;#f2ebe6&quot;]},&quot;size&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:24,&quot;min&quot;:10,&quot;max&quot;:80,&quot;unit&quot;:&quot;px&quot;,&quot;tsType&quot;:&quot;number&quot;}}"></script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    a { color: #2c2c2c; }
+    a:hover { color: #000000; }
+  </style>
+</helmet>
+<div style="min-height:100vh; background:#f2ebe6; font-family:'JetBrains Mono', ui-monospace, monospace; color:#2c2c2c; padding:40px 24px 60px; display:flex; flex-direction:column; align-items:center; gap:40px;">
+
+  <div style="width:100%; max-width:1120px; display:flex; flex-direction:column; gap:6px;">
+    <div style="font-size:11px; letter-spacing:0.22em; text-transform:uppercase; color:#2c2c2c;">Indicador de índice UV · Quito</div>
+    <div style="font-size:13px; letter-spacing:0.04em; color:#2c2c2c;">Cinco estados de la escala OMS — el número se pinta del color de su nivel.</div>
+  </div>
+
+  <div style="width:100%; max-width:1120px; display:flex; flex-wrap:wrap; gap:16px; justify-content:center; align-items:stretch;">
+    <sc-for list="{{ estados }}" as="e" hint-placeholder-count="5">
+      <div style="flex:1 1 190px; min-width:170px; max-width:210px; background:#f2ebe6; border:2px solid #000000; padding:18px 16px 16px; display:flex; flex-direction:column; gap:0;">
+
+        <div style="display:flex; justify-content:space-between; align-items:baseline; font-size:9.5px; letter-spacing:0.2em; text-transform:uppercase; color:#2c2c2c; border-bottom:1px solid #000000; padding-bottom:8px;">
+          <span>Índice UV</span>
+          <span>{{ e.rango }}</span>
+        </div>
+
+        <div style="font-size:96px; font-weight:800; line-height:0.95; letter-spacing:-0.04em; font-variant-numeric:tabular-nums; padding:14px 0 6px; color:{{ e.color }};">{{ e.valor }}</div>
+
+        <div style="font-size:12px; font-weight:700; letter-spacing:0.16em; text-transform:uppercase; color:#000000;">{{ e.nivel }}</div>
+
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="width:100%; max-width:1120px; font-size:10.5px; letter-spacing:0.03em; line-height:1.6; color:#2c2c2c;">
+    Colores según la escala de índice UV de la OMS/OMM. Verificar los hex oficiales en la guía OMS antes de producción · el amarillo va ajustado para seguir legible sobre papel crema bajo el sol.
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:&quot;100%&quot;,&quot;height&quot;:420}}">
+class Component extends DCLogic {
+  state = { p: 0 };
+
+  bandColor(v) {
+    if (v <= 2) return "#3B8C1E";
+    if (v <= 5) return "#C79200";
+    if (v <= 7) return "#EE6C00";
+    if (v <= 10) return "#D8121B";
+    return "#6C49CB";
+  }
+
+  startAnim() {
+    const dur = 800;
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) { this.setState({ p: 1 }); return; }
+    const t0 = performance.now();
+    const ease = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const tick = (now) => {
+      const t = Math.min(1, (now - t0) / dur);
+      this.setState({ p: ease(t) });
+      if (t < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  renderVals() {
+    if (!this._started) { this._started = true; setTimeout(() => this.startAnim(), 0); }
+    const p = this.state.p;
+    return {
+      estados: [
+        { valor: "2",  nivel: "Bajo",     rango: "1–2",  color: "#3B8C1E" },
+        { valor: "4",  nivel: "Moderado", rango: "3–5",  color: "#C79200" },
+        { valor: "7",  nivel: "Alto",     rango: "6–7",  color: "#EE6C00" },
+        { valor: "9",  nivel: "Muy alto", rango: "8–10", color: "#D8121B" },
+        { valor: "12", nivel: "Extremo",  rango: "11+",  color: "#6C49CB" },
+      ].map((e) => {
+        const disp = Math.round(p * parseInt(e.valor, 10));
+        return Object.assign({}, e, { valor: String(disp), color: this.bandColor(disp) });
+      }),
+    };
+  }
+}
+</script>
+</body>
+</html>

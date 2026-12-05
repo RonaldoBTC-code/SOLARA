@@ -6,7 +6,7 @@
 - El formulario de índice UV guarda el correo en `public.uv_subscriptions` cuando Supabase está conectado.
 - La migración restringe la escritura pública a correo y origen; RLS impide leer, modificar o borrar suscripciones desde el navegador.
 - No se envían correos todavía. Hace falta elegir un proveedor de correo y configurar su secreto en una Edge Function.
-- El destino GitHub identificado desde Lovable es `RonaldoBTC-code/SOLARA`; el remoto `origin` local apunta allí y aún no se ha publicado ningún cambio.
+- El código fuente está en la rama `main` de [RonaldoBTC-code/SOLARA](https://github.com/RonaldoBTC-code/SOLARA).
 
 ## Activar Supabase
 
@@ -20,7 +20,9 @@ La migración `supabase/migrations/20261205234859_uv_subscriptions.sql` ya figur
 
 Lovable no importa repositorios existentes mediante Git sync. La primera conexión crea un repositorio nuevo. La opción **Upload code** importa un ZIP y puede migrar el proyecto al backend integrado, así que verifica el backend antes de aceptar la importación si necesitas conservar Supabase externo.
 
-Para vincular el backend externo, el propietario del workspace debe autorizar la organización de Supabase en Lovable. Selecciona el proyecto `nvqecopinwwjkkisyvdz` al crear el proyecto de Lovable o desde **Settings → General → External Supabase** en un proyecto que todavía no tenga backend.
+Para vincular el backend externo, abre **Connectors → Supabase → Connect Supabase** como propietario o administrador del workspace y autoriza la organización que contiene SOLARA. Selecciona `nvqecopinwwjkkisyvdz` al crear el proyecto Lovable o desde **Settings → General → External Supabase** en un proyecto que todavía no tenga backend. Comprueba el estado en **More → Supabase**.
+
+Deja Git sync desactivado para conservar `RonaldoBTC-code/SOLARA` como único repositorio. Una importación por ZIP es una copia sin sincronización automática.
 
 - [Git sync en Lovable](https://docs.lovable.dev/integrations/github)
 - [Supabase externo en Lovable](https://docs.lovable.dev/integrations/supabase)

@@ -2,10 +2,12 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { ProductGallery } from './ProductGallery'
 import { useScrollReveal } from './lib/scroll-reveal'
 import { loadCatalog, type StoreProduct } from './lib/catalog'
+import type { TestCatalogCombo } from './lib/test-catalog'
 
+type ReadyCatalog = { products: StoreProduct[]; combo?: TestCatalogCombo }
 type CatalogState =
   | { status: 'loading' | 'unconfigured' | 'error' }
-  | { status: 'ready'; products: StoreProduct[] }
+  | ({ status: 'ready' } & ReadyCatalog)
 
 const usd = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' })
 const maxPreviewQuantity = 10
@@ -13,10 +15,14 @@ const isTestMode = import.meta.env.DEV && new URLSearchParams(window.location.se
 const cartStorageKey = isTestMode ? 'solara.test-cart.v1' : 'solara.preview-cart.v1'
 const TestCheckout = isTestMode ? lazy(() => import('./TestCheckout')) : null
 
-function loadStoreCatalog(signal: AbortSignal) {
-  if (isTestMode) return import('./lib/test-catalog').then(({ testCatalog }) => testCatalog)
+async function loadStoreCatalog(signal: AbortSignal): Promise<ReadyCatalog | null> {
+  if (isTestMode) {
+    const { testCatalog, testCombo } = await import('./lib/test-catalog')
+    return { products: testCatalog, combo: testCombo }
+  }
 
-  return loadCatalog(signal)
+  const products = await loadCatalog(signal)
+  return products === null ? null : { products }
 }
 
 function readCart(): Record<number, number> {
@@ -41,9 +47,9 @@ export function StoreCatalog() {
 
   useEffect(() => {
     const controller = new AbortController()
-    void loadStoreCatalog(controller.signal).then((products) => {
+    void loadStoreCatalog(controller.signal).then((result) => {
       if (controller.signal.aborted) return
-      setCatalog(products === null ? { status: 'unconfigured' } : { status: 'ready', products })
+      setCatalog(result === null ? { status: 'unconfigured' } : { status: 'ready', ...result })
     }).catch(() => {
       if (!controller.signal.aborted) setCatalog({ status: 'error' })
     })
@@ -60,6 +66,7 @@ export function StoreCatalog() {
   }, [cart])
 
   const products = catalog.status === 'ready' ? catalog.products : []
+  const combo = catalog.status === 'ready' ? catalog.combo : undefined
   const lines = products.flatMap((product) => {
     const quantity = cart[product.dropi_id] ?? 0
     return quantity > 0 ? [{ product, quantity }] : []
@@ -81,6 +88,18 @@ export function StoreCatalog() {
       const next = { ...current }
       if (quantity > 0) next[productId] = quantity
       else delete next[productId]
+      return next
+    })
+  }
+
+  function addCombo(combo: TestCatalogCombo) {
+    setCart((current) => {
+      if (combo.products.some((product) => current[product.dropi_id] >= maxPreviewQuantity)) return current
+
+      const next = { ...current }
+      for (const product of combo.products) {
+        next[product.dropi_id] = (next[product.dropi_id] ?? 0) + 1
+      }
       return next
     })
   }
@@ -118,6 +137,22 @@ export function StoreCatalog() {
                 disabled={cart[product.dropi_id] === maxPreviewQuantity}>Agregar al carrito</button>
             </div>
           </article>)}
+          {import.meta.env.DEV && combo && <article className="product-card store-preview-card" data-scroll-reveal>
+            <div className="product-meta"><span>Pruebas</span></div>
+            <div className="store-combo-gallery">
+              {combo.products.map((product) => <ProductGallery key={product.dropi_id} name={product.name} urls={product.image_urls} cutout />)}
+            </div>
+            <h3>{combo.name}</h3>
+            <p>Un par de mangas y un sombrero con cubrenuca.</p>
+            <div className="product-buy">
+              <div><strong>{usd.format(combo.priceCents / 100)}</strong> <span>más envío</span></div>
+              <button type="button" className="button button-dark button-small"
+                onClick={() => addCombo(combo)}
+                disabled={combo.products.some((product) => cart[product.dropi_id] >= maxPreviewQuantity)}>
+                Agregar combo
+              </button>
+            </div>
+          </article>}
         </div>
         <a className="store-cart-link" href="#comprar">Ver carrito ({count})</a>
       </>}

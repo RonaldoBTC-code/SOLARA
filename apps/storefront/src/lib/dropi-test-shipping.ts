@@ -13,15 +13,15 @@ export const shippingDestinations = [
 type Destination = (typeof shippingDestinations)[number]['id']
 
 type ShippingRate = { carrier: string; costCents: number }
-type ProductQuote = {
-  unitPriceCents: number
+type ShippingQuote = {
   origin?: string
   rates: Record<Destination, ShippingRate[]>
 }
+type ProductQuote = ShippingQuote & { unitPriceCents: number }
 
 export const dropiTestPrices = { 40580: 1800, 78455: 1490, 179293: 1790 } as const
 
-// Dropi Ecuador MCP quotes for one unit, normal service, without cash on delivery.
+// Dropi Ecuador MCP quotes for normal service, without cash on delivery.
 // Rates are ordered by price so checkout initially selects the cheapest carrier.
 const commonRates = [
   { carrier: 'GINTRACOM', costCents: 504 },
@@ -71,7 +71,30 @@ const quotes: Readonly<Partial<Record<number, ProductQuote>>> = {
   },
 }
 
-export function getDropiTestQuote(lines: readonly CheckoutCartLine[]) {
+// One pair of sleeves and one hat, quoted together by Dropi.
+const accessoriesQuote: ShippingQuote = {
+  rates: {
+    guayaquil: [
+      { carrier: 'GINTRACOM', costCents: 351 },
+      { carrier: 'SERVIENTREGA', costCents: 370 },
+      { carrier: 'VELOCES', costCents: 414 },
+      { carrier: 'LAARCOURIER', costCents: 512 },
+    ],
+    cuenca: [
+      { carrier: 'SERVIENTREGA', costCents: 493 },
+      { carrier: 'GINTRACOM', costCents: 512 },
+      { carrier: 'LAARCOURIER', costCents: 512 },
+    ],
+  },
+}
+
+export function getDropiTestQuote(lines: readonly CheckoutCartLine[]): ShippingQuote | undefined {
+  if (lines.length === 2 &&
+    lines.some((line) => line.productId === 78455 && line.quantity === 1 && line.unitPriceCents === dropiTestPrices[78455]) &&
+    lines.some((line) => line.productId === 179293 && line.quantity === 1 && line.unitPriceCents === dropiTestPrices[179293])) {
+    return accessoriesQuote
+  }
+
   const [line] = lines
   if (lines.length !== 1 || line.quantity !== 1) return undefined
 

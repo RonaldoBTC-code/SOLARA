@@ -36,7 +36,7 @@ npm run dev
 
 Abre la URL que indica Vite. Para cargar el catálogo y probar el formulario, crea `.env.local` a partir de `.env.example` y añade la URL y la **clave publicable** de Supabase. Git ignora el archivo local. [Configuración de Supabase y Lovable](docs/LOVABLE-SUPABASE.md)
 
-Para ver el catálogo y el checkout de pruebas, abre `/?checkout=pruebas#productos` en la URL local. Añade una unidad del Disaar FPS 50, de las mangas o del sombrero y ve al carrito. Elige Guayaquil o Cuenca para simular el pago en USD o USDC con una tarifa de referencia de Dropi. El catálogo de pruebas usa fotos locales y un carrito propio, y queda fuera de la compilación pública.
+Para ver el catálogo y el checkout de pruebas, abre `/?checkout=pruebas#productos` en la URL local. Añade un producto o el combo de mangas y sombrero, y ve al carrito. Elige Guayaquil o Cuenca para simular el pago en USD o USDC con una tarifa de referencia de Dropi. El catálogo de pruebas usa fotos locales y un carrito propio, y queda fuera de la compilación pública.
 
 ## Dónde está cada cosa
 

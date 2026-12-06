@@ -41,27 +41,39 @@ Antes de habilitar pedidos en la tienda, confirma precios, stock y cobertura de 
 
 ## Productos candidatos
 
-Consulta del catálogo de Dropi Ecuador del 5 de diciembre de 2026. Los costos corresponden al producto, antes de flete y comisiones.
+Consulta del MCP de Dropi Ecuador del 5 de diciembre de 2026. Los costos son de proveedor, antes de flete y comisiones.
 
-| Producto | ID Dropi | Stock consultado | Costo de proveedor |
-| --- | ---: | ---: | ---: |
-| Mangas anunciadas con protección UV | 78455 | 283 | USD 3,75 |
-| Sombrero táctico plegable | 179293 | 108 | USD 7,00 |
-| Gorra vintage BRKLN, venta por unidad | 152344 | 197 | USD 5,85 |
+| Candidato | ID Dropi | Stock | Costo | Proveedor |
+| --- | ---: | ---: | ---: | ---: |
+| Gafas de sol ovaladas retro, unidad | 151535 | 967 | USD 4,55 | 10802 |
+| Gafas de sol estilo retro, unidad | 151528 | 982 | USD 4,55 | 10802 |
+| Gafas de sol estilo aviador, unidad | 151524 | 973 | USD 4,55 | 10802 |
+| Sombrilla pequeña de 60 cm | 183196 | 548 | USD 5,85 | 10802 |
+| Sombrilla de 55 cm | 151830 | 709 | USD 3,90 | 10802 |
+| Sombrero unisex | 110944 | 390 | USD 9,00 | 1001 |
+| Bolso y sombrero | 123767 | 52 | USD 4,99 | 23918 |
+| Cuellera balaclava deportiva | 196956 | 100 | USD 5,50 | 28349 |
+| Botella plegable de silicona | 144782 | 390 | USD 5,30 | 1001 |
+| Funda impermeable para celular | 163685 | 1.006 | USD 1,10 | 10802 |
+| Sombrilla para parabrisas | 142404 | 151 | USD 3,60 | 95836 |
+| Protector solar hidratante anunciado como FPS 50+ | 197483 | 100 | USD 5,32 | 125258 |
 
-Para ampliar el catálogo, prioriza las mangas y el sombrero. Confirma la bodega, el costo de despacho, las variantes, los derechos de uso de las fotos y el respaldo de cualquier afirmación de protección UV antes de publicar. Cotiza los combos por separado cuando intervengan dos proveedores.
+Primera selección para validar flete y margen. Gafas ovaladas retro, sombrilla de 55 cm y botella plegable. Las gafas y la sombrilla comparten proveedor. La botella comparte proveedor con las mangas. Confirma bodega y tarifa conjunta antes de ofrecerlos como combo.
+
+Antes de publicar, confirma variantes y disponibilidad, permiso para usar las fotos y evidencia de protección UV para las gafas. Para el protector solar, verifica además el etiquetado, el origen y la documentación sanitaria aplicable.
 
 ## Flujo de cobro previsto
 
-Para probar la interfaz, ejecuta `npm run dev` en `apps/storefront`, abre `/?checkout=pruebas#productos` y agrega una unidad de un producto al carrito. Selecciona Guayaquil o Cuenca y una transportadora. El checkout suma el flete al subtotal y simula aprobación o rechazo para tarjeta en USD y USDC a una tasa ficticia de 1:1.
+Para probar la interfaz, ejecuta `npm run dev` en `apps/storefront` y abre `/?checkout=pruebas#productos`. El botón del combo añade un par de mangas y un sombrero al carrito por USD 32,80 más envío. Selecciona Guayaquil o Cuenca y una transportadora. El checkout suma el flete al subtotal y simula aprobación o rechazo para tarjeta en USD y USDC a una tasa ficticia de 1:1.
 
-Las tarifas de referencia provienen del MCP oficial de Dropi Ecuador del 5 de diciembre de 2026, con servicio normal y sin cobro contra entrega. Cada cotización cubre una unidad de un solo producto. Dropi no especificó la bodega asignada para los accesorios.
+Las tarifas de referencia provienen del MCP oficial de Dropi Ecuador del 5 de diciembre de 2026, con servicio normal y sin cobro contra entrega. Se cotizó una unidad de cada producto por separado y un carrito con un par de mangas y un sombrero. Dropi no especificó la bodega asignada para los accesorios.
 
 | Producto | Precio de prueba | Mejor tarifa a Guayaquil | Mejor tarifa a Cuenca |
 | --- | ---: | --- | --- |
 | Disaar FPS 50 (40580) | USD 18,00 | GINTRACOM · USD 5,04 | GINTRACOM · USD 5,04 |
 | Mangas (78455) | USD 14,90 | GINTRACOM · USD 3,41 | SERVIENTREGA · USD 4,87 |
 | Sombrero (179293) | USD 17,90 | SERVIENTREGA · USD 3,65 | SERVIENTREGA · USD 4,88 |
+| Mangas y sombrero juntos | USD 32,80 | GINTRACOM · USD 3,51 | SERVIENTREGA · USD 4,93 |
 
 El catálogo de pruebas y sus dos fotos transparentes de referencia se cargan solo en desarrollo, sin consultar Supabase. La cotización en tiempo real requiere una integración autorizada de la tienda con Dropi desde el servidor.
 

@@ -1,16 +1,17 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { Keypair, PublicKey } from '@solana/web3.js'
+import { ComputeBudgetProgram, Keypair, PublicKey, SystemProgram, TransactionInstruction } from '@solana/web3.js'
+import { Buffer } from 'buffer'
 import bs58 from 'bs58'
-import { buildDevnetTransfer, isDevnetReceipt } from '../src/lib/solana-devnet.ts'
+import { buildDevnetTransfer, isDevnetReceipt, matchesDevnetTransfer } from '../src/lib/solana-devnet.ts'
 
 test('checkout builds one direct 1 USDC Devnet transfer to the fixed demo recipient', () => {
   const payer = Keypair.generate().publicKey
   const reference = Keypair.generate().publicKey
   const transaction = buildDevnetTransfer(payer, reference, PublicKey.default.toBase58())
   assert.ok(transaction.feePayer.equals(payer))
-  assert.equal(transaction.instructions.length, 1)
-  const [transfer] = transaction.instructions
+  assert.equal(transaction.instructions.length, 3)
+  const transfer = transaction.instructions[2]
   assert.equal(transfer.programId.toBase58(), 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA')
   assert.equal(transfer.keys[1].pubkey.toBase58(), '4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU')
   const [recipientTokenAccount] = PublicKey.findProgramAddressSync([
@@ -20,6 +21,25 @@ test('checkout builds one direct 1 USDC Devnet transfer to the fixed demo recipi
   assert.ok(transfer.keys[2].pubkey.equals(recipientTokenAccount))
   assert.deepEqual(transfer.keys[4], { pubkey: reference, isSigner: false, isWritable: false })
   assert.deepEqual([...transfer.data], [12, 64, 66, 15, 0, 0, 0, 0, 0, 6])
+})
+
+test('accepts Phantom assertions and rejects unrelated instructions or fee changes', () => {
+  const payer = Keypair.generate().publicKey
+  const reference = Keypair.generate().publicKey
+  const build = () => buildDevnetTransfer(payer, reference, PublicKey.default.toBase58())
+  const expected = build()
+  const assertion = new TransactionInstruction({
+    programId: new PublicKey('L2TExMFKdjpN9kozasaurPirfHy9P8sbXoAN1qA3S95'),
+    keys: [{ pubkey: payer, isWritable: false, isSigner: false }],
+    data: Buffer.alloc(1),
+  })
+  assert.ok(matchesDevnetTransfer(expected, build().add(assertion)))
+  assert.equal(matchesDevnetTransfer(expected, build().add(SystemProgram.transfer({
+    fromPubkey: payer, toPubkey: Keypair.generate().publicKey, lamports: 1,
+  }))), false)
+  const higherFee = build()
+  higherFee.instructions[1] = ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 1000 })
+  assert.equal(matchesDevnetTransfer(expected, higherFee), false)
 })
 
 test('restores only well-formed Devnet receipts', () => {

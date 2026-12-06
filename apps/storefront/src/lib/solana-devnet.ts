@@ -1,4 +1,4 @@
-import { Connection, Keypair, PublicKey, Transaction, TransactionInstruction } from '@solana/web3.js'
+import { ComputeBudgetInstruction, ComputeBudgetProgram, Connection, Keypair, PublicKey, Transaction, TransactionInstruction } from '@solana/web3.js'
 import { Buffer } from 'buffer'
 import bs58 from 'bs58'
 
@@ -7,6 +7,7 @@ const mint = new PublicKey('4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU')
 const recipient = new PublicKey('Wdip4qTLHXX7rLQxx31HnmLf55GJzMNXyCJB8ko7ZoJ')
 const tokenProgram = new PublicKey('TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA')
 const associatedTokenProgram = new PublicKey('ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL')
+const lighthouseProgram = new PublicKey('L2TExMFKdjpN9kozasaurPirfHy9P8sbXoAN1qA3S95')
 const amount = 1_000_000n
 const decimals = 6
 const connection = new Connection('https://api.devnet.solana.com', {
@@ -60,17 +61,62 @@ export function buildDevnetTransfer(payer: PublicKey, reference: PublicKey, bloc
   new DataView(data.buffer, data.byteOffset, data.byteLength).setBigUint64(1, amount, true)
   data[9] = decimals
 
-  return new Transaction({ feePayer: payer, recentBlockhash: blockhash }).add(new TransactionInstruction({
-    programId: tokenProgram,
-    data,
-    keys: [
-      { pubkey: tokenAccount(payer), isSigner: false, isWritable: true },
-      { pubkey: mint, isSigner: false, isWritable: false },
-      { pubkey: destination, isSigner: false, isWritable: true },
-      { pubkey: payer, isSigner: true, isWritable: false },
-      { pubkey: reference, isSigner: false, isWritable: false },
-    ],
-  }))
+  return new Transaction({ feePayer: payer, recentBlockhash: blockhash }).add(
+    ComputeBudgetProgram.setComputeUnitLimit({ units: 100_000 }),
+    ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 0 }),
+    new TransactionInstruction({
+      programId: tokenProgram,
+      data,
+      keys: [
+        { pubkey: tokenAccount(payer), isSigner: false, isWritable: true },
+        { pubkey: mint, isSigner: false, isWritable: false },
+        { pubkey: destination, isSigner: false, isWritable: true },
+        { pubkey: payer, isSigner: true, isWritable: false },
+        { pubkey: reference, isSigner: false, isWritable: false },
+      ],
+    }),
+  )
+}
+
+export function matchesDevnetTransfer(expected: Transaction, signed: Transaction) {
+  if (!expected.feePayer || !signed.feePayer?.equals(expected.feePayer)
+      || signed.recentBlockhash !== expected.recentBlockhash) return false
+
+  const before = expected.compileMessage()
+  const after = signed.compileMessage()
+  if (after.header.numRequiredSignatures !== 1 || after.accountKeys.some((key, index) =>
+    after.isAccountWritable(index) && !before.accountKeys.some((original, originalIndex) =>
+      key.equals(original) && before.isAccountWritable(originalIndex)))) return false
+
+  let tokenInstructions = 0
+  let limits = 0
+  let prices = 0
+  let assertions = 0
+  const originalTransfer = expected.instructions.find((instruction) => instruction.programId.equals(tokenProgram))
+  if (!originalTransfer) return false
+
+  for (const instruction of signed.instructions) {
+    if (instruction.programId.equals(tokenProgram)) {
+      tokenInstructions++
+      if (!instruction.data.equals(originalTransfer.data) || instruction.keys.length !== originalTransfer.keys.length
+          || !instruction.keys.every(({ pubkey }, index) => pubkey.equals(originalTransfer.keys[index].pubkey))) return false
+    } else if (instruction.programId.equals(ComputeBudgetProgram.programId)) {
+      if (instruction.keys.length) return false
+      const kind = ComputeBudgetInstruction.decodeInstructionType(instruction)
+      if (kind === 'SetComputeUnitLimit') {
+        limits++
+        const { units } = ComputeBudgetInstruction.decodeSetComputeUnitLimit(instruction)
+        if (units < 1 || units > 100_000) return false
+      } else if (kind === 'SetComputeUnitPrice') {
+        prices++
+        if (ComputeBudgetInstruction.decodeSetComputeUnitPrice(instruction).microLamports !== 0n) return false
+      } else return false
+    } else if (instruction.programId.equals(lighthouseProgram)) {
+      // Phantom may attach its account assertions. The message cannot add writable accounts or signers.
+      assertions++
+    } else return false
+  }
+  return tokenInstructions === 1 && limits <= 1 && prices <= 1 && assertions <= 3
 }
 
 export async function signDevnetPayment(onSigned: (receipt: DevnetReceipt) => void) {
@@ -97,14 +143,17 @@ export async function signDevnetPayment(onSigned: (receipt: DevnetReceipt) => vo
 
   const reference = Keypair.generate().publicKey
   const transaction = buildDevnetTransfer(payer, reference, block.blockhash)
-  const expectedMessage = transaction.serializeMessage()
+  const expected = buildDevnetTransfer(payer, reference, block.blockhash)
   const fee = (await connection.getFeeForMessage(transaction.compileMessage())).value
   if (fee === null) throw new Error('Devnet no devolvió la comisión de red. Inténtalo de nuevo.')
   if (lamports < fee) throw new Error('La cuenta de Phantom necesita SOL de Devnet para la comisión de red.')
 
   const signed = await provider.signTransaction(transaction)
-  if (!signed.signature || !expectedMessage.equals(signed.serializeMessage()) || !signed.verifySignatures()) {
-    throw new Error('La firma de Phantom no coincide con la transferencia de prueba.')
+  if (!signed.signature || !signed.verifySignatures()) {
+    throw new Error('Phantom no devolvió una firma válida para la cuenta conectada.')
+  }
+  if (!matchesDevnetTransfer(expected, signed)) {
+    throw new Error('Phantom cambió la transferencia de prueba. SOLARA no la envió a Devnet.')
   }
   const receipt = {
     signature: bs58.encode(signed.signature),

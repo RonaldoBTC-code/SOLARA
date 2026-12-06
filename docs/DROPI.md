@@ -75,6 +75,7 @@ Las tarifas de referencia provienen del MCP oficial de Dropi Ecuador del 5 de di
 | Sombrero (179293) | USD 17,90 | SERVIENTREGA · USD 3,65 | SERVIENTREGA · USD 4,88 |
 | Mangas y sombrero juntos | USD 32,80 | GINTRACOM · USD 3,51 | SERVIENTREGA · USD 4,93 |
 | Botella plegable y mangas | USD 33,80 | GINTRACOM · USD 3,53 | SERVIENTREGA · USD 4,94 |
+| Gafas retro y sombrilla | USD 33,80 | LAARCOURIER · USD 5,12 | LAARCOURIER · USD 5,12 |
 
 El catálogo de pruebas y sus fotos transparentes de referencia se cargan solo en desarrollo, sin consultar Supabase. La cotización en tiempo real requiere una integración autorizada de la tienda con Dropi desde el servidor.
 
@@ -87,7 +88,7 @@ Para comparar margen, se fijó el mismo precio de prueba de USD 33,80 para ambos
 | Gafas retro (151535) y sombrilla (151830) | USD 8,45 | LAARCOURIER · USD 5,12 | LAARCOURIER · USD 5,12 | USD 20,23 | USD 20,23 |
 | Botella (144782) y mangas (78455) | USD 9,05 | GINTRACOM · USD 3,53 | SERVIENTREGA · USD 4,94 | USD 21,22 | USD 19,81 |
 
-El margen descuenta el costo de producto y el flete cuando SOLARA lo absorbe. Faltan comisiones, impuestos y devoluciones. Se eligió botella y mangas para pruebas porque deja USD 20,52 de margen promedio con el mismo peso para ambas ciudades, frente a USD 20,23 de gafas y sombrilla.
+El margen descuenta el costo de producto y el flete cuando SOLARA lo absorbe. Faltan comisiones, impuestos y devoluciones. Ambos combos están en pruebas. Gafas y sombrilla deja USD 0,42 más de margen en Cuenca. Botella y mangas deja USD 20,52 de margen promedio con el mismo peso para ambas ciudades.
 
 1. El servidor valida el carrito, consulta disponibilidad y envío, y fija el importe en centavos de USD.
 2. El cliente paga mediante una pasarela habilitada para Ecuador. Una confirmación verificada del proveedor actualiza el pedido una sola vez.

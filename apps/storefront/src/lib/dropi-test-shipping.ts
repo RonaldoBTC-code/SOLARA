@@ -19,7 +19,14 @@ type ShippingQuote = {
 }
 type ProductQuote = ShippingQuote & { unitPriceCents: number }
 
-export const dropiTestPrices = { 40580: 1800, 78455: 1490, 144782: 1890, 179293: 1790 } as const
+export const dropiTestPrices = {
+  40580: 1800,
+  78455: 1490,
+  144782: 1890,
+  151535: 1790,
+  151830: 1590,
+  179293: 1790,
+} as const
 
 // Dropi Ecuador MCP quotes for normal service, without cash on delivery.
 // Rates are ordered by price so checkout initially selects the cheapest carrier.
@@ -104,14 +111,27 @@ const hydrationQuote: ShippingQuote = {
   },
 }
 
+const retroRates = [
+  { carrier: 'LAARCOURIER', costCents: 512 },
+  { carrier: 'GINTRACOM', costCents: 514 },
+  { carrier: 'SERVIENTREGA', costCents: 520 },
+]
+const retroQuote: ShippingQuote = {
+  rates: { guayaquil: retroRates, cuenca: retroRates },
+}
+
 function includesQuotedUnit(lines: readonly CheckoutCartLine[], id: keyof typeof dropiTestPrices) {
   return lines.some((line) => line.productId === id && line.quantity === 1 && line.unitPriceCents === dropiTestPrices[id])
 }
 
 export function getDropiTestQuote(lines: readonly CheckoutCartLine[]): ShippingQuote | undefined {
-  if (lines.length === 2 && includesQuotedUnit(lines, 78455)) {
-    if (includesQuotedUnit(lines, 179293)) return accessoriesQuote
-    if (includesQuotedUnit(lines, 144782)) return hydrationQuote
+  if (lines.length === 2) {
+    if (includesQuotedUnit(lines, 78455)) {
+      if (includesQuotedUnit(lines, 179293)) return accessoriesQuote
+      if (includesQuotedUnit(lines, 144782)) return hydrationQuote
+    }
+    if (includesQuotedUnit(lines, 151535) && includesQuotedUnit(lines, 151830)) return retroQuote
+    return undefined
   }
 
   const [line] = lines

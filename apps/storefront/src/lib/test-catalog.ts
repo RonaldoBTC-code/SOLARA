@@ -3,6 +3,8 @@ import { dropiTestPrices } from './dropi-test-shipping'
 import sleevesPhoto from '../assets/products/mangas-78455.png'
 import hatPhoto from '../assets/products/sombrero-179293.png'
 import bottlePhoto from '../assets/products/botella-144782.png'
+import sunglassesPhoto from '../assets/products/gafas-151535.png'
+import umbrellaPhoto from '../assets/products/sombrilla-151830.png'
 
 const sleeves: StoreProduct = {
   dropi_id: 78455,
@@ -31,6 +33,24 @@ const bottle: StoreProduct = {
   package_size: '1 botella',
   reference_price_cents: dropiTestPrices[144782],
   image_urls: [bottlePhoto],
+}
+
+const sunglasses: StoreProduct = {
+  dropi_id: 151535,
+  name: 'Gafas de sol ovaladas retro',
+  spf: null,
+  package_size: '1 par de gafas',
+  reference_price_cents: dropiTestPrices[151535],
+  image_urls: [sunglassesPhoto],
+}
+
+const umbrella: StoreProduct = {
+  dropi_id: 151830,
+  name: 'Sombrilla de 55 cm',
+  spf: null,
+  package_size: '1 sombrilla',
+  reference_price_cents: dropiTestPrices[151830],
+  image_urls: [umbrellaPhoto],
 }
 
 export const testCatalog: StoreProduct[] = [
@@ -65,5 +85,11 @@ export const testCombos: TestCatalogCombo[] = [
     description: 'Una botella plegable de silicona y un par de mangas. Colores sujetos a disponibilidad.',
     products: [bottle, sleeves],
     priceCents: bottle.reference_price_cents + sleeves.reference_price_cents,
+  },
+  {
+    name: 'Combo de gafas retro y sombrilla',
+    description: 'Un par de gafas ovaladas y una sombrilla de 55 cm. Las fotos muestran colores de referencia.',
+    products: [sunglasses, umbrella],
+    priceCents: sunglasses.reference_price_cents + umbrella.reference_price_cents,
   },
 ]

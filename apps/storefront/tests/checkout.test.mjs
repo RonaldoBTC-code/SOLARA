@@ -95,3 +95,21 @@ test('uses the separate Dropi rates for the bottle and sleeves bundle', () => {
   assert.deepEqual(getDropiTestRates([sleeves, { ...bottle, quantity: 2 }], 'cuenca'), [])
   assert.deepEqual(getDropiTestRates([sleeves, { ...bottle, unitPriceCents: 1900 }], 'cuenca'), [])
 })
+
+test('uses the exact Dropi quote for the retro sunglasses and umbrella bundle', () => {
+  const sunglasses = { productId: 151535, unitPriceCents: 1790, quantity: 1 }
+  const umbrella = { productId: 151830, unitPriceCents: 1590, quantity: 1 }
+  const subtotal = sunglasses.unitPriceCents + umbrella.unitPriceCents
+
+  for (const city of ['guayaquil', 'cuenca']) {
+    const rates = getDropiTestRates([umbrella, sunglasses], city)
+    assert.deepEqual(rates.map(({ carrier, costCents }) => [carrier, costCents]), [
+      ['LAARCOURIER', 512], ['GINTRACOM', 514], ['SERVIENTREGA', 520],
+    ])
+    assert.equal(getTestCharge(subtotal + rates[0].costCents, 'usd').minorUnits, 3892n)
+    assert.equal(getTestCharge(subtotal + rates[0].costCents, 'usdc').minorUnits, 38_920_000n)
+  }
+
+  assert.deepEqual(getDropiTestRates([sunglasses], 'cuenca'), [])
+  assert.deepEqual(getDropiTestRates([sunglasses, { ...umbrella, quantity: 2 }], 'cuenca'), [])
+})

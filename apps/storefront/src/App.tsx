@@ -8,6 +8,7 @@ import { createClickSound, isClickKind } from "./lib/click-sound";
 import { provinces, formatLatitude, formatPlace, type SolarLocation } from "./lib/solar-location";
 import { uvBands, uvAdvice, uvBandIndex, useUvReading, type LocationSelection } from "./lib/uv-reading";
 import { subscribeToUvUpdates } from "./lib/subscriptions";
+import { supabase } from "./lib/supabase";
 import "./App.css";
 
 const HEROES = ["Instrumento centrado", "Panel dividido", "Radiómetro"] as const;
@@ -650,7 +651,7 @@ export default function App() {
                 <div className="eyebrow">04 — Índice UV diario</div>
                 <h2 id="news-title">El índice UV de Quito, cada mañana.</h2>
               </div>
-              <NewsletterForm />
+              {supabase ? <NewsletterForm /> : <p>El registro para alertas UV se habilitará después de la demo.</p>}
             </div>
           </div>
         </section>

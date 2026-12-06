@@ -119,7 +119,7 @@ export function StoreCatalog({ onCountChange, panelDecoration }: {
 
   return <>
     <section className="products-section page-width" id="productos" aria-labelledby="products-title">
-      <div className="eyebrow">Protección solar</div>
+      <div className="eyebrow">Protección solar · Demo de hackatón</div>
       <h2 id="products-title" data-reveal>Catálogo.</h2>
       {catalog.status === 'loading' && <p role="status">Cargando catálogo…</p>}
       {catalog.status === 'error' && <div role="status">
@@ -196,7 +196,7 @@ export function StoreCatalog({ onCountChange, panelDecoration }: {
           </> : <span>{catalog.status === 'loading' ? 'Comprobando tu carrito…' : 'El carrito depende de un catálogo disponible.'}</span>}
         </div>
       </div>
-      <p className="commerce-note">Los pedidos aún están cerrados. El precio final, el stock y el envío se confirmarán antes de habilitar la compra.</p>
+      <p className="commerce-note">Carrito de demostración. Agregar productos no crea pedidos ni realiza cobros.</p>
       {TestCheckout && subtotal > 0 && <Suspense fallback={<p role="status">Cargando checkout de pruebas…</p>}>
         <TestCheckout key={JSON.stringify(checkoutLines)} lines={checkoutLines} subtotalCents={subtotal} />
       </Suspense>}

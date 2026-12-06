@@ -6,6 +6,7 @@ export type StoreProduct = {
   spf: number
   package_size: string
   reference_price_cents: number
+  image_urls: string[]
 }
 
 export async function loadCatalog(signal: AbortSignal) {
@@ -13,7 +14,7 @@ export async function loadCatalog(signal: AbortSignal) {
 
   const { data, error } = await supabase
     .from('store_products')
-    .select('dropi_id,name,spf,package_size,reference_price_cents')
+    .select('dropi_id,name,spf,package_size,reference_price_cents,image_urls')
     .eq('is_listed', true)
     .order('dropi_id')
     .abortSignal(signal)

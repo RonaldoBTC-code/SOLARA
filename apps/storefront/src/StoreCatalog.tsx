@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { ProductGallery } from './ProductGallery'
 import { loadCatalog, type StoreProduct } from './lib/catalog'
 
 type CatalogState =
@@ -87,6 +88,7 @@ export function StoreCatalog() {
         <div className="store-product-grid">
           {products.map((product) => <article className="product-card store-preview-card" key={product.dropi_id}>
             <div className="product-meta"><span>Vista previa</span><span>Dropi #{product.dropi_id}</span></div>
+            <ProductGallery name={product.name} urls={product.image_urls} />
             <div className="spf"><span>FPS</span><strong>{product.spf}</strong></div>
             <h3>{product.name}</h3>
             <p>{product.package_size} · Precio referencial en USD</p>

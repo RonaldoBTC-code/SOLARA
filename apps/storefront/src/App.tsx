@@ -207,7 +207,7 @@ function DayCurve({ reading }: { reading: Reading }) {
   );
 }
 
-function Advice({ level, value, products }: { level: string; value: number | null; products: readonly StoreProduct[] }) {
+function Advice({ level, value, loading, products }: { level: string; value: number | null; loading: boolean; products: readonly StoreProduct[] }) {
   const guidance = value === null ? undefined : uvGuidance(value);
   const links = guidance?.products.flatMap(({ id, reason }) => {
     const product = products.find(({ dropi_id }) => dropi_id === id);
@@ -220,7 +220,7 @@ function Advice({ level, value, products }: { level: string; value: number | nul
           <i className="live-dot" aria-hidden="true" />
           Recomendación UV
         </span>
-        <strong>{value === null ? "Lectura no disponible" : `Nivel UV ${level.toLowerCase()}`}</strong>
+        <strong>{loading ? "Consultando el índice UV…" : value === null ? "Lectura no disponible" : `Nivel UV ${level.toLowerCase()}`}</strong>
         {guidance && <p>{guidance.text}</p>}
       </div>
       {links.length > 0 && <ul className="advice-products" aria-label="Productos según el nivel UV">
@@ -250,7 +250,7 @@ function CityImage({ location, className }: { location: SolarLocation; className
   const [failed, setFailed] = useState(false);
   if (location.photo && !failed) return (
     <img className={className} src={location.photo.src} alt={`Vista de ${location.photo.place ?? location.city}`}
-      width={960} height={640} loading="lazy" decoding="async" referrerPolicy="no-referrer"
+      width={960} height={640} loading={className === "split-photo" ? "eager" : "lazy"} decoding="async" referrerPolicy="no-referrer"
       onError={() => setFailed(true)} />
   );
 
@@ -501,7 +501,6 @@ export default function App() {
                       <div className="uv-level">{band.name}</div>
                       <DayCurve reading={reading} />
                     </div>
-                    <Advice level={band.name} value={reading.value} products={products} />
                   </div>
                 </>
               )}
@@ -536,7 +535,6 @@ export default function App() {
                           </div>
                         ))}
                       </div>
-                      <Advice level={band.name} value={reading.value} products={products} />
                       <HeroLinks city={city} />
                     </div>
                   </div>
@@ -570,10 +568,6 @@ export default function App() {
             </div>
           </div>
           <WorldCitySearch onSelect={changeLocation} />
-          {hero === 0 && <div className="centered-advice instrument-frame">
-            <FrameTrim />
-            <Advice level={band.name} value={reading.value} products={products} />
-          </div>}
 
           <div className="uv-scale instrument-frame" data-testid="uv-scale" data-reveal>
             <FrameTrim />
@@ -606,6 +600,10 @@ export default function App() {
                 </div>
               ))}
             </div>
+          </div>
+          <div className="uv-advice-panel instrument-frame">
+            <FrameTrim />
+            <Advice level={band.name} value={reading.value} loading={reading.phase === "loading"} products={products} />
           </div>
         </section>
 

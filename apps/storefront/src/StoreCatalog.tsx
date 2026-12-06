@@ -98,8 +98,11 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
               <FrameTrim />
               <ProductGallery name={product.name} urls={product.image_urls} cutout={product.spf === null} />
               <div className="product-info">
-                <div className="product-meta"><span>{isTestMode ? 'Pruebas' : 'Vista previa'}</span><span>Dropi #{product.dropi_id}</span></div>
-                {product.spf !== null && <div className="spf"><span>FPS</span><strong>{product.spf}</strong></div>}
+                <div className="product-meta">
+                  <span>{isTestMode ? 'Pruebas' : 'Vista previa'}</span>
+                  {product.spf !== null && <span className="product-fps">FPS <strong>{product.spf}</strong></span>}
+                  <span>Dropi #{product.dropi_id}</span>
+                </div>
                 <h3>{product.name}</h3>
                 <p>{product.package_size} · Precio referencial en USD</p>
                 {product.description && <p>{product.description}</p>}

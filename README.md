@@ -1,26 +1,28 @@
 # SOLARA
 
-Tienda ecuatoriana de protección solar con estética retro de radiómetro. Muestra el índice UV, un catálogo y un carrito de vista previa.
+Demo ecuatoriana de protección solar con estética retro de radiómetro. Consulta el índice UV de tu ubicación o busca una ciudad y explora el catálogo.
+
+[Abrir la demo en Vercel](https://solara-ecuador-demo.vercel.app/)
 
 [![Estado de GitHub Actions](https://github.com/RonaldoBTC-code/SOLARA/actions/workflows/storefront.yml/badge.svg)](https://github.com/RonaldoBTC-code/SOLARA/actions/workflows/storefront.yml)
 
-![Portada de SOLARA en modo Panel dividido, con el medidor UV y la escala](docs/capturas/portada.jpg)
+![Portada de SOLARA con el medidor UV, la foto de Quito y la previsión por hora](docs/capturas/portada.jpg)
 
 ## Cómo funciona
 
 | Función | Estado |
 | --- | --- |
-| **Índice UV** | Consulta Open-Meteo. Usa la ubicación del visitante si da permiso y Quito como alternativa. Los botones **01–03** cambian la portada. |
-| **Catálogo y carrito** | Supabase devuelve las fichas publicadas. El navegador guarda las cantidades y calcula un subtotal referencial. |
-| **Suscripciones UV** | Supabase guarda los correos. El envío diario todavía no está activo. |
+| **Índice UV** | Current UV Index aporta la lectura y el pronóstico. Puedes usar tu ubicación, buscar una ciudad o elegir una de las 24 provincias de Ecuador. Los botones **01–03** cambian la portada. |
+| **Catálogo y carrito** | Supabase sirve seis productos y tres combos. El navegador guarda las cantidades y calcula un subtotal referencial. |
+| **Suscripciones UV** | El registro de correos está desactivado en la demo. |
 | **Pagos y pedidos** | USD y USDC se simulan en desarrollo. El pedido de prueba requiere acceso al sandbox de Dropi Ecuador. |
 
 <details>
-<summary>Ver catálogo y checkout de prueba</summary>
+<summary>Ver catálogo y carrito de la demo</summary>
 
-![Ficha del protector Disaar FPS 50 y botón para agregar al carrito](docs/capturas/catalogo.jpg)
+![Catálogo de SOLARA en escritorio con las fichas, fotos y precios de referencia](docs/capturas/catalogo.jpg)
 
-![Checkout local con pago simulado en USDC y confirmación de prueba](docs/capturas/checkout-pruebas.jpg)
+![Carrito de SOLARA en móvil con un combo y su subtotal de referencia](docs/capturas/carrito-movil.jpg)
 
 </details>
 

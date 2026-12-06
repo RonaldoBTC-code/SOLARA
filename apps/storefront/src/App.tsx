@@ -1,12 +1,13 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent } from "react";
 import { StoreCatalog } from "./StoreCatalog";
+import { WorldCitySearch } from "./WorldCitySearch";
 import { FrameTrim } from "./FrameTrim";
 import { useActiveSection } from "./lib/active-section";
 import { useFooterRays } from "./lib/footer-rays";
 import { useScrollReveal } from "./lib/scroll-reveal";
 import { createClickSound, isClickKind } from "./lib/click-sound";
 import { provinces, formatLatitude, formatPlace, type SolarLocation } from "./lib/solar-location";
-import { uvBands, uvAdvice, uvBandIndex, useUvReading, type LocationSelection } from "./lib/uv-reading";
+import { uvBands, uvAdvice, uvBandIndex, useUvReading, type ProvinceSelection } from "./lib/uv-reading";
 import { subscribeToUvUpdates } from "./lib/subscriptions";
 import { supabase } from "./lib/supabase";
 import "./App.css";
@@ -537,13 +538,15 @@ export default function App() {
             <div className="location-reading">
               <span role="status">{reading.phase === "loading" ? "Consultando el índice UV…" : reading.phase === "offline" ? `Lectura no disponible · ${place}` : `${readingLabel} · ${place}`}</span>
               <span className="location-credit">Datos de <a href="https://currentuvindex.com/" target="_blank" rel="noreferrer">Current UV Index</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a> · Lectura redondeada</span>
-              {reading.source === "reference" && reading.phase !== "loading" && <span>Quito como referencia. Puedes elegir una provincia o permitir la ubicación.</span>}
-              {reading.source === "selected" && selection !== "device" && <span>{provinces[selection].name} · Referencia en la capital provincial.</span>}
+              {reading.source === "reference" && reading.phase !== "loading" && <span>Quito como referencia. Usa tu ubicación, elige una provincia o busca una ciudad.</span>}
+              {reading.source === "province" && typeof selection === "string" && selection !== "device" && <span>{provinces[selection].name} · Referencia en la capital provincial.</span>}
+              {reading.source === "city" && <span>Lectura y pronóstico en la hora local de la ciudad.</span>}
             </div>
             <div className="location-controls">
               <label>
                 Ubicación o provincia
-                <select value={selection} onChange={(event) => changeLocation(event.target.value as LocationSelection)}>
+                <select value={typeof selection === "string" ? selection : "world"} onChange={(event) => changeLocation(event.target.value as ProvinceSelection)}>
+                  {typeof selection !== "string" && <option value="world" disabled>{formatPlace(selection)}</option>}
                   <option value="device">Mi ubicación</option>
                   <optgroup label="Provincias de Ecuador">
                     {Object.entries(provinces).map(([id, entry]) => <option key={id} value={id}>{entry.name} · {entry.capital.city}</option>)}
@@ -553,6 +556,7 @@ export default function App() {
               <button type="button" className="button button-outline" onClick={reload} disabled={reading.phase === "loading"}>Actualizar UV</button>
             </div>
           </div>
+          <WorldCitySearch onSelect={changeLocation} />
 
           <div className="uv-scale instrument-frame" data-testid="uv-scale" data-reveal>
             <FrameTrim />
@@ -651,7 +655,9 @@ export default function App() {
                 <div className="eyebrow">04 — Índice UV diario</div>
                 <h2 id="news-title">El índice UV de Quito, cada mañana.</h2>
               </div>
-              {supabase ? <NewsletterForm /> : <p>El registro para alertas UV se habilitará después de la demo.</p>}
+              {supabase && import.meta.env.VITE_SOLARA_DEMO !== "1"
+                ? <NewsletterForm />
+                : <p>El registro para alertas UV se habilitará después de la demo.</p>}
             </div>
           </div>
         </section>

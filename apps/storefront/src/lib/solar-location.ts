@@ -97,6 +97,24 @@ export const provinces = {
 
 export type ProvinceKey = keyof typeof provinces
 
+export type WorldCity = SolarLocation & {
+  id: number
+  region?: string
+  countryCode?: string
+}
+
+type CitySearchResult = {
+  id: number
+  name: string
+  country?: string
+  country_code?: string
+  admin1?: string
+  latitude: number
+  longitude: number
+  timezone?: string
+  elevation?: number
+}
+
 export const formatPlace = ({ city, country }: SolarLocation) => country ? `${city}, ${country}` : city
 const coordinateFormat = new Intl.NumberFormat('es-EC', { maximumFractionDigits: 1 })
 
@@ -111,6 +129,38 @@ async function getJson(url: string, params: Record<string, string>, signal: Abor
   })
   if (!response.ok) throw new Error('Location data unavailable')
   return response.json()
+}
+
+export async function searchWorldCities(query: string, signal: AbortSignal): Promise<WorldCity[]> {
+  const name = query.trim()
+  if (name.length < 2) return []
+
+  const data: { results?: CitySearchResult[] } = await getJson('https://geocoding-api.open-meteo.com/v1/search', {
+    name, count: '8', language: 'es', format: 'json',
+  }, signal)
+
+  return (data.results ?? []).filter((result) =>
+    Number.isInteger(result.id) && result.name?.trim() && Number.isFinite(result.latitude) &&
+    Number.isFinite(result.longitude) && Math.abs(result.latitude) <= 90 && Math.abs(result.longitude) <= 180,
+  ).map((result) => {
+    const known: SolarLocation | undefined = result.country_code === 'EC'
+      ? Object.values(provinces).find(({ capital }) => capital.city.toLocaleLowerCase('es') === result.name.toLocaleLowerCase('es'))?.capital
+      : undefined
+
+    return {
+      id: result.id,
+      city: result.name,
+      country: result.country ?? '',
+      countryCode: result.country_code,
+      region: result.admin1,
+      latitude: result.latitude,
+      longitude: result.longitude,
+      timezone: result.timezone,
+      elevation: result.elevation,
+      photo: known?.photo,
+      wikidataId: known?.wikidataId,
+    }
+  })
 }
 
 export async function identifyLocation(latitude: number, longitude: number, signal: AbortSignal): Promise<SolarLocation> {

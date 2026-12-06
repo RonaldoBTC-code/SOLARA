@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { cities, provinces, formatLatitude, formatPlace, identifyLocation } from '../src/lib/solar-location.ts'
+import { cities, provinces, formatLatitude, formatPlace, identifyLocation, searchWorldCities } from '../src/lib/solar-location.ts'
 
 test('provides distinct provincial capitals including Galápagos local time', () => {
   const entries = Object.values(provinces)
@@ -41,4 +41,18 @@ test('does not show the Ecuadorian photo for a city of the same name abroad', as
   assert.equal(location.wikidataId, 'Q13224')
   assert.equal(formatLatitude(location.latitude), '40,1° N')
   assert.equal(formatLatitude(-2.89), '2,9° S')
+})
+
+test('distinguishes search results with the same name and keeps the city timezone', async (context) => {
+  const fetchMock = context.mock.method(globalThis, 'fetch', async () => Response.json({ results: [
+    { id: 1, name: 'Cuenca', country: 'España', country_code: 'ES', latitude: 40.07, longitude: -2.13, timezone: 'Europe/Madrid' },
+    { id: 2, name: 'Cuenca', country: 'Ecuador', country_code: 'EC', latitude: -2.9, longitude: -79, timezone: 'America/Guayaquil' },
+    { id: 3, name: 'City', latitude: 210, longitude: -7 },
+  ] }))
+  const results = await searchWorldCities(' Cuenca ', new AbortController().signal)
+  assert.deepEqual(results.map(formatPlace), ['Cuenca, España', 'Cuenca, Ecuador'])
+  assert.equal(results[0].timezone, 'Europe/Madrid')
+  assert.equal(results[0].photo, undefined)
+  assert.equal(results[1].photo, cities.cuenca.photo)
+  assert.equal(new URL(fetchMock.mock.calls[0].arguments[0]).searchParams.get('name'), 'Cuenca')
 })

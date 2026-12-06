@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { cities, provinces, findLocationPhoto, identifyLocation, type ProvinceKey, type SolarLocation } from './solar-location'
+import { cities, provinces, findLocationPhoto, identifyLocation, type ProvinceKey, type SolarLocation, type WorldCity } from './solar-location'
 export const uvBands = [
   { range: '0–2', name: 'Bajo', color: 'var(--uv-1)' },
   { range: '3–5', name: 'Moderado', color: 'var(--uv-2)' },
@@ -21,7 +21,7 @@ export function uvAdvice(value: number) {
 type Hour = { time: string; value: number }
 type UvReading = {
   location: SolarLocation
-  source: 'reference' | 'selected' | 'device'
+  source: 'reference' | 'province' | 'city' | 'device'
   value: number | null
   phase: 'loading' | 'current' | 'maximum' | 'offline'
   hours: Hour[]
@@ -69,7 +69,7 @@ async function fetchUv(location: SolarLocation, signal: AbortSignal): Promise<Pi
     const time = clock.format(point.instant).replace(' ', 'T')
     if (!time.startsWith(day)) continue
     const hour = Number(time.slice(11, 13))
-    if (hour >= 6 && hour <= 18) dayHours.set(time, { time, value: point.value })
+    if ((hour >= 6 && hour <= 18) || point.value > 0) dayHours.set(time, { time, value: point.value })
   }
   const hours = [...dayHours.values()].sort((a, b) => a.time.localeCompare(b.time))
   const currentTime = current ? clock.format(current.instant).replace(' ', 'T') : undefined
@@ -84,7 +84,8 @@ async function fetchUv(location: SolarLocation, signal: AbortSignal): Promise<Pi
   }
 }
 
-export type LocationSelection = 'device' | ProvinceKey
+export type ProvinceSelection = 'device' | ProvinceKey
+export type LocationSelection = ProvinceSelection | WorldCity
 
 export function useUvReading() {
   const [reading, setReading] = useState(initialReading)
@@ -97,9 +98,13 @@ export function useUvReading() {
     const load = async (location: SolarLocation, source: UvReading['source']) => {
       if (signal.aborted) return
       setReading({ ...initialReading, location, source })
-      const { wikidataId } = location
-      if (!location.photo && wikidataId) {
-        void findLocationPhoto(wikidataId, signal).then((photo) => {
+      if (!location.photo) {
+        const photoId = async () => {
+          if (location.wikidataId || source !== 'city') return location.wikidataId
+          const nearby = await identifyLocation(location.latitude, location.longitude, signal)
+          if (nearby.city.localeCompare(location.city, 'es', { sensitivity: 'base' }) === 0) return nearby.wikidataId
+        }
+        void photoId().then((id) => id ? findLocationPhoto(id, signal) : undefined).then((photo) => {
           if (photo && !signal.aborted) setReading((current) => ({ ...current, location: { ...current.location, photo } }))
         }).catch(() => undefined)
       }
@@ -112,7 +117,8 @@ export function useUvReading() {
     }
 
     const loadQuito = () => { void load(cities.quito, 'reference') }
-    if (selection !== 'device') void load(provinces[selection].capital, 'selected')
+    if (typeof selection !== 'string') void load(selection, 'city')
+    else if (selection !== 'device') void load(provinces[selection].capital, 'province')
     else if (!navigator.geolocation) loadQuito()
     else navigator.geolocation.getCurrentPosition(({ coords }) => {
       if (signal.aborted) return

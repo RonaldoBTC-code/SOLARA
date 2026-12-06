@@ -2,11 +2,11 @@ import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { ProductGallery } from './ProductGallery'
 import { FrameTrim } from './FrameTrim'
 import { loadCatalog, type StoreProduct } from './lib/catalog'
-import type { TestCatalogCombo } from './lib/test-catalog'
+import type { StoreCombo } from './lib/catalog-collection'
 
-type ReadyCatalog = { products: StoreProduct[]; combos?: TestCatalogCombo[] }
+type ReadyCatalog = { products: StoreProduct[]; combos: StoreCombo[] }
 type CatalogState =
-  | { status: 'loading' | 'unconfigured' | 'error' }
+  | { status: 'loading' | 'error' }
   | ({ status: 'ready' } & ReadyCatalog)
 
 const usd = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' })
@@ -15,14 +15,17 @@ const isTestMode = import.meta.env.DEV && new URLSearchParams(window.location.se
 const cartStorageKey = isTestMode ? 'solara.test-cart.v1' : 'solara.preview-cart.v1'
 const TestCheckout = isTestMode ? lazy(() => import('./TestCheckout')) : null
 
-async function loadStoreCatalog(signal: AbortSignal): Promise<ReadyCatalog | null> {
-  if (isTestMode) {
-    const { testCatalog, testCombos } = await import('./lib/test-catalog')
-    return { products: testCatalog, combos: testCombos }
-  }
+async function loadStoreCatalog(signal: AbortSignal): Promise<ReadyCatalog> {
+  const { testCatalog, accessoryProducts, storeCombos } = await import('./lib/catalog-collection')
+  if (isTestMode) return { products: testCatalog, combos: storeCombos }
 
-  const products = await loadCatalog(signal)
-  return products === null ? null : { products }
+  const products = await loadCatalog(signal).catch(() => null)
+  const accessoryIds = new Set(accessoryProducts.map(({ dropi_id }) => dropi_id))
+  const baseProducts = products ?? testCatalog.filter(({ dropi_id }) => !accessoryIds.has(dropi_id))
+  return {
+    products: [...baseProducts.filter(({ dropi_id }) => !accessoryIds.has(dropi_id)), ...accessoryProducts],
+    combos: storeCombos,
+  }
 }
 
 function readCart(): Record<number, number> {
@@ -52,7 +55,7 @@ export function StoreCatalog({ onCountChange, panelDecoration }: {
     const controller = new AbortController()
     void loadStoreCatalog(controller.signal).then((result) => {
       if (controller.signal.aborted) return
-      setCatalog(result === null ? { status: 'unconfigured' } : { status: 'ready', ...result })
+      setCatalog({ status: 'ready', ...result })
     }).catch(() => {
       if (!controller.signal.aborted) setCatalog({ status: 'error' })
     })
@@ -97,7 +100,7 @@ export function StoreCatalog({ onCountChange, panelDecoration }: {
     })
   }
 
-  function addCombo(combo: TestCatalogCombo) {
+  function addCombo(combo: StoreCombo) {
     setCart((current) => {
       if (combo.products.some((product) => current[product.dropi_id] >= maxPreviewQuantity)) return current
 
@@ -119,7 +122,6 @@ export function StoreCatalog({ onCountChange, panelDecoration }: {
       <div className="eyebrow">Protección solar</div>
       <h2 id="products-title" data-reveal>Catálogo.</h2>
       {catalog.status === 'loading' && <p role="status">Cargando catálogo…</p>}
-      {catalog.status === 'unconfigured' && <p role="status">El catálogo todavía no está configurado.</p>}
       {catalog.status === 'error' && <div role="status">
         <p>No pudimos cargar el catálogo.</p>
         <button type="button" className="button button-outline button-small" onClick={retryCatalog}>Reintentar</button>
@@ -131,7 +133,7 @@ export function StoreCatalog({ onCountChange, panelDecoration }: {
           <div className="store-product-grid">
             {products.map((product, order) => <article className="product-card store-preview-card instrument-frame" key={product.dropi_id} data-reveal style={{ '--reveal-delay': `${order % 3 * 80}ms` } as React.CSSProperties}>
               <FrameTrim />
-              <ProductGallery name={product.name} urls={product.image_urls} cutout={isTestMode && product.spf === null} />
+              <ProductGallery name={product.name} urls={product.image_urls} cutout={product.spf === null} />
               <div className="product-info">
                 <div className="product-meta"><span>{isTestMode ? 'Pruebas' : 'Vista previa'}</span><span>Dropi #{product.dropi_id}</span></div>
                 {product.spf !== null && <div className="spf"><span>FPS</span><strong>{product.spf}</strong></div>}
@@ -148,13 +150,13 @@ export function StoreCatalog({ onCountChange, panelDecoration }: {
                 </div>
               </div>
             </article>)}
-            {import.meta.env.DEV && combos.map((combo) => <article className="product-card store-preview-card instrument-frame" key={combo.name} data-reveal>
+            {combos.map((combo) => <article className="product-card store-preview-card instrument-frame" key={combo.name} data-reveal>
               <FrameTrim />
               <div className="store-combo-gallery">
                 {combo.products.map((product) => <ProductGallery key={product.dropi_id} name={product.name} urls={product.image_urls} cutout />)}
               </div>
               <div className="product-info">
-                <div className="product-meta"><span>Pruebas</span></div>
+                <div className="product-meta"><span>Combo</span></div>
                 <h3>{combo.name}</h3>
                 <p>{combo.description}</p>
                 <div className="product-buy">

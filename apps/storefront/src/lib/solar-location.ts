@@ -61,7 +61,41 @@ export const cities = {
   },
 } satisfies Record<string, SolarLocation>
 
-export type CityKey = keyof typeof cities
+type Province = { name: string; capital: SolarLocation }
+
+function capital(city: string, latitude: number, longitude: number, wikidataId: string, elevation?: number, timezone = 'America/Guayaquil'): SolarLocation {
+  return { city, country: 'Ecuador', latitude, longitude, wikidataId, elevation, timezone }
+}
+
+// Provincial capitals per SELA; approximate city coordinates and elevation from Wikidata.
+export const provinces = {
+  azuay: { name: 'Azuay', capital: cities.cuenca },
+  bolivar: { name: 'Bolívar', capital: capital('Guaranda', -1.61, -79.00, 'Q264464', 2668) },
+  canar: { name: 'Cañar', capital: capital('Azogues', -2.73, -78.83, 'Q786758', 2518) },
+  carchi: { name: 'Carchi', capital: capital('Tulcán', 0.81, -77.72, 'Q752113', 2980) },
+  chimborazo: { name: 'Chimborazo', capital: capital('Riobamba', -1.67, -78.65, 'Q478675', 2750) },
+  cotopaxi: { name: 'Cotopaxi', capital: capital('Latacunga', -0.93, -78.62, 'Q379338', 2770) },
+  elOro: { name: 'El Oro', capital: capital('Machala', -3.27, -79.97, 'Q215080', 6) },
+  esmeraldas: { name: 'Esmeraldas', capital: capital('Esmeraldas', 0.95, -79.67, 'Q149955', 15) },
+  galapagos: { name: 'Galápagos', capital: capital('Puerto Baquerizo Moreno', -0.90, -89.61, 'Q694109', 15, 'America/Galapagos') },
+  guayas: { name: 'Guayas', capital: cities.guayaquil },
+  imbabura: { name: 'Imbabura', capital: capital('Ibarra', 0.36, -78.13, 'Q946384', 2225) },
+  loja: { name: 'Loja', capital: capital('Loja', -3.99, -79.21, 'Q944697', 2060) },
+  losRios: { name: 'Los Ríos', capital: capital('Babahoyo', -1.82, -79.52, 'Q797568', 8) },
+  manabi: { name: 'Manabí', capital: capital('Portoviejo', -1.05, -80.45, 'Q990716', 53) },
+  moronaSantiago: { name: 'Morona Santiago', capital: capital('Macas', -2.30, -78.12, 'Q1014554', 1030) },
+  napo: { name: 'Napo', capital: capital('Tena', -0.99, -77.82, 'Q994312', 510) },
+  orellana: { name: 'Orellana', capital: capital('Francisco de Orellana', -0.46, -76.98, 'Q1014564') },
+  pastaza: { name: 'Pastaza', capital: capital('Puyo', -1.49, -78.00, 'Q676931') },
+  pichincha: { name: 'Pichincha', capital: cities.quito },
+  santaElena: { name: 'Santa Elena', capital: capital('Santa Elena', -2.23, -80.86, 'Q135864', 40) },
+  santoDomingo: { name: 'Santo Domingo de los Tsáchilas', capital: capital('Santo Domingo', -0.25, -79.17, 'Q1015654', 550) },
+  sucumbios: { name: 'Sucumbíos', capital: capital('Nueva Loja', 0.08, -76.89, 'Q683938', 297) },
+  tungurahua: { name: 'Tungurahua', capital: capital('Ambato', -1.24, -78.63, 'Q210161', 2580) },
+  zamoraChinchipe: { name: 'Zamora Chinchipe', capital: capital('Zamora', -4.07, -78.96, 'Q2283736', 920) },
+} satisfies Record<string, Province>
+
+export type ProvinceKey = keyof typeof provinces
 
 export const formatPlace = ({ city, country }: SolarLocation) => country ? `${city}, ${country}` : city
 const coordinateFormat = new Intl.NumberFormat('es-EC', { maximumFractionDigits: 1 })
@@ -94,7 +128,7 @@ export async function identifyLocation(latitude: number, longitude: number, sign
   const city = data.city?.trim() || data.locality?.trim() || 'Tu ubicación'
   const cityName = city.toLocaleLowerCase('es')
   const known = data.countryCode === 'EC'
-    ? Object.values(cities).find((entry) => entry.city.toLocaleLowerCase('es') === cityName)
+    ? Object.values(provinces).find(({ capital }) => capital.city.toLocaleLowerCase('es') === cityName)?.capital
     : undefined
   if (known) return { ...known, latitude, longitude }
 

@@ -1,6 +1,6 @@
 # Dropi Ecuador
 
-El catálogo de SOLARA lee los productos publicados desde `public.store_products` en Supabase. Incluye una vista previa del [protector solar Disaar FPS 50, producto 40580](https://app.dropi.ec/dashboard/product-details/40580/protector-solar-50spf-uvauvb). El precio del carrito es referencial. El carrito guarda cantidades en el navegador y no solicita datos del cliente, cobra ni genera órdenes.
+El catálogo de SOLARA combina las fichas publicadas de `public.store_products` en Supabase, incluido el [protector solar Disaar FPS 50, producto 40580](https://app.dropi.ec/dashboard/product-details/40580/protector-solar-50spf-uvauvb), con cinco accesorios y tres combos de referencia incluidos en el storefront. El carrito guarda cantidades en el navegador y no solicita datos del cliente, cobra ni genera órdenes.
 
 Para publicar u ocultar una ficha, cambia `is_listed` en el Table Editor de Supabase con una cuenta autorizada. `image_urls` admite hasta cinco enlaces públicos HTTPS a fotos autorizadas del producto, en el orden en que se mostrarán. El storefront solo puede leer fichas publicadas. Este catálogo se mantiene en Supabase y no sincroniza existencias automáticamente con Dropi.
 
@@ -77,7 +77,7 @@ Las tarifas de referencia provienen del MCP oficial de Dropi Ecuador del 5 de di
 | Botella plegable y mangas | USD 33,80 | GINTRACOM · USD 3,53 | SERVIENTREGA · USD 4,94 |
 | Gafas retro y sombrilla | USD 33,80 | LAARCOURIER · USD 5,12 | LAARCOURIER · USD 5,12 |
 
-El catálogo de pruebas y sus fotos transparentes de referencia se cargan solo en desarrollo, sin consultar Supabase. La cotización en tiempo real requiere una integración autorizada de la tienda con Dropi desde el servidor.
+El checkout simulado y las tarifas guardadas se cargan solo en desarrollo. Las fotos transparentes de los accesorios se sirven como WebP en el catálogo público. La cotización en tiempo real requiere una integración autorizada de la tienda con Dropi desde el servidor.
 
 ### Comparación de combos
 

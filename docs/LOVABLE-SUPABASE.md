@@ -3,7 +3,7 @@
 ## Estado
 
 - El medidor UV funciona sin Supabase. El catálogo y las suscripciones requieren configurar el cliente de Supabase.
-- El medidor usa la ubicación del navegador con permiso. Envía coordenadas redondeadas a Current UV Index para el pronóstico y a BigDataCloud para el nombre de la ciudad. La tienda no guarda estas coordenadas. Si la ubicación no está disponible, muestra Quito como referencia. El selector también permite consultar Guayaquil y Cuenca.
+- El medidor usa la ubicación del navegador con permiso. Envía coordenadas redondeadas a Current UV Index para el pronóstico y a BigDataCloud para el nombre de la ciudad. La tienda no guarda estas coordenadas. Si la ubicación no está disponible, muestra Quito como referencia. El selector incluye las [24 provincias de Ecuador y sus capitales](https://www.sela.org/celac/celac/estados-miembros/ecuador/), usadas como punto de referencia para el pronóstico, con hora local de Galápagos cuando corresponde.
 - La portada y la sección de contexto adaptan la ciudad, la altitud y la latitud. Las fotos de Wikimedia Commons incluyen crédito y licencia. Si no se encuentra una foto local, se muestra una ilustración solar.
 - El catálogo muestra las fichas publicadas de `public.store_products`. El navegador puede consultarlas y guardar las cantidades del carrito localmente.
 - El formulario de índice UV guarda el correo en `public.uv_subscriptions` cuando Supabase está conectado.
@@ -34,6 +34,6 @@ Deja Git sync desactivado para conservar `RonaldoBTC-code/SOLARA` como único re
 
 ## Siguiente etapa comercial
 
-La [versión pública de SOLARA](https://solara-ecuador.ronaldo-2059.chatgpt.site/) aloja la compilación estática en ChatGPT Sites. GitHub conserva el código fuente y Supabase conserva el catálogo y las suscripciones. La publicación actual muestra el catálogo de referencia y el carrito, con los pedidos aún cerrados.
+La [versión pública de SOLARA](https://solara-ecuador.ronaldo-2059.chatgpt.site/) aloja la compilación estática en ChatGPT Sites. GitHub conserva el código fuente. Supabase sirve el Disaar y recibe las suscripciones. Las fichas de accesorios y los tres combos se incluyen como catálogo de referencia en la compilación pública. Los cobros y los pedidos siguen cerrados.
 
 La [guía de Dropi Ecuador](DROPI.md) explica cómo verificar el acceso a la API y qué falta para habilitar pedidos.

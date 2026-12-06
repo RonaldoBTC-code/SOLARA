@@ -1,10 +1,10 @@
 import type { StoreProduct } from './catalog'
-import { dropiTestPrices } from './dropi-test-shipping'
-import sleevesPhoto from '../assets/products/mangas-78455.png'
-import hatPhoto from '../assets/products/sombrero-179293.png'
-import bottlePhoto from '../assets/products/botella-144782.png'
-import sunglassesPhoto from '../assets/products/gafas-151535.png'
-import umbrellaPhoto from '../assets/products/sombrilla-151830.png'
+import { referencePrices } from './catalog-prices'
+import sleevesPhoto from '../assets/products/mangas-78455.webp'
+import hatPhoto from '../assets/products/sombrero-179293.webp'
+import bottlePhoto from '../assets/products/botella-144782.webp'
+import sunglassesPhoto from '../assets/products/gafas-151535.webp'
+import umbrellaPhoto from '../assets/products/sombrilla-151830.webp'
 
 const sleeves: StoreProduct = {
   dropi_id: 78455,
@@ -12,7 +12,7 @@ const sleeves: StoreProduct = {
   spf: null,
   package_size: '1 par · Talla única',
   description: 'Mangas de poliéster para cubrir los brazos y el dorso de las manos. Color asignado según disponibilidad.',
-  reference_price_cents: dropiTestPrices[78455],
+  reference_price_cents: referencePrices[78455],
   image_urls: [sleevesPhoto],
 }
 
@@ -22,7 +22,7 @@ const hat: StoreProduct = {
   spf: null,
   package_size: '1 sombrero',
   description: 'Ala ancha, solapa posterior y cordón ajustable. La foto muestra el modelo beige, sujeto a disponibilidad.',
-  reference_price_cents: dropiTestPrices[179293],
+  reference_price_cents: referencePrices[179293],
   image_urls: [hatPhoto],
 }
 
@@ -31,7 +31,7 @@ const bottle: StoreProduct = {
   name: 'Botella plegable de silicona',
   spf: null,
   package_size: '1 botella',
-  reference_price_cents: dropiTestPrices[144782],
+  reference_price_cents: referencePrices[144782],
   image_urls: [bottlePhoto],
 }
 
@@ -40,7 +40,7 @@ const sunglasses: StoreProduct = {
   name: 'Gafas de sol ovaladas retro',
   spf: null,
   package_size: '1 par de gafas',
-  reference_price_cents: dropiTestPrices[151535],
+  reference_price_cents: referencePrices[151535],
   image_urls: [sunglassesPhoto],
 }
 
@@ -49,9 +49,11 @@ const umbrella: StoreProduct = {
   name: 'Sombrilla de 55 cm',
   spf: null,
   package_size: '1 sombrilla',
-  reference_price_cents: dropiTestPrices[151830],
+  reference_price_cents: referencePrices[151830],
   image_urls: [umbrellaPhoto],
 }
+
+export const accessoryProducts = [sleeves, hat, bottle, sunglasses, umbrella]
 
 export const testCatalog: StoreProduct[] = [
   {
@@ -59,21 +61,20 @@ export const testCatalog: StoreProduct[] = [
     name: 'Protector solar Disaar FPS 50',
     spf: 50,
     package_size: '50 g',
-    reference_price_cents: dropiTestPrices[40580],
+    reference_price_cents: referencePrices[40580],
     image_urls: ['/products/disaar-fps-50.jpg'],
   },
-  sleeves,
-  hat,
+  ...accessoryProducts,
 ]
 
-export type TestCatalogCombo = {
+export type StoreCombo = {
   name: string
   description: string
   products: readonly StoreProduct[]
   priceCents: number
 }
 
-export const testCombos: TestCatalogCombo[] = [
+export const storeCombos: StoreCombo[] = [
   {
     name: 'Combo de mangas y sombrero',
     description: 'Un par de mangas y un sombrero con cubrenuca.',

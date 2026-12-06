@@ -1,3 +1,5 @@
+import { referencePrices } from './catalog-prices.ts'
+
 export type CheckoutCartLine = {
   productId: number
   unitPriceCents: number
@@ -19,15 +21,6 @@ type ShippingQuote = {
 }
 type ProductQuote = ShippingQuote & { unitPriceCents: number }
 
-export const dropiTestPrices = {
-  40580: 1800,
-  78455: 1490,
-  144782: 1890,
-  151535: 1790,
-  151830: 1590,
-  179293: 1790,
-} as const
-
 // Dropi Ecuador MCP quotes for normal service, without cash on delivery.
 // Rates are ordered by price so checkout initially selects the cheapest carrier.
 const commonRates = [
@@ -37,7 +30,7 @@ const commonRates = [
 ]
 const quotes: Readonly<Partial<Record<number, ProductQuote>>> = {
   40580: {
-    unitPriceCents: dropiTestPrices[40580],
+    unitPriceCents: referencePrices[40580],
     origin: 'Quito',
     rates: {
       guayaquil: [...commonRates, { carrier: 'VELOCES', costCents: 529 }],
@@ -45,7 +38,7 @@ const quotes: Readonly<Partial<Record<number, ProductQuote>>> = {
     },
   },
   78455: {
-    unitPriceCents: dropiTestPrices[78455],
+    unitPriceCents: referencePrices[78455],
     rates: {
       guayaquil: [
         { carrier: 'GINTRACOM', costCents: 341 },
@@ -61,7 +54,7 @@ const quotes: Readonly<Partial<Record<number, ProductQuote>>> = {
     },
   },
   179293: {
-    unitPriceCents: dropiTestPrices[179293],
+    unitPriceCents: referencePrices[179293],
     rates: {
       guayaquil: [
         { carrier: 'SERVIENTREGA', costCents: 365 },
@@ -120,8 +113,8 @@ const retroQuote: ShippingQuote = {
   rates: { guayaquil: retroRates, cuenca: retroRates },
 }
 
-function includesQuotedUnit(lines: readonly CheckoutCartLine[], id: keyof typeof dropiTestPrices) {
-  return lines.some((line) => line.productId === id && line.quantity === 1 && line.unitPriceCents === dropiTestPrices[id])
+function includesQuotedUnit(lines: readonly CheckoutCartLine[], id: keyof typeof referencePrices) {
+  return lines.some((line) => line.productId === id && line.quantity === 1 && line.unitPriceCents === referencePrices[id])
 }
 
 export function getDropiTestQuote(lines: readonly CheckoutCartLine[]): ShippingQuote | undefined {

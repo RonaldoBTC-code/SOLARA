@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { cities, findLocationPhoto, identifyLocation, type CityKey, type SolarLocation } from './solar-location'
+import { cities, provinces, findLocationPhoto, identifyLocation, type ProvinceKey, type SolarLocation } from './solar-location'
 export const uvBands = [
   { range: '0–2', name: 'Bajo', color: 'var(--uv-1)' },
   { range: '3–5', name: 'Moderado', color: 'var(--uv-2)' },
@@ -84,7 +84,7 @@ async function fetchUv(location: SolarLocation, signal: AbortSignal): Promise<Pi
   }
 }
 
-export type LocationSelection = 'device' | CityKey
+export type LocationSelection = 'device' | ProvinceKey
 
 export function useUvReading() {
   const [reading, setReading] = useState(initialReading)
@@ -112,7 +112,7 @@ export function useUvReading() {
     }
 
     const loadQuito = () => { void load(cities.quito, 'reference') }
-    if (selection !== 'device') void load(cities[selection], 'selected')
+    if (selection !== 'device') void load(provinces[selection].capital, 'selected')
     else if (!navigator.geolocation) loadQuito()
     else navigator.geolocation.getCurrentPosition(({ coords }) => {
       if (signal.aborted) return

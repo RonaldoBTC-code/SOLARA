@@ -1,6 +1,19 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { cities, formatLatitude, formatPlace, identifyLocation } from '../src/lib/solar-location.ts'
+import { cities, provinces, formatLatitude, formatPlace, identifyLocation } from '../src/lib/solar-location.ts'
+
+test('provides distinct provincial capitals including Galápagos local time', () => {
+  const entries = Object.values(provinces)
+  assert.equal(entries.length, 24)
+  assert.equal(new Set(entries.map(({ name }) => name)).size, 24)
+  assert.equal(new Set(entries.map(({ capital }) => capital.city)).size, 24)
+  assert.equal(provinces.galapagos.capital.timezone, 'America/Galapagos')
+  for (const { capital } of entries) {
+    assert.equal(capital.country, 'Ecuador')
+    assert.ok(Math.abs(capital.latitude) < 6 && capital.longitude < -74 && capital.longitude > -92)
+    assert.ok(capital.photo || /^Q\d+$/.test(capital.wikidataId))
+  }
+})
 
 test('keeps the visitor coordinates while choosing the correct local photo', async (context) => {
   context.mock.method(globalThis, 'fetch', async () => Response.json({

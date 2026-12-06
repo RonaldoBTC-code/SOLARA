@@ -5,7 +5,7 @@ import { useActiveSection } from "./lib/active-section";
 import { useFooterRays } from "./lib/footer-rays";
 import { useScrollReveal } from "./lib/scroll-reveal";
 import { createClickSound, isClickKind } from "./lib/click-sound";
-import { cities, formatLatitude, formatPlace, type SolarLocation } from "./lib/solar-location";
+import { provinces, formatLatitude, formatPlace, type SolarLocation } from "./lib/solar-location";
 import { uvBands, uvAdvice, uvBandIndex, useUvReading, type LocationSelection } from "./lib/uv-reading";
 import { subscribeToUvUpdates } from "./lib/subscriptions";
 import "./App.css";
@@ -536,14 +536,17 @@ export default function App() {
             <div className="location-reading">
               <span role="status">{reading.phase === "loading" ? "Consultando el índice UV…" : reading.phase === "offline" ? `Lectura no disponible · ${place}` : `${readingLabel} · ${place}`}</span>
               <span className="location-credit">Datos de <a href="https://currentuvindex.com/" target="_blank" rel="noreferrer">Current UV Index</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a> · Lectura redondeada</span>
-              {reading.source === "reference" && reading.phase !== "loading" && <span>Quito como referencia. Puedes elegir una ciudad o permitir la ubicación.</span>}
+              {reading.source === "reference" && reading.phase !== "loading" && <span>Quito como referencia. Puedes elegir una provincia o permitir la ubicación.</span>}
+              {reading.source === "selected" && selection !== "device" && <span>{provinces[selection].name} · Referencia en la capital provincial.</span>}
             </div>
             <div className="location-controls">
               <label>
-                Ubicación
+                Ubicación o provincia
                 <select value={selection} onChange={(event) => changeLocation(event.target.value as LocationSelection)}>
                   <option value="device">Mi ubicación</option>
-                  {Object.entries(cities).map(([id, entry]) => <option key={id} value={id}>{entry.city}</option>)}
+                  <optgroup label="Provincias de Ecuador">
+                    {Object.entries(provinces).map(([id, entry]) => <option key={id} value={id}>{entry.name} · {entry.capital.city}</option>)}
+                  </optgroup>
                 </select>
               </label>
               <button type="button" className="button button-outline" onClick={reload} disabled={reading.phase === "loading"}>Actualizar UV</button>

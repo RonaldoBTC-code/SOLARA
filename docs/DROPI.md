@@ -10,6 +10,8 @@ Para publicar u ocultar una ficha, cambia `is_listed` en el Table Editor de Supa
 2. Guarda la clave de esa integración en un archivo privado `.env.dropi.local` en la raíz, bajo el nombre `DROPI_INTEGRATION_KEY`. Git ignora este archivo. Para conectarla a una Edge Function, configura la clave como secreto del servidor en Supabase.
 3. Ejecuta `node --env-file=.env.dropi.local scripts/check-dropi.mjs` desde la raíz. Esta comprobación solo consulta el producto en Dropi Ecuador e informa si la API lo confirma. También acepta otro ID como argumento.
 
+En Windows, puedes abrir el archivo ya preparado con `notepad .env.dropi.local` desde la raíz. Pega el token después de `DROPI_INTEGRATION_KEY=` y guarda. Usa `notepad .env.dropi.test.local` para la clave y datos separados del sandbox. No pegues las claves en chats, capturas ni comandos.
+
 ## Probar un pedido en sandbox
 
 Solicita a Dropi acceso al sandbox para Ecuador y pide que confirmen el host, la clave de pruebas, un producto simple, una ciudad y un teléfono de prueba. Usa el canal de soporte de tu cuenta. La clave de producción y la clave de pruebas se guardan por separado.
@@ -36,6 +38,8 @@ El primer comando comprueba el producto con un GET. Solo `--submit` crea una ord
 Antes de habilitar pedidos en la tienda, confirma precios, stock y cobertura de envío. La validación y la creación de órdenes de la tienda deben ejecutarse en el servidor.
 
 ## Flujo de cobro previsto
+
+Para probar la interfaz, ejecuta `npm run dev` en `apps/storefront`, abre `/?checkout=pruebas#productos` en la URL local y agrega un producto al carrito. El checkout simula aprobación y rechazo para tarjeta en USD y USDC a una tasa ficticia de 1:1. Esta interfaz solo existe en desarrollo y no llama pasarelas, redes cripto ni Dropi.
 
 1. El servidor valida el carrito, consulta disponibilidad y envío, y fija el importe en centavos de USD.
 2. El cliente paga mediante una pasarela habilitada para Ecuador. Una confirmación verificada del proveedor actualiza el pedido una sola vez.

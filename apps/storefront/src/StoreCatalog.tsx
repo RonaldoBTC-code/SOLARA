@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { ProductGallery } from './ProductGallery'
 import { loadCatalog, type StoreProduct } from './lib/catalog'
 
@@ -9,6 +9,9 @@ type CatalogState =
 const usd = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' })
 const maxPreviewQuantity = 10
 const cartStorageKey = 'solara.preview-cart.v1'
+const TestCheckout = import.meta.env.DEV && new URLSearchParams(window.location.search).get('checkout') === 'pruebas'
+  ? lazy(() => import('./TestCheckout'))
+  : null
 
 function readCart(): Record<number, number> {
   try {
@@ -125,6 +128,11 @@ export function StoreCatalog() {
         </div>
       </div>
       <p className="commerce-note">Los pedidos aún están cerrados. El precio final, el stock y el envío se confirmarán antes de habilitar la compra.</p>
+      {TestCheckout && subtotal > 0 && <Suspense fallback={<p role="status">Cargando checkout de pruebas…</p>}>
+        <TestCheckout key={JSON.stringify(lines.map(({ product, quantity }) =>
+          [product.dropi_id, product.reference_price_cents, quantity],
+        ))} subtotalCents={subtotal} />
+      </Suspense>}
     </section>
   </>
 }

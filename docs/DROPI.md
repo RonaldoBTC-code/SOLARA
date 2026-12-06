@@ -1,6 +1,8 @@
 # Dropi Ecuador
 
-El catálogo de SOLARA incluye una vista previa del [protector solar Disaar FPS 50, producto 40580](https://app.dropi.ec/dashboard/product-details/40580/protector-solar-50spf-uvauvb). El precio del carrito es referencial. El carrito no solicita datos del cliente, cobra ni genera órdenes.
+El catálogo de SOLARA lee los productos publicados desde `public.store_products` en Supabase. Incluye una vista previa del [protector solar Disaar FPS 50, producto 40580](https://app.dropi.ec/dashboard/product-details/40580/protector-solar-50spf-uvauvb). El precio del carrito es referencial. El carrito guarda cantidades en el navegador y no solicita datos del cliente, cobra ni genera órdenes.
+
+Para publicar u ocultar una ficha, cambia `is_listed` en el Table Editor de Supabase con una cuenta autorizada. El storefront solo puede leer fichas publicadas. Este catálogo se mantiene en Supabase y no sincroniza existencias automáticamente con Dropi.
 
 ## Verificar acceso a la API
 
@@ -32,5 +34,13 @@ node --env-file=.env.dropi.test.local scripts/test-dropi-order.mjs --submit
 El primer comando comprueba el producto con un GET. Solo `--submit` crea una orden de una unidad y después consulta su ID. Si la creación queda sin confirmar, verifica el panel del sandbox antes de volver a enviar.
 
 Antes de habilitar pedidos en la tienda, confirma precios, stock y cobertura de envío. La validación y la creación de órdenes de la tienda deben ejecutarse en el servidor.
+
+## Flujo de cobro previsto
+
+1. El servidor valida el carrito, consulta disponibilidad y envío, y fija el importe en centavos de USD.
+2. El cliente paga mediante una pasarela habilitada para Ecuador. Una confirmación verificada del proveedor actualiza el pedido una sola vez.
+3. El servidor envía el pedido a Dropi y guarda su ID. Si el resultado es incierto, se concilia el pedido antes de intentar otro envío.
+
+Para cripto, el trabajo inicial queda limitado a pruebas con activos de testnet. Antes de ofrecerlo al público, valida la modalidad con asesoría local y una pasarela que pueda operar para SOLARA. El BCE indica que los criptoactivos no son un medio de pago autorizado en Ecuador. [Comunicado del BCE](https://www.bce.fin.ec/los-criptoactivos-no-son-una-moneda-de-curso-legal-ni-un-medio-de-pago-autorizado-en-ecuador/)
 
 [Documentación de Dropi Integrations API](https://api.dropi.co/integrations/documentation)

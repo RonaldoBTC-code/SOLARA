@@ -1,57 +1,125 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { loadCatalog, type StoreProduct } from './lib/catalog'
 
-const product = {
-  dropiId: 40580,
-  name: 'Protector solar Disaar FPS 50',
-  spf: 50,
-  size: '50 g',
-  referencePriceCents: 1800,
-}
+type CatalogState =
+  | { status: 'loading' | 'unconfigured' | 'error' }
+  | { status: 'ready'; products: StoreProduct[] }
 
 const usd = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' })
 const maxPreviewQuantity = 10
+const cartStorageKey = 'solara.preview-cart.v1'
+
+function readCart(): Record<number, number> {
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem(cartStorageKey) ?? '{}')
+    if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return {}
+
+    return Object.fromEntries(Object.entries(saved).filter(([id, quantity]) =>
+      /^[1-9]\d{0,9}$/.test(id) &&
+      typeof quantity === 'number' && Number.isInteger(quantity) &&
+      quantity > 0 && quantity <= maxPreviewQuantity,
+    ))
+  } catch {
+    return {}
+  }
+}
 
 export function StoreCatalog() {
-  const [quantity, setQuantity] = useState(0)
-  const unitPrice = usd.format(product.referencePriceCents / 100)
-  const subtotal = usd.format(product.referencePriceCents * quantity / 100)
+  const [catalog, setCatalog] = useState<CatalogState>({ status: 'loading' })
+  const [attempt, setAttempt] = useState(0)
+  const [cart, setCart] = useState(readCart)
 
-  function addUnit() {
-    setQuantity((current) => Math.min(maxPreviewQuantity, current + 1))
+  useEffect(() => {
+    const controller = new AbortController()
+    void loadCatalog(controller.signal).then((products) => {
+      if (controller.signal.aborted) return
+      setCatalog(products === null ? { status: 'unconfigured' } : { status: 'ready', products })
+    }).catch(() => {
+      if (!controller.signal.aborted) setCatalog({ status: 'error' })
+    })
+
+    return () => controller.abort()
+  }, [attempt])
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(cartStorageKey, JSON.stringify(cart))
+    } catch {
+      return
+    }
+  }, [cart])
+
+  const products = catalog.status === 'ready' ? catalog.products : []
+  const lines = products.flatMap((product) => {
+    const quantity = cart[product.dropi_id] ?? 0
+    return quantity > 0 ? [{ product, quantity }] : []
+  })
+  const count = lines.reduce((total, line) => total + line.quantity, 0)
+  const subtotal = lines.reduce((total, { product, quantity }) => total + product.reference_price_cents * quantity, 0)
+
+  function changeQuantity(productId: number, change: number) {
+    setCart((current) => {
+      const quantity = Math.min(maxPreviewQuantity, Math.max(0, (current[productId] ?? 0) + change))
+      const next = { ...current }
+      if (quantity > 0) next[productId] = quantity
+      else delete next[productId]
+      return next
+    })
+  }
+
+  function retryCatalog() {
+    setCatalog({ status: 'loading' })
+    setAttempt((current) => current + 1)
   }
 
   return <>
     <section className="products-section page-width" id="productos" aria-labelledby="products-title">
       <div className="eyebrow">Protección solar</div>
       <h2 id="products-title">Explora el catálogo.</h2>
-      <article className="product-card store-preview-card">
-        <div className="product-meta"><span>Vista previa</span><span>Dropi #{product.dropiId}</span></div>
-        <div className="spf"><span>FPS</span><strong>{product.spf}</strong></div>
-        <h3>{product.name}</h3>
-        <p>{product.size} · Precio referencial en USD</p>
-        <div className="product-buy">
-          <strong>{unitPrice}</strong>
-          <button type="button" className="button button-dark button-small" onClick={addUnit} disabled={quantity === maxPreviewQuantity}>Agregar al carrito</button>
+      {catalog.status === 'loading' && <p role="status">Cargando catálogo…</p>}
+      {catalog.status === 'unconfigured' && <p role="status">El catálogo todavía no está configurado.</p>}
+      {catalog.status === 'error' && <div role="status">
+        <p>No pudimos cargar el catálogo.</p>
+        <button type="button" className="button button-outline button-small" onClick={retryCatalog}>Reintentar</button>
+      </div>}
+      {catalog.status === 'ready' && products.length === 0 && <p role="status">Por ahora no hay productos publicados.</p>}
+      {products.length > 0 && <>
+        <div className="store-product-grid">
+          {products.map((product) => <article className="product-card store-preview-card" key={product.dropi_id}>
+            <div className="product-meta"><span>Vista previa</span><span>Dropi #{product.dropi_id}</span></div>
+            <div className="spf"><span>FPS</span><strong>{product.spf}</strong></div>
+            <h3>{product.name}</h3>
+            <p>{product.package_size} · Precio referencial en USD</p>
+            <div className="product-buy">
+              <strong>{usd.format(product.reference_price_cents / 100)}</strong>
+              <button type="button" className="button button-dark button-small"
+                aria-label={`Agregar ${product.name} al carrito`}
+                onClick={() => changeQuantity(product.dropi_id, 1)}
+                disabled={cart[product.dropi_id] === maxPreviewQuantity}>Agregar al carrito</button>
+            </div>
+          </article>)}
         </div>
-        <a className="store-cart-link" href="#comprar">Ver carrito ({quantity})</a>
-      </article>
+        <a className="store-cart-link" href="#comprar">Ver carrito ({count})</a>
+      </>}
     </section>
 
     <section className="buy-section page-width" id="comprar" aria-labelledby="cart-title">
       <div className="eyebrow">Vista previa</div>
       <h2 id="cart-title">Tu carrito.</h2>
       <div className="buy-list">
-        {quantity > 0 ? <article className="store-cart-row">
-          <div><strong>{product.name}</strong><span>{unitPrice} por unidad</span></div>
-          <div className="store-quantity" role="group" aria-label="Cantidad">
-            <button type="button" className="button button-outline button-small" onClick={() => setQuantity((current) => Math.max(0, current - 1))} aria-label="Quitar una unidad">−</button>
+        {lines.map(({ product, quantity }) => <article className="store-cart-row" key={product.dropi_id}>
+          <div><strong>{product.name}</strong><span>{usd.format(product.reference_price_cents / 100)} por unidad</span></div>
+          <div className="store-quantity" role="group" aria-label={`Cantidad de ${product.name}`}>
+            <button type="button" className="button button-outline button-small" onClick={() => changeQuantity(product.dropi_id, -1)} aria-label="Quitar una unidad">−</button>
             <strong aria-label={`${quantity} unidades`}>{quantity}</strong>
-            <button type="button" className="button button-outline button-small" onClick={addUnit} disabled={quantity === maxPreviewQuantity} aria-label="Agregar una unidad">+</button>
+            <button type="button" className="button button-outline button-small" onClick={() => changeQuantity(product.dropi_id, 1)} disabled={quantity === maxPreviewQuantity} aria-label="Agregar una unidad">+</button>
           </div>
-        </article> : null}
+        </article>)}
         <div className="shipping" role="status">
-          <span>{quantity ? `Subtotal referencial · ${quantity} ${quantity === 1 ? 'unidad' : 'unidades'}` : 'Tu carrito está vacío.'}</span>
-          <strong>{subtotal}</strong>
+          {catalog.status === 'ready' ? <>
+            <span>{count ? `Subtotal referencial · ${count} ${count === 1 ? 'unidad' : 'unidades'}` : 'Tu carrito está vacío.'}</span>
+            <strong>{usd.format(subtotal / 100)}</strong>
+          </> : <span>{catalog.status === 'loading' ? 'Comprobando tu carrito…' : 'El carrito depende de un catálogo disponible.'}</span>}
         </div>
       </div>
       <p className="commerce-note">Los pedidos aún están cerrados. El precio final, el stock y el envío se confirmarán antes de habilitar la compra.</p>

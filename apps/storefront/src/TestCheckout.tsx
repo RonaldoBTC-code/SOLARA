@@ -62,7 +62,7 @@ export default function TestCheckout({ subtotalCents, lines }: { subtotalCents: 
         </select>
       </label>}
       <p>Cotización de referencia de Dropi del {dropiQuoteDate} · Servicio normal · Sin cobro contra entrega</p>
-      {!quote && <p role="status">Prueba una unidad por separado o un par de mangas con un sombrero.</p>}
+      {!quote && <p role="status">Prueba un producto con tarifa individual o un solo combo del catálogo.</p>}
     </fieldset>
     <fieldset disabled={approved}>
       <legend>Método de prueba</legend>

@@ -2,6 +2,7 @@ import type { StoreProduct } from './catalog'
 import { dropiTestPrices } from './dropi-test-shipping'
 import sleevesPhoto from '../assets/products/mangas-78455.png'
 import hatPhoto from '../assets/products/sombrero-179293.png'
+import bottlePhoto from '../assets/products/botella-144782.png'
 
 const sleeves: StoreProduct = {
   dropi_id: 78455,
@@ -23,6 +24,15 @@ const hat: StoreProduct = {
   image_urls: [hatPhoto],
 }
 
+const bottle: StoreProduct = {
+  dropi_id: 144782,
+  name: 'Botella plegable de silicona',
+  spf: null,
+  package_size: '1 botella',
+  reference_price_cents: dropiTestPrices[144782],
+  image_urls: [bottlePhoto],
+}
+
 export const testCatalog: StoreProduct[] = [
   {
     dropi_id: 40580,
@@ -38,12 +48,22 @@ export const testCatalog: StoreProduct[] = [
 
 export type TestCatalogCombo = {
   name: string
+  description: string
   products: readonly StoreProduct[]
   priceCents: number
 }
 
-export const testCombo: TestCatalogCombo = {
-  name: 'Combo de mangas y sombrero',
-  products: [sleeves, hat],
-  priceCents: sleeves.reference_price_cents + hat.reference_price_cents,
-}
+export const testCombos: TestCatalogCombo[] = [
+  {
+    name: 'Combo de mangas y sombrero',
+    description: 'Un par de mangas y un sombrero con cubrenuca.',
+    products: [sleeves, hat],
+    priceCents: sleeves.reference_price_cents + hat.reference_price_cents,
+  },
+  {
+    name: 'Combo de botella plegable y mangas',
+    description: 'Una botella plegable de silicona y un par de mangas. Colores sujetos a disponibilidad.',
+    products: [bottle, sleeves],
+    priceCents: bottle.reference_price_cents + sleeves.reference_price_cents,
+  },
+]

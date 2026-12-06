@@ -4,7 +4,7 @@ import { useScrollReveal } from './lib/scroll-reveal'
 import { loadCatalog, type StoreProduct } from './lib/catalog'
 import type { TestCatalogCombo } from './lib/test-catalog'
 
-type ReadyCatalog = { products: StoreProduct[]; combo?: TestCatalogCombo }
+type ReadyCatalog = { products: StoreProduct[]; combos?: TestCatalogCombo[] }
 type CatalogState =
   | { status: 'loading' | 'unconfigured' | 'error' }
   | ({ status: 'ready' } & ReadyCatalog)
@@ -17,8 +17,8 @@ const TestCheckout = isTestMode ? lazy(() => import('./TestCheckout')) : null
 
 async function loadStoreCatalog(signal: AbortSignal): Promise<ReadyCatalog | null> {
   if (isTestMode) {
-    const { testCatalog, testCombo } = await import('./lib/test-catalog')
-    return { products: testCatalog, combo: testCombo }
+    const { testCatalog, testCombos } = await import('./lib/test-catalog')
+    return { products: testCatalog, combos: testCombos }
   }
 
   const products = await loadCatalog(signal)
@@ -66,8 +66,12 @@ export function StoreCatalog() {
   }, [cart])
 
   const products = catalog.status === 'ready' ? catalog.products : []
-  const combo = catalog.status === 'ready' ? catalog.combo : undefined
-  const lines = products.flatMap((product) => {
+  const combos = catalog.status === 'ready' ? catalog.combos ?? [] : []
+  const cartProducts = new Map(products.map((product) => [product.dropi_id, product]))
+  for (const combo of combos) {
+    for (const product of combo.products) cartProducts.set(product.dropi_id, product)
+  }
+  const lines = Array.from(cartProducts.values()).flatMap((product) => {
     const quantity = cart[product.dropi_id] ?? 0
     return quantity > 0 ? [{ product, quantity }] : []
   })
@@ -137,13 +141,13 @@ export function StoreCatalog() {
                 disabled={cart[product.dropi_id] === maxPreviewQuantity}>Agregar al carrito</button>
             </div>
           </article>)}
-          {import.meta.env.DEV && combo && <article className="product-card store-preview-card" data-scroll-reveal>
+          {import.meta.env.DEV && combos.map((combo) => <article className="product-card store-preview-card" key={combo.name} data-scroll-reveal>
             <div className="product-meta"><span>Pruebas</span></div>
             <div className="store-combo-gallery">
               {combo.products.map((product) => <ProductGallery key={product.dropi_id} name={product.name} urls={product.image_urls} cutout />)}
             </div>
             <h3>{combo.name}</h3>
-            <p>Un par de mangas y un sombrero con cubrenuca.</p>
+            <p>{combo.description}</p>
             <div className="product-buy">
               <div><strong>{usd.format(combo.priceCents / 100)}</strong> <span>más envío</span></div>
               <button type="button" className="button button-dark button-small"
@@ -152,7 +156,7 @@ export function StoreCatalog() {
                 Agregar combo
               </button>
             </div>
-          </article>}
+          </article>)}
         </div>
         <a className="store-cart-link" href="#comprar">Ver carrito ({count})</a>
       </>}

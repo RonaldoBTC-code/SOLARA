@@ -64,9 +64,9 @@ Antes de publicar, confirma variantes y disponibilidad, permiso para usar las fo
 
 ## Flujo de cobro previsto
 
-Para probar la interfaz, ejecuta `npm run dev` en `apps/storefront` y abre `/?checkout=pruebas#productos`. El botón del combo añade un par de mangas y un sombrero al carrito por USD 32,80 más envío. Selecciona Guayaquil o Cuenca y una transportadora. El checkout suma el flete al subtotal y simula aprobación o rechazo para tarjeta en USD y USDC a una tasa ficticia de 1:1.
+Para probar la interfaz, ejecuta `npm run dev` en `apps/storefront` y abre `/?checkout=pruebas#productos`. Añade uno de los combos al carrito, selecciona Guayaquil o Cuenca y elige una transportadora. El checkout suma el flete al subtotal y simula aprobación o rechazo para tarjeta en USD y USDC a una tasa ficticia de 1:1.
 
-Las tarifas de referencia provienen del MCP oficial de Dropi Ecuador del 5 de diciembre de 2026, con servicio normal y sin cobro contra entrega. Se cotizó una unidad de cada producto por separado y un carrito con un par de mangas y un sombrero. Dropi no especificó la bodega asignada para los accesorios.
+Las tarifas de referencia provienen del MCP oficial de Dropi Ecuador del 5 de diciembre de 2026, con servicio normal y sin cobro contra entrega. Cada tarifa cubre un producto individual o un combo, según la tabla. Dropi no especificó la bodega asignada a los accesorios.
 
 | Producto | Precio de prueba | Mejor tarifa a Guayaquil | Mejor tarifa a Cuenca |
 | --- | ---: | --- | --- |
@@ -74,8 +74,20 @@ Las tarifas de referencia provienen del MCP oficial de Dropi Ecuador del 5 de di
 | Mangas (78455) | USD 14,90 | GINTRACOM · USD 3,41 | SERVIENTREGA · USD 4,87 |
 | Sombrero (179293) | USD 17,90 | SERVIENTREGA · USD 3,65 | SERVIENTREGA · USD 4,88 |
 | Mangas y sombrero juntos | USD 32,80 | GINTRACOM · USD 3,51 | SERVIENTREGA · USD 4,93 |
+| Botella plegable y mangas | USD 33,80 | GINTRACOM · USD 3,53 | SERVIENTREGA · USD 4,94 |
 
-El catálogo de pruebas y sus dos fotos transparentes de referencia se cargan solo en desarrollo, sin consultar Supabase. La cotización en tiempo real requiere una integración autorizada de la tienda con Dropi desde el servidor.
+El catálogo de pruebas y sus fotos transparentes de referencia se cargan solo en desarrollo, sin consultar Supabase. La cotización en tiempo real requiere una integración autorizada de la tienda con Dropi desde el servidor.
+
+### Comparación de combos
+
+Para comparar margen, se fijó el mismo precio de prueba de USD 33,80 para ambos combos. El precio declarado fue USD 17,90 para las gafas, USD 15,90 para la sombrilla, USD 18,90 para la botella y USD 14,90 para las mangas.
+
+| Combo | Costo de producto | Flete a Guayaquil | Flete a Cuenca | Margen Guayaquil | Margen Cuenca |
+| --- | ---: | --- | --- | ---: | ---: |
+| Gafas retro (151535) y sombrilla (151830) | USD 8,45 | LAARCOURIER · USD 5,12 | LAARCOURIER · USD 5,12 | USD 20,23 | USD 20,23 |
+| Botella (144782) y mangas (78455) | USD 9,05 | GINTRACOM · USD 3,53 | SERVIENTREGA · USD 4,94 | USD 21,22 | USD 19,81 |
+
+El margen descuenta el costo de producto y el flete cuando SOLARA lo absorbe. Faltan comisiones, impuestos y devoluciones. Se eligió botella y mangas para pruebas porque deja USD 20,52 de margen promedio con el mismo peso para ambas ciudades, frente a USD 20,23 de gafas y sombrilla.
 
 1. El servidor valida el carrito, consulta disponibilidad y envío, y fija el importe en centavos de USD.
 2. El cliente paga mediante una pasarela habilitada para Ecuador. Una confirmación verificada del proveedor actualiza el pedido una sola vez.

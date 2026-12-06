@@ -19,7 +19,7 @@ Las [migraciones de suscripciones, catálogo e imágenes](../supabase/migrations
 
 ## Usar Lovable
 
-El [estudio visual de SOLARA](https://lovable.dev/projects/81d3f0d5-10f7-43a8-a444-0f5553759a8a) es una vista previa separada y sin publicar. Usa un UV de muestra y un sonido retro opcional. El código de la tienda se mantiene en este repositorio.
+El [estudio visual de SOLARA](https://lovable.dev/projects/81d3f0d5-10f7-43a8-a444-0f5553759a8a) es una vista previa separada y sin publicar. La tienda en este repositorio incorpora el diseño de su revisión `0df8aa0`, con tres portadas, el radiómetro, paneles animados y sonido retro opcional. Usa el índice UV y la previsión horaria de Open-Meteo, el catálogo y las suscripciones de Supabase, y el carrito de SOLARA.
 
 Lovable no importa repositorios existentes mediante Git sync. La primera conexión crea un repositorio nuevo. La opción **Upload code** importa un ZIP y puede migrar el proyecto al backend integrado, así que verifica el backend antes de aceptar la importación si necesitas conservar Supabase externo.
 

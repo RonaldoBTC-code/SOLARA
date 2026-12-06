@@ -4,13 +4,14 @@ import { FrameTrim } from './FrameTrim'
 import { DemoTrade, type AffiliateVisit } from './DemoTrade'
 import type { CatalogState, StoreOffer, StoreProduct } from './lib/catalog'
 import { activeReferral, providerNames, type ShipmentLine } from './lib/demo-commerce'
-import { isTestMode } from './lib/store-catalog'
+import { isCjTestMode, isTestMode } from './lib/store-catalog'
 import { useDemoReferral } from './lib/use-demo-referral'
 
 const usd = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' })
 const maxPreviewQuantity = 10
-const cartStorageKey = isTestMode ? 'solara.test-cart.v1' : 'solara.preview-cart.v1'
+const cartStorageKey = isCjTestMode ? 'solara.cj-test-cart.v1' : isTestMode ? 'solara.test-cart.v1' : 'solara.preview-cart.v1'
 const TestCheckout = import.meta.env.DEV && isTestMode ? lazy(() => import('./TestCheckout')) : null
+const CjTestCheckout = lazy(() => import('./CjTestCheckout'))
 
 type CartItem = { id: string; name: string; priceCents: number; commissionCents: number; products: readonly StoreProduct[] }
 
@@ -120,7 +121,7 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
 
   return <>
     <section className="products-section page-width" id="productos" aria-labelledby="products-title">
-      <div className="eyebrow">Protección solar · Demo de hackatón</div>
+      <div className="eyebrow">{isCjTestMode ? 'CJdropshipping · Catálogo de pruebas' : 'Protección solar · Demo de hackatón'}</div>
       <h2 id="products-title" data-reveal>Catálogo.</h2>
       {catalog.status === 'loading' && <p role="status">Cargando catálogo…</p>}
       {catalog.status === 'error' && <div role="status">
@@ -137,9 +138,9 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
               <ProductGallery name={product.name} urls={product.image_urls} cutout={product.spf === null || product.image_urls.some((url) => url.startsWith('/products/') && url.endsWith('.webp'))} />
               <div className="product-info">
                 <div className="product-meta">
-                  <span>{isTestMode ? 'Pruebas' : 'Vista previa'}</span>
+                  <span>{isTestMode || isCjTestMode ? 'Pruebas' : 'Vista previa'}</span>
                   {product.spf !== null && <span className="product-fps">FPS <strong>{product.spf}</strong></span>}
-                  <span>{offers === undefined || primary.has(String(product.dropi_id))
+                  <span>{isCjTestMode ? 'CJdropshipping' : offers === undefined || primary.has(String(product.dropi_id))
                     ? `Dropi #${primary.get(String(product.dropi_id))?.supplier_sku ?? product.dropi_id}`
                     : 'Sin oferta directa'}</span>
                 </div>
@@ -205,11 +206,16 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
           </> : <span>{catalog.status === 'loading' ? 'Comprobando tu carrito…' : 'El carrito depende de un catálogo disponible.'}</span>}
         </div>
       </div>
-      <p className="commerce-note">Carrito de demostración. La simulación se guarda en este navegador.</p>
+      <p className="commerce-note">{isCjTestMode
+        ? 'Los precios de los productos son costos de referencia de CJ en USD.'
+        : 'Carrito de demostración. La simulación se guarda en este navegador.'}</p>
+      {isCjTestMode && <Suspense fallback={<p role="status">Cargando cotización de CJ…</p>}>
+        <CjTestCheckout lines={checkoutLines} subtotal={subtotal} />
+      </Suspense>}
       {TestCheckout && subtotal > 0 && <Suspense fallback={<p role="status">Cargando checkout de pruebas…</p>}>
         <TestCheckout key={JSON.stringify(checkoutLines)} lines={checkoutLines} subtotalCents={subtotal} />
       </Suspense>}
-      {!isTestMode && <DemoTrade itemsLabel={lines.map(({ item, quantity }) => `${quantity} × ${item.name}`).join(' · ')}
+      {!isTestMode && !isCjTestMode && <DemoTrade itemsLabel={lines.map(({ item, quantity }) => `${quantity} × ${item.name}`).join(' · ')}
         shipmentLines={checkoutLines} subtotal={subtotal} commissionCents={simulatedCommission}
         referral={referral} referralPending={referralPending} visit={visit} />}
     </section>

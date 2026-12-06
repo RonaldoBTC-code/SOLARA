@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { loadCatalog, type CatalogState } from './catalog'
 
-export const isTestMode = import.meta.env.DEV && new URLSearchParams(window.location.search).get('checkout') === 'pruebas'
+const checkoutMode = new URLSearchParams(window.location.search).get('checkout')
+export const isTestMode = import.meta.env.DEV && checkoutMode === 'pruebas'
+export const isCjTestMode = checkoutMode === 'cj'
 
 export function useStoreCatalog() {
   const [catalog, setCatalog] = useState<CatalogState>({ status: 'loading' })
@@ -11,6 +13,10 @@ export function useStoreCatalog() {
     const controller = new AbortController()
     const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(8000)])
     async function load() {
+      if (isCjTestMode) {
+        const { cjTestCatalog } = await import('./cj-test-catalog')
+        return cjTestCatalog
+      }
       if (import.meta.env.DEV && isTestMode) {
         const { testCatalog, storeCombos } = await import('./catalog-collection')
         return { products: testCatalog, combos: storeCombos }

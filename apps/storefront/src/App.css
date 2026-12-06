@@ -1993,7 +1993,7 @@ a { color: inherit; text-decoration: none; }
 .trade-head { justify-content: space-between; }
 .trade-head span, .trade-box small, .trade-promoter { font: 11px/1.5 var(--font-mono); }
 .trade-controls label { display: grid; gap: 4px; font: 12px/1.5 var(--font-mono); }
-.trade-controls select {
+.trade-controls :is(select, input) {
   min-width: 0;
   max-width: 100%;
   min-height: 38px;

@@ -1,10 +1,47 @@
 # SOLARA
 
-Tienda web de protección solar con lectura del índice UV y registro de suscripciones.
+Tienda ecuatoriana de protección solar con estética retro de radiómetro. Muestra el índice UV, un catálogo y un carrito de vista previa.
 
-- [Storefront y ejecución local](apps/storefront/README.md)
-- [Configuración de Supabase y Lovable](docs/LOVABLE-SUPABASE.md)
-- [Catálogo y comprobación de Dropi Ecuador](docs/DROPI.md)
-- [Migraciones de Supabase](supabase/migrations)
+[![Estado de GitHub Actions](https://github.com/RonaldoBTC-code/SOLARA/actions/workflows/storefront.yml/badge.svg)](https://github.com/RonaldoBTC-code/SOLARA/actions/workflows/storefront.yml)
 
-GitHub Actions instala las dependencias del lockfile, ejecuta ESLint y compila el storefront en cada push y pull request a `main`. La validación funciona sin credenciales de Supabase.
+![Portada de SOLARA en modo Panel dividido, con el medidor UV y la escala](docs/capturas/portada.jpg)
+
+## Cómo funciona
+
+| Función | Estado |
+| --- | --- |
+| **Índice UV** | Consulta Open-Meteo. Usa la ubicación del visitante si da permiso y Quito como alternativa. Los botones **01–03** cambian la portada. |
+| **Catálogo y carrito** | Supabase devuelve las fichas publicadas. El navegador guarda las cantidades y calcula un subtotal referencial. |
+| **Suscripciones UV** | Supabase guarda los correos. El envío diario todavía no está activo. |
+| **Pagos y pedidos** | USD y USDC se simulan en desarrollo. El pedido de prueba requiere acceso al sandbox de Dropi Ecuador. |
+
+<details>
+<summary>Ver catálogo y checkout de prueba</summary>
+
+![Ficha del protector Disaar FPS 50 y botón para agregar al carrito](docs/capturas/catalogo.jpg)
+
+![Checkout local con pago simulado en USDC y confirmación de prueba](docs/capturas/checkout-pruebas.jpg)
+
+</details>
+
+## Ejecutar en local
+
+Necesitas **Node.js 24** y npm. Desde la raíz:
+
+```sh
+cd apps/storefront
+npm ci
+npm run dev
+```
+
+Abre la URL que indica Vite. Para cargar el catálogo y probar el formulario, crea `.env.local` a partir de `.env.example` y añade la URL y la **clave publicable** de Supabase. Git ignora el archivo local. [Configuración de Supabase y Lovable](docs/LOVABLE-SUPABASE.md)
+
+Para ver el checkout, abre `/?checkout=pruebas#productos` en la URL local, añade un producto y ve al carrito. Puedes simular una aprobación o un rechazo. La simulación queda fuera de la compilación pública.
+
+## Dónde está cada cosa
+
+- [`apps/storefront`](apps/storefront) — tienda en React, TypeScript y Vite.
+- [`supabase/migrations`](supabase/migrations) — catálogo, suscripciones y permisos de acceso.
+- [`scripts`](scripts) — comprobación de la API de Dropi y del pedido de sandbox. [Guía de Dropi Ecuador](docs/DROPI.md)
+
+**Verificación:** `npm run lint`, `npm test` y `npm run build` desde `apps/storefront`. GitHub Actions ejecuta los tres en cada push y pull request a `main`.

@@ -12,7 +12,7 @@ La portada del protector Disaar recorta visualmente la foto original del tubo y 
 2. Guarda la clave de esa integración en un archivo privado `.env.dropi.local` en la raíz, bajo el nombre `DROPI_INTEGRATION_KEY`. Git ignora este archivo. Para conectarla a una Edge Function, configura la clave como secreto del servidor en Supabase.
 3. Ejecuta `node --env-file=.env.dropi.local scripts/check-dropi.mjs` desde la raíz. Esta comprobación solo consulta el producto en Dropi Ecuador e informa si la API lo confirma. También acepta otro ID como argumento.
 
-En Windows, puedes abrir el archivo ya preparado con `notepad .env.dropi.local` desde la raíz. Pega el token después de `DROPI_INTEGRATION_KEY=` y guarda. Usa `notepad .env.dropi.test.local` para la clave y datos separados del sandbox. No pegues las claves en chats, capturas ni comandos.
+En Windows, puedes crear o abrir el archivo con `notepad .env.dropi.local` desde la raíz. Escribe `DROPI_INTEGRATION_KEY=`, pega el token después del signo igual y guarda. Usa `notepad .env.dropi.test.local` para la clave y los datos separados del sandbox. No pegues las claves en chats, capturas ni comandos.
 
 ## Probar un pedido en sandbox
 

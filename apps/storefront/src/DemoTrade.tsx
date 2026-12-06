@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { FrameTrim } from './FrameTrim'
 import type { StoreOffer } from './lib/catalog'
 import { getTestCharge, type TestPaymentMethod } from './lib/checkout-test'
@@ -9,6 +9,8 @@ const usd = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' 
 const decimal = new Intl.NumberFormat('es-EC', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const format = (cents: number) => usd.format(cents / 100)
 const ledgerKey = 'solara.trade-demo.v1'
+const DevnetPayment = lazy(() => import('./DevnetPayment'))
+const showDevnetPayment = new URLSearchParams(window.location.search).get('solana') === 'devnet'
 const scenarios: { id: DemoScenario; name: string }[] = [
   { id: 'reference', name: 'Cotización de referencia' },
   { id: 'out-of-stock', name: 'Dropi sin stock' },
@@ -174,5 +176,8 @@ export function DemoTrade({ itemsLabel, shipmentLines, subtotal, commissionCents
       <p className="trade-promoter">Promotor de la visita: <strong>{referralPending ? 'verificando enlace…' : promoter ?? 'sin atribución'}</strong> · Comisión confirmada: <strong>{format(demoCommission(sales, promoter))}</strong></p>
       {notice && <span role="status">{notice}</span>}
     </section>
+    {showDevnetPayment && <Suspense fallback={<p role="status">Cargando la prueba de Solana Devnet…</p>}>
+      <DevnetPayment />
+    </Suspense>}
   </>
 }

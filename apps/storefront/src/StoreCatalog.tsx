@@ -1,15 +1,34 @@
-import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { ProductGallery } from './ProductGallery'
 import { FrameTrim } from './FrameTrim'
-import type { CatalogState, StoreProduct } from './lib/catalog'
+import { DemoTrade, type AffiliateVisit } from './DemoTrade'
+import type { CatalogState, StoreOffer, StoreProduct } from './lib/catalog'
+import { activeReferral, providerNames, type ShipmentLine } from './lib/demo-commerce'
 import { isTestMode } from './lib/store-catalog'
+import { useDemoReferral } from './lib/use-demo-referral'
 
 const usd = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' })
 const maxPreviewQuantity = 10
 const cartStorageKey = isTestMode ? 'solara.test-cart.v1' : 'solara.preview-cart.v1'
 const TestCheckout = import.meta.env.DEV && isTestMode ? lazy(() => import('./TestCheckout')) : null
 
-type CartItem = { id: string; name: string; priceCents: number; products: readonly StoreProduct[] }
+type CartItem = { id: string; name: string; priceCents: number; commissionCents: number; products: readonly StoreProduct[] }
+
+function OfferLinks({ offers, pending, onVisit }: { offers: StoreOffer[]; pending: boolean; onVisit: (offer: StoreOffer, now: number) => void }) {
+  return offers.map((offer) => (
+    <div className="store-offer" key={offer.slug}>
+      <strong>{offer.listing_name}</strong>
+      <span>{providerNames[offer.provider]} · {offer.supplier_sku}</span>
+      {offer.channel === 'affiliate' ? <>
+        <small>Oferta afiliada de prueba. Una compra confirmada podría generar comisión.</small>
+        <a className="button button-outline button-small" href="#tiendas-afiliadas" aria-disabled={pending} onClick={(event) => {
+          if (pending) event.preventDefault()
+          else onVisit(offer, Date.now())
+        }}>Ver en la tienda</a>
+      </> : <small>Oferta de respaldo. Cotización pendiente de acceso.</small>}
+    </div>
+  ))
+}
 
 function readCart(): Record<string, number> {
   try {
@@ -32,6 +51,9 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
   panelDecoration: ReactNode
 }) {
   const [cart, setCart] = useState(readCart)
+  const [visit, setVisit] = useState<AffiliateVisit | null>(null)
+  const { referral, pending: referralPending } = useDemoReferral()
+  const offerClicks = useRef(new Map<string, number>())
 
   useEffect(() => {
     try {
@@ -43,32 +65,48 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
 
   const products = catalog.status === 'ready' ? catalog.products : []
   const combos = catalog.status === 'ready' ? catalog.combos : []
+  const offers = catalog.status === 'ready' ? catalog.offers : undefined
+  const offerKey = (offer: StoreOffer) => offer.product_id === null ? `combo:${offer.combo_slug}` : String(offer.product_id)
+  const primary = new Map(offers?.filter((offer) => offer.provider === 'dropi' && offer.channel === 'storefront').map((offer) => [offerKey(offer), offer]))
+  const alternatives = (id: string) => offers?.filter((offer) => offerKey(offer) === id && primary.get(id) !== offer) ?? []
+  const available = (id: string) => offers === undefined || primary.has(id)
   const items: CartItem[] = [
     ...products.map((product) => ({
       id: String(product.dropi_id), name: product.name, priceCents: product.reference_price_cents, products: [product],
+      commissionCents: product.demo_commission_cents ?? 100,
     })),
-    ...combos.map((combo) => ({ ...combo, id: `combo:${combo.slug}` })),
+    ...combos.map((combo) => ({ ...combo, id: `combo:${combo.slug}`, commissionCents: combo.demoCommissionCents ?? 100 })),
   ]
   const lines = items.flatMap((item) => {
     const quantity = cart[item.id] ?? 0
-    return quantity > 0 ? [{ item, quantity }] : []
+    return quantity > 0 && available(item.id) ? [{ item, quantity }] : []
   })
   const count = lines.reduce((total, line) => total + line.quantity, 0)
   useEffect(() => onCountChange(count), [count, onCountChange])
   const subtotal = lines.reduce((total, { item, quantity }) => total + item.priceCents * quantity, 0)
-  const checkoutProducts = new Map<number, { productId: number; unitPriceCents: number; quantity: number }>()
-  if (import.meta.env.DEV && isTestMode) {
-    for (const { item, quantity } of lines) {
-      for (const product of item.products) {
-        checkoutProducts.set(product.dropi_id, {
-          productId: product.dropi_id,
-          unitPriceCents: product.reference_price_cents,
-          quantity: (checkoutProducts.get(product.dropi_id)?.quantity ?? 0) + quantity,
-        })
-      }
+  const checkoutProducts = new Map<number, ShipmentLine>()
+  for (const { item, quantity } of lines) {
+    for (const product of item.products) {
+      checkoutProducts.set(product.dropi_id, {
+        productId: product.dropi_id,
+        unitPriceCents: product.reference_price_cents,
+        quantity: (checkoutProducts.get(product.dropi_id)?.quantity ?? 0) + quantity,
+        warehouse: primary.get(String(product.dropi_id))?.warehouse_label ?? undefined,
+      })
     }
   }
   const checkoutLines = [...checkoutProducts.values()]
+  const simulatedCommission = lines.reduce((sum, { item, quantity }) => sum + item.commissionCents * quantity, 0)
+
+  function openOffer(offer: StoreOffer, now: number) {
+    const clicks = (offerClicks.current.get(offer.slug) ?? 0) + 1
+    offerClicks.current.set(offer.slug, clicks)
+    setVisit({
+      id: crypto.randomUUID(), offer, promoter: activeReferral(referral, now)?.code ?? null,
+      commissionCents: items.find((item) => item.id === offerKey(offer))?.commissionCents ?? 0,
+      clicks,
+    })
+  }
 
   function changeQuantity(id: string | number, change: number) {
     setCart((current) => {
@@ -101,7 +139,9 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
                 <div className="product-meta">
                   <span>{isTestMode ? 'Pruebas' : 'Vista previa'}</span>
                   {product.spf !== null && <span className="product-fps">FPS <strong>{product.spf}</strong></span>}
-                  <span>Dropi #{product.dropi_id}</span>
+                  <span>{offers === undefined || primary.has(String(product.dropi_id))
+                    ? `Dropi #${primary.get(String(product.dropi_id))?.supplier_sku ?? product.dropi_id}`
+                    : 'Sin oferta directa'}</span>
                 </div>
                 <h3>{product.name}</h3>
                 <p>{product.package_size} · Precio referencial en USD</p>
@@ -112,8 +152,9 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
                     data-sound="cart-add"
                     aria-label={`Agregar ${product.name} al carrito`}
                     onClick={() => changeQuantity(product.dropi_id, 1)}
-                    disabled={cart[product.dropi_id] === maxPreviewQuantity}>Agregar al carrito</button>
+                    disabled={!available(String(product.dropi_id)) || cart[product.dropi_id] === maxPreviewQuantity}>Agregar al carrito</button>
                 </div>
+                <OfferLinks offers={alternatives(String(product.dropi_id))} pending={referralPending} onVisit={openOffer} />
               </div>
             </article>)}
             {combos.map((combo) => <article className="product-card store-preview-card instrument-frame" key={combo.slug} data-reveal>
@@ -122,7 +163,7 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
                 {combo.products.map((product) => <ProductGallery key={product.dropi_id} name={product.name} urls={product.image_urls} cutout />)}
               </div>
               <div className="product-info">
-                <div className="product-meta"><span>Combo</span></div>
+                <div className="product-meta"><span>Combo</span><span>{available(`combo:${combo.slug}`) ? 'Dropi' : 'Sin oferta directa'}</span></div>
                 <h3>{combo.name}</h3>
                 <p>{combo.description}</p>
                 <div className="product-buy">
@@ -131,10 +172,11 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
                     data-sound="cart-add"
                     aria-label={`Agregar ${combo.name.toLocaleLowerCase('es')} al carrito`}
                     onClick={() => changeQuantity(`combo:${combo.slug}`, 1)}
-                    disabled={cart[`combo:${combo.slug}`] === maxPreviewQuantity}>
+                    disabled={!available(`combo:${combo.slug}`) || cart[`combo:${combo.slug}`] === maxPreviewQuantity}>
                     Agregar combo
                   </button>
                 </div>
+                <OfferLinks offers={alternatives(`combo:${combo.slug}`)} pending={referralPending} onVisit={openOffer} />
               </div>
             </article>)}
           </div>
@@ -163,10 +205,13 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
           </> : <span>{catalog.status === 'loading' ? 'Comprobando tu carrito…' : 'El carrito depende de un catálogo disponible.'}</span>}
         </div>
       </div>
-      <p className="commerce-note">Carrito de demostración. Agregar productos no crea pedidos ni realiza cobros.</p>
+      <p className="commerce-note">Carrito de demostración. La simulación se guarda en este navegador.</p>
       {TestCheckout && subtotal > 0 && <Suspense fallback={<p role="status">Cargando checkout de pruebas…</p>}>
         <TestCheckout key={JSON.stringify(checkoutLines)} lines={checkoutLines} subtotalCents={subtotal} />
       </Suspense>}
+      {!isTestMode && <DemoTrade itemsLabel={lines.map(({ item, quantity }) => `${quantity} × ${item.name}`).join(' · ')}
+        shipmentLines={checkoutLines} subtotal={subtotal} commissionCents={simulatedCommission}
+        referral={referral} referralPending={referralPending} visit={visit} />}
     </section>
   </>
 }

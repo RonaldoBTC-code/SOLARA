@@ -1,0 +1,59 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { activeReferral, applyDemoSaleEvent, demoCommission, quoteDemoShipping, referralWindowMs } from '../src/lib/demo-commerce.ts'
+
+const combo = [
+  { productId: 78455, unitPriceCents: 1490, quantity: 1 },
+  { productId: 179293, unitPriceCents: 1790, quantity: 1 },
+]
+const pending = {
+  id: 'demo-1', channel: 'checkout', label: 'Mangas y sombrero', promoter: 'solara-demo',
+  commissionCents: 100, delivered: false, paid: false, reversed: false,
+}
+
+test('quotes the combo in Guayaquil and Cuenca using the existing reference rates', () => {
+  for (const [city, shipping, total] of [['guayaquil', 351, 3631], ['cuenca', 493, 3773]]) {
+    const quote = quoteDemoShipping(combo, city)
+    assert.equal(quote.status, 'quoted')
+    assert.equal(quote.shipments.length, 1)
+    assert.equal(quote.cents, shipping)
+    assert.equal(3280 + quote.cents, total)
+  }
+})
+
+test('handles unavailability and uses both warehouse rates for a split', () => {
+  assert.equal(quoteDemoShipping(combo, 'cuenca', 'out-of-stock').status, 'out-of-stock')
+  assert.equal(quoteDemoShipping(combo, 'cuenca', 'no-quote').status, 'no-quote')
+  assert.equal(quoteDemoShipping(combo, 'other').status, 'no-quote')
+  const quote = quoteDemoShipping(combo.map((line, index) => ({ ...line, warehouse: 'Bodega ' + index })), 'cuenca')
+  assert.deepEqual(quote.shipments.map((shipment) => shipment.cents), [487, 488])
+  assert.equal(quote.cents, 975)
+})
+
+test('attributes for 30 days to the last valid code and rejects future and malformed timestamps', () => {
+  const first = { code: 'solara-demo', seenAt: 10 }
+  const last = { code: 'solara-demo-2', seenAt: 20 }
+  assert.equal(activeReferral(last, 21)?.code, 'solara-demo-2')
+  assert.equal(activeReferral(first, 10 + referralWindowMs), null)
+  assert.equal(activeReferral(last, 19), null)
+  assert.equal(activeReferral({ ...last, code: 'other,code' }, 21), null)
+})
+
+test('confirms once after delivery and payment, then reverses on return', () => {
+  const delivered = applyDemoSaleEvent(pending, 'delivered')
+  assert.equal(demoCommission([delivered], pending.promoter), 0)
+  const paid = applyDemoSaleEvent(delivered, 'paid')
+  assert.equal(demoCommission([paid, applyDemoSaleEvent(paid, 'paid')], pending.promoter), 100)
+  const reversed = applyDemoSaleEvent(paid, 'returned')
+  assert.equal(demoCommission([reversed], pending.promoter), 0)
+  assert.deepEqual(applyDemoSaleEvent(reversed, 'paid'), reversed)
+})
+
+test('a click on an affiliate offer only earns simulated commission after a store confirmation', () => {
+  const visit = { ...pending, channel: 'affiliate' }
+  assert.equal(demoCommission([], pending.promoter), 0)
+  assert.equal(demoCommission([applyDemoSaleEvent(visit, 'paid')], pending.promoter), 0)
+  const converted = applyDemoSaleEvent(visit, 'confirmed-by-store')
+  assert.equal(demoCommission([converted, converted], pending.promoter), 100)
+  assert.equal(demoCommission([converted], 'solara-demo-2'), 0)
+})

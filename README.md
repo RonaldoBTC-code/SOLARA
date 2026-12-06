@@ -17,6 +17,14 @@ Demo ecuatoriana de protección solar con estética retro de radiómetro. Consul
 | **Suscripciones UV** | El registro de correos está desactivado en la demo. |
 | **Pagos y pedidos** | USD y USDC se simulan en desarrollo. El pedido de prueba requiere acceso al sandbox de Dropi Ecuador. |
 
+## Demo comercial
+
+Abre la [demo con el promotor de prueba](https://solara-ecuador-demo.vercel.app/?ref=solara-demo). Agrega el combo de mangas y sombrero para ver su envío a Guayaquil o Cuenca. El selector de escenarios permite probar falta de stock, ausencia de tarifa y despacho separado. La confirmación del pedido, la entrega y el cobro se simulan en el navegador.
+
+En Supabase, edita las ofertas de las fichas y combos en `store_offers`. Usa `store_demo_promoters` para habilitar códigos y `demo_commission_cents` en la ficha o combo para configurar su comisión por unidad. Cada código genera un enlace con `?ref=código`. El último enlace válido se conserva hasta 30 días en el navegador.
+
+Las ofertas afiliadas abren fichas de prueba. El clic se cuenta en la sesión. Una confirmación simulada de la tienda puede acreditar la comisión de demostración. Los estados y comisiones de la demo se conservan localmente. Dropi sigue como proveedor principal con tarifas de referencia, y Jetby queda pendiente de acceso para cotizar.
+
 <details>
 <summary>Ver catálogo y carrito de la demo</summary>
 

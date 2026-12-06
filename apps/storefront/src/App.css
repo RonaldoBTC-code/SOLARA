@@ -1965,6 +1965,52 @@ a { color: inherit; text-decoration: none; }
 .store-preview-card .product-info h3 { overflow-wrap: anywhere; }
 .store-preview-card .product-info p + p { margin-top: 8px; }
 .store-preview-card .product-buy { position: relative; z-index: 1; }
+.store-offer {
+  display: grid;
+  justify-items: start;
+  gap: 5px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.store-offer span, .store-offer small { font: 11px/1.5 var(--font-mono); }
+.store-offer a { margin-top: 4px; }
+.trade-box {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+  padding: clamp(16px, 3vw, 26px);
+  border: 1px solid var(--ink);
+  background: var(--paper);
+}
+.trade-box h3, .trade-box p { margin: 0; }
+.trade-head, .trade-controls, .trade-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+.trade-head { justify-content: space-between; }
+.trade-head span, .trade-box small, .trade-promoter { font: 11px/1.5 var(--font-mono); }
+.trade-controls label { display: grid; gap: 4px; font: 12px/1.5 var(--font-mono); }
+.trade-controls select {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 38px;
+  padding: 4px 8px;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+}
+.trade-box > .button, .trade-actions > .button { justify-self: start; min-height: 40px; white-space: normal; }
+.trade-quote p, .trade-rates p { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; }
+.trade-quote strong { white-space: nowrap; }
+.trade-total, .trade-sale { border-top: 1px solid var(--ink); }
+.trade-sale { display: grid; gap: 6px; padding-top: 12px; }
+@media (max-width: 420px) {
+  .trade-controls label { flex: 1 1 100%; }
+}
 .newsletter-form { display: grid; gap: 8px; font: 12px/1.5 var(--font-mono); }
 .newsletter-form > div { display: flex; flex-wrap: wrap; gap: 8px; }
 .newsletter-form input { flex: 1 1 11rem; min-width: 0; border: 1px solid var(--ink); background: var(--paper); padding: 10px; }

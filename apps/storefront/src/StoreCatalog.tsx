@@ -1,40 +1,22 @@
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { ProductGallery } from './ProductGallery'
 import { FrameTrim } from './FrameTrim'
-import { loadCatalog, type StoreProduct } from './lib/catalog'
-import type { StoreCombo } from './lib/catalog-collection'
-
-type ReadyCatalog = { products: StoreProduct[]; combos: StoreCombo[] }
-type CatalogState =
-  | { status: 'loading' | 'error' }
-  | ({ status: 'ready' } & ReadyCatalog)
+import type { CatalogState, StoreProduct } from './lib/catalog'
+import { isTestMode } from './lib/store-catalog'
 
 const usd = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' })
 const maxPreviewQuantity = 10
-const isTestMode = import.meta.env.DEV && new URLSearchParams(window.location.search).get('checkout') === 'pruebas'
 const cartStorageKey = isTestMode ? 'solara.test-cart.v1' : 'solara.preview-cart.v1'
-const TestCheckout = isTestMode ? lazy(() => import('./TestCheckout')) : null
+const TestCheckout = import.meta.env.DEV && isTestMode ? lazy(() => import('./TestCheckout')) : null
 
-async function loadStoreCatalog(signal: AbortSignal): Promise<ReadyCatalog> {
-  const { testCatalog, accessoryProducts, storeCombos } = await import('./lib/catalog-collection')
-  if (isTestMode) return { products: testCatalog, combos: storeCombos }
+type CartItem = { id: string; name: string; priceCents: number; products: readonly StoreProduct[] }
 
-  const products = await loadCatalog(signal).catch(() => null)
-  const accessoryIds = new Set(accessoryProducts.map(({ dropi_id }) => dropi_id))
-  const baseProducts = products ?? testCatalog.filter(({ dropi_id }) => !accessoryIds.has(dropi_id))
-  return {
-    products: [...baseProducts.filter(({ dropi_id }) => !accessoryIds.has(dropi_id)), ...accessoryProducts],
-    combos: storeCombos,
-  }
-}
-
-function readCart(): Record<number, number> {
+function readCart(): Record<string, number> {
   try {
     const saved: unknown = JSON.parse(localStorage.getItem(cartStorageKey) ?? '{}')
     if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return {}
-
     return Object.fromEntries(Object.entries(saved).filter(([id, quantity]) =>
-      /^[1-9]\d{0,9}$/.test(id) &&
+      /^(?:[1-9]\d{0,9}|combo:[a-z0-9-]{1,60})$/.test(id) &&
       typeof quantity === 'number' && Number.isInteger(quantity) &&
       quantity > 0 && quantity <= maxPreviewQuantity,
     ))
@@ -43,78 +25,59 @@ function readCart(): Record<number, number> {
   }
 }
 
-export function StoreCatalog({ onCountChange, panelDecoration }: {
+export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecoration }: {
+  catalog: CatalogState
+  retryCatalog: () => void
   onCountChange: (count: number) => void
   panelDecoration: ReactNode
 }) {
-  const [catalog, setCatalog] = useState<CatalogState>({ status: 'loading' })
-  const [attempt, setAttempt] = useState(0)
   const [cart, setCart] = useState(readCart)
-
-  useEffect(() => {
-    const controller = new AbortController()
-    void loadStoreCatalog(controller.signal).then((result) => {
-      if (controller.signal.aborted) return
-      setCatalog({ status: 'ready', ...result })
-    }).catch(() => {
-      if (!controller.signal.aborted) setCatalog({ status: 'error' })
-    })
-
-    return () => controller.abort()
-  }, [attempt])
 
   useEffect(() => {
     try {
       localStorage.setItem(cartStorageKey, JSON.stringify(cart))
     } catch {
-      return
+      // The cart still works for the current visit if the browser blocks storage.
     }
   }, [cart])
 
   const products = catalog.status === 'ready' ? catalog.products : []
-  const combos = catalog.status === 'ready' ? catalog.combos ?? [] : []
-  const cartProducts = new Map(products.map((product) => [product.dropi_id, product]))
-  for (const combo of combos) {
-    for (const product of combo.products) cartProducts.set(product.dropi_id, product)
-  }
-  const lines = Array.from(cartProducts.values()).flatMap((product) => {
-    const quantity = cart[product.dropi_id] ?? 0
-    return quantity > 0 ? [{ product, quantity }] : []
+  const combos = catalog.status === 'ready' ? catalog.combos : []
+  const items: CartItem[] = [
+    ...products.map((product) => ({
+      id: String(product.dropi_id), name: product.name, priceCents: product.reference_price_cents, products: [product],
+    })),
+    ...combos.map((combo) => ({ ...combo, id: `combo:${combo.slug}` })),
+  ]
+  const lines = items.flatMap((item) => {
+    const quantity = cart[item.id] ?? 0
+    return quantity > 0 ? [{ item, quantity }] : []
   })
   const count = lines.reduce((total, line) => total + line.quantity, 0)
   useEffect(() => onCountChange(count), [count, onCountChange])
-  const subtotal = lines.reduce((total, { product, quantity }) => total + product.reference_price_cents * quantity, 0)
-  const checkoutLines = lines.map(({ product, quantity }) => ({
-    productId: product.dropi_id,
-    unitPriceCents: product.reference_price_cents,
-    quantity,
-  }))
-
-  function changeQuantity(productId: number, change: number) {
-    setCart((current) => {
-      const quantity = Math.min(maxPreviewQuantity, Math.max(0, (current[productId] ?? 0) + change))
-      const next = { ...current }
-      if (quantity > 0) next[productId] = quantity
-      else delete next[productId]
-      return next
-    })
-  }
-
-  function addCombo(combo: StoreCombo) {
-    setCart((current) => {
-      if (combo.products.some((product) => current[product.dropi_id] >= maxPreviewQuantity)) return current
-
-      const next = { ...current }
-      for (const product of combo.products) {
-        next[product.dropi_id] = (next[product.dropi_id] ?? 0) + 1
+  const subtotal = lines.reduce((total, { item, quantity }) => total + item.priceCents * quantity, 0)
+  const checkoutProducts = new Map<number, { productId: number; unitPriceCents: number; quantity: number }>()
+  if (import.meta.env.DEV && isTestMode) {
+    for (const { item, quantity } of lines) {
+      for (const product of item.products) {
+        checkoutProducts.set(product.dropi_id, {
+          productId: product.dropi_id,
+          unitPriceCents: product.reference_price_cents,
+          quantity: (checkoutProducts.get(product.dropi_id)?.quantity ?? 0) + quantity,
+        })
       }
+    }
+  }
+  const checkoutLines = [...checkoutProducts.values()]
+
+  function changeQuantity(id: string | number, change: number) {
+    setCart((current) => {
+      const quantity = Math.min(maxPreviewQuantity, Math.max(0, (current[id] ?? 0) + change))
+      const next = { ...current }
+      if (quantity > 0) next[id] = quantity
+      else delete next[id]
       return next
     })
-  }
-
-  function retryCatalog() {
-    setCatalog({ status: 'loading' })
-    setAttempt((current) => current + 1)
   }
 
   return <>
@@ -131,7 +94,7 @@ export function StoreCatalog({ onCountChange, panelDecoration }: {
         <div className="sun-panel" data-reveal>
           {panelDecoration}
           <div className="store-product-grid">
-            {products.map((product, order) => <article className="product-card store-preview-card instrument-frame" key={product.dropi_id} data-reveal style={{ '--reveal-delay': `${order % 3 * 80}ms` } as React.CSSProperties}>
+            {products.map((product, order) => <article id={`producto-${product.dropi_id}`} className="product-card store-preview-card instrument-frame" key={product.dropi_id} data-reveal style={{ '--reveal-delay': `${order % 3 * 65}ms` } as React.CSSProperties}>
               <FrameTrim />
               <ProductGallery name={product.name} urls={product.image_urls} cutout={product.spf === null} />
               <div className="product-info">
@@ -150,7 +113,7 @@ export function StoreCatalog({ onCountChange, panelDecoration }: {
                 </div>
               </div>
             </article>)}
-            {combos.map((combo) => <article className="product-card store-preview-card instrument-frame" key={combo.name} data-reveal>
+            {combos.map((combo) => <article className="product-card store-preview-card instrument-frame" key={combo.slug} data-reveal>
               <FrameTrim />
               <div className="store-combo-gallery">
                 {combo.products.map((product) => <ProductGallery key={product.dropi_id} name={product.name} urls={product.image_urls} cutout />)}
@@ -163,8 +126,9 @@ export function StoreCatalog({ onCountChange, panelDecoration }: {
                   <div><strong>{usd.format(combo.priceCents / 100)}</strong> <span>más envío</span></div>
                   <button type="button" className="button button-dark button-small"
                     data-sound="cart-add"
-                    onClick={() => addCombo(combo)}
-                    disabled={combo.products.some((product) => cart[product.dropi_id] >= maxPreviewQuantity)}>
+                    aria-label={`Agregar ${combo.name.toLocaleLowerCase('es')} al carrito`}
+                    onClick={() => changeQuantity(`combo:${combo.slug}`, 1)}
+                    disabled={cart[`combo:${combo.slug}`] === maxPreviewQuantity}>
                     Agregar combo
                   </button>
                 </div>
@@ -181,12 +145,12 @@ export function StoreCatalog({ onCountChange, panelDecoration }: {
       <h2 id="cart-title" data-reveal>Tu carrito.</h2>
       <div className="buy-list instrument-frame" data-reveal>
         <FrameTrim />
-        {lines.map(({ product, quantity }) => <article className="store-cart-row" key={product.dropi_id}>
-          <div><strong>{product.name}</strong><span>{usd.format(product.reference_price_cents / 100)} por unidad</span></div>
-          <div className="store-quantity" role="group" aria-label={`Cantidad de ${product.name}`}>
-            <button type="button" className="button button-outline button-small" data-sound="cart-remove" onClick={() => changeQuantity(product.dropi_id, -1)} aria-label="Quitar una unidad">−</button>
+        {lines.map(({ item, quantity }) => <article className="store-cart-row" key={item.id}>
+          <div><strong>{item.name}</strong><span>{usd.format(item.priceCents / 100)} por unidad</span></div>
+          <div className="store-quantity" role="group" aria-label={`Cantidad de ${item.name}`}>
+            <button type="button" className="button button-outline button-small" data-sound="cart-remove" onClick={() => changeQuantity(item.id, -1)} aria-label="Quitar una unidad">−</button>
             <strong aria-label={`${quantity} unidades`}>{quantity}</strong>
-            <button type="button" className="button button-outline button-small" data-sound="cart-add" onClick={() => changeQuantity(product.dropi_id, 1)} disabled={quantity === maxPreviewQuantity} aria-label="Agregar una unidad">+</button>
+            <button type="button" className="button button-outline button-small" data-sound="cart-add" onClick={() => changeQuantity(item.id, 1)} disabled={quantity === maxPreviewQuantity} aria-label="Agregar una unidad">+</button>
           </div>
         </article>)}
         <div className="shipping" role="status">

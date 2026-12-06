@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { cities, provinces, formatLatitude, formatPlace, identifyLocation, searchWorldCities } from '../src/lib/solar-location.ts'
+import { cities, provinces, formatLatitude, formatPlace, identifyLocation, resolveLocationPhoto, searchWorldCities } from '../src/lib/solar-location.ts'
 
 test('provides distinct provincial capitals including Galápagos local time', () => {
   const entries = Object.values(provinces)
@@ -55,4 +55,16 @@ test('distinguishes search results with the same name and keeps the city timezon
   assert.equal(results[0].photo, undefined)
   assert.equal(results[1].photo, cities.cuenca.photo)
   assert.equal(new URL(fetchMock.mock.calls[0].arguments[0]).searchParams.get('name'), 'Cuenca')
+})
+
+test('labels representative country photos separately from the measured place', async () => {
+  const signal = new AbortController().signal
+  const city = { city: 'Tokio', country: 'Japón', countryCode: 'JP', latitude: 35.69, longitude: 139.69 }
+  const exact = await resolveLocationPhoto(city, signal, false)
+  const representative = await resolveLocationPhoto({ ...city, city: 'Osaka' }, signal, false)
+  assert.ok(exact?.source?.startsWith('https://commons.wikimedia.org/'))
+  assert.equal(exact.place, undefined)
+  assert.equal(representative?.src, exact.src)
+  assert.equal(representative.place, 'Tokio, Japón')
+  assert.equal(formatPlace({ ...city, city: 'Japón' }), 'Japón')
 })

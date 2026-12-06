@@ -1,4 +1,4 @@
-import type { StoreProduct } from './catalog'
+import type { StoreCombo, StoreProduct } from './catalog'
 import { referencePrices } from './catalog-prices'
 import sleevesPhoto from '../assets/products/mangas-78455.webp'
 import hatPhoto from '../assets/products/sombrero-179293.webp'
@@ -53,8 +53,6 @@ const umbrella: StoreProduct = {
   image_urls: [umbrellaPhoto],
 }
 
-export const accessoryProducts = [sleeves, hat, bottle, sunglasses, umbrella]
-
 export const testCatalog: StoreProduct[] = [
   {
     dropi_id: 40580,
@@ -64,30 +62,26 @@ export const testCatalog: StoreProduct[] = [
     reference_price_cents: referencePrices[40580],
     image_urls: ['/products/disaar-fps-50.jpg'],
   },
-  ...accessoryProducts,
+  sleeves, hat, bottle, sunglasses, umbrella,
 ]
-
-export type StoreCombo = {
-  name: string
-  description: string
-  products: readonly StoreProduct[]
-  priceCents: number
-}
 
 export const storeCombos: StoreCombo[] = [
   {
+    slug: 'mangas-sombrero',
     name: 'Combo de mangas y sombrero',
     description: 'Un par de mangas y un sombrero con cubrenuca.',
     products: [sleeves, hat],
     priceCents: sleeves.reference_price_cents + hat.reference_price_cents,
   },
   {
+    slug: 'botella-mangas',
     name: 'Combo de botella plegable y mangas',
     description: 'Una botella plegable de silicona y un par de mangas. Colores sujetos a disponibilidad.',
     products: [bottle, sleeves],
     priceCents: bottle.reference_price_cents + sleeves.reference_price_cents,
   },
   {
+    slug: 'gafas-sombrilla',
     name: 'Combo de gafas retro y sombrilla',
     description: 'Un par de gafas ovaladas y una sombrilla de 55 cm. Las fotos muestran colores de referencia.',
     products: [sunglasses, umbrella],

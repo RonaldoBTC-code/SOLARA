@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { cities, provinces, findLocationPhoto, identifyLocation, type ProvinceKey, type SolarLocation, type WorldCity } from './solar-location'
+import { cities, provinces, resolveLocationPhoto, identifyLocation, type ProvinceKey, type SolarLocation, type WorldCity } from './solar-location'
 export const uvBands = [
   { range: '0–2', name: 'Bajo', color: 'var(--uv-1)' },
   { range: '3–5', name: 'Moderado', color: 'var(--uv-2)' },
@@ -12,10 +12,25 @@ export function uvBandIndex(value: number) {
   return value <= 2 ? 0 : value <= 5 ? 1 : value <= 7 ? 2 : value <= 10 ? 3 : 4
 }
 
-export function uvAdvice(value: number) {
-  if (value <= 2) return 'Riesgo bajo. Usa gafas de sol en días despejados.'
-  if (value <= 7) return 'Busca sombra al mediodía. Usa ropa protectora, sombrero, gafas y protector solar.'
-  return 'Evita la exposición directa al mediodía. Busca sombra y usa ropa protectora, sombrero, gafas y protector solar.'
+const protection = [
+  { id: 151830, reason: 'Sombra portátil' },
+  { id: 78455, reason: 'Cubrir brazos y manos' },
+  { id: 179293, reason: 'Cubrir el rostro y la nuca' },
+  { id: 151535, reason: 'Gafas · verifica el filtro UV' },
+  { id: 40580, reason: 'Protector solar' },
+] as const
+
+export function uvGuidance(value: number) {
+  if (value <= 2) return {
+    text: 'Riesgo bajo. Si sales con sol directo, usa gafas de sol con protección UV.',
+    products: protection.filter(({ id }) => id === 151535),
+  }
+  return {
+    text: value <= 7
+      ? 'Busca sombra al mediodía. Cubre brazos y nuca y usa gafas con protección UV y protector solar.'
+      : 'Evita el sol directo al mediodía. Busca sombra y combina ropa que cubra la piel, sombrero de ala ancha, gafas con protección UV y protector solar.',
+    products: protection,
+  }
 }
 
 type Hour = { time: string; value: number }
@@ -99,12 +114,7 @@ export function useUvReading() {
       if (signal.aborted) return
       setReading({ ...initialReading, location, source })
       if (!location.photo) {
-        const photoId = async () => {
-          if (location.wikidataId || source !== 'city') return location.wikidataId
-          const nearby = await identifyLocation(location.latitude, location.longitude, signal)
-          if (nearby.city.localeCompare(location.city, 'es', { sensitivity: 'base' }) === 0) return nearby.wikidataId
-        }
-        void photoId().then((id) => id ? findLocationPhoto(id, signal) : undefined).then((photo) => {
+        void resolveLocationPhoto(location, signal, source === 'city').then((photo) => {
           if (photo && !signal.aborted) setReading((current) => ({ ...current, location: { ...current.location, photo } }))
         }).catch(() => undefined)
       }

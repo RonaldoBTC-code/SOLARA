@@ -1,5 +1,8 @@
+import countryPhotoData from './country-photos.json' with { type: 'json' }
+
 export type LocationPhoto = {
   src: string
+  place?: string
   source?: string
   author?: string
   license?: string
@@ -9,6 +12,7 @@ export type LocationPhoto = {
 export type SolarLocation = {
   city: string
   country: string
+  countryCode?: string
   latitude: number
   longitude: number
   timezone?: string
@@ -100,7 +104,7 @@ export type ProvinceKey = keyof typeof provinces
 export type WorldCity = SolarLocation & {
   id: number
   region?: string
-  countryCode?: string
+  isCountry?: boolean
 }
 
 type CitySearchResult = {
@@ -108,6 +112,7 @@ type CitySearchResult = {
   name: string
   country?: string
   country_code?: string
+  feature_code?: string
   admin1?: string
   latitude: number
   longitude: number
@@ -115,7 +120,8 @@ type CitySearchResult = {
   elevation?: number
 }
 
-export const formatPlace = ({ city, country }: SolarLocation) => country ? `${city}, ${country}` : city
+export const formatPlace = ({ city, country }: SolarLocation) =>
+  country && city.localeCompare(country, 'es', { sensitivity: 'base' }) !== 0 ? `${city}, ${country}` : city
 const coordinateFormat = new Intl.NumberFormat('es-EC', { maximumFractionDigits: 1 })
 
 export function formatLatitude(latitude: number) {
@@ -152,6 +158,7 @@ export async function searchWorldCities(query: string, signal: AbortSignal): Pro
       city: result.name,
       country: result.country ?? '',
       countryCode: result.country_code,
+      isCountry: result.feature_code?.startsWith('PCL'),
       region: result.admin1,
       latitude: result.latitude,
       longitude: result.longitude,
@@ -180,12 +187,42 @@ export async function identifyLocation(latitude: number, longitude: number, sign
   const known = data.countryCode === 'EC'
     ? Object.values(provinces).find(({ capital }) => capital.city.toLocaleLowerCase('es') === cityName)?.capital
     : undefined
-  if (known) return { ...known, latitude, longitude }
+  if (known) return { ...known, countryCode: 'EC', latitude, longitude }
 
   const cityEntity = data.localityInfo?.administrative?.find((entry) =>
     entry.name?.trim().toLocaleLowerCase('es') === cityName && /^Q\d+$/.test(entry.wikidataId ?? ''),
   )
-  return { city, country: data.countryName?.trim() || '', latitude, longitude, wikidataId: cityEntity?.wikidataId }
+  return { city, country: data.countryName?.trim() || '', countryCode: data.countryCode, latitude, longitude, wikidataId: cityEntity?.wikidataId }
+}
+
+// Representative photos are only used for the matching country and identified in the caption.
+const countryPhotos: Record<string, { city: string; photo: LocationPhoto }> = {
+  ...countryPhotoData,
+  EC: { city: cities.quito.city, photo: cities.quito.photo },
+}
+
+const photosById = new Map<string, LocationPhoto>()
+
+export async function resolveLocationPhoto(location: SolarLocation, signal: AbortSignal, lookUpCity: boolean): Promise<LocationPhoto | undefined> {
+  const representative = countryPhotos[location.countryCode ?? '']
+  const sameCity = representative?.city.localeCompare(location.city, 'es', { sensitivity: 'base' }) === 0
+  if (sameCity) return representative?.photo
+  let cityId = location.wikidataId
+  if (!cityId && lookUpCity && !('isCountry' in location && location.isCountry)) {
+    const nearby = await identifyLocation(location.latitude, location.longitude, signal).catch(() => undefined)
+    if (nearby?.city.localeCompare(location.city, 'es', { sensitivity: 'base' }) === 0) cityId = nearby.wikidataId
+  }
+
+  if (cityId && !signal.aborted) {
+    const cached = photosById.get(cityId)
+    if (cached) return cached
+    const photo = await findLocationPhoto(cityId, signal).catch(() => undefined)
+    if (photo) {
+      photosById.set(cityId, photo)
+      return photo
+    }
+  }
+  if (representative) return { ...representative.photo, place: formatPlace({ ...location, city: representative.city }) }
 }
 
 function isHttpsFrom(value: string | undefined, hosts: string[]) {
@@ -231,7 +268,7 @@ export async function findLocationPhoto(wikidataId: string, signal: AbortSignal)
   const artist = info?.extmetadata?.Artist?.value ?? ''
   const author = new DOMParser().parseFromString(artist.replace(/<[^>]*>/g, ''), 'text/html').body.textContent?.trim()
   if (!src || !source || !author || !license || !licenseUrl ||
-    !/^CC (BY(-SA)? [2-4]\.\d|0)$/.test(license) ||
+    !/^(CC0|CC BY(-SA)? [2-4]\.\d)$/.test(license) ||
     !isHttpsFrom(src, ['upload.wikimedia.org', 'thumb.wikimedia.org']) ||
     !isHttpsFrom(source, ['commons.wikimedia.org']) ||
     !isHttpsFrom(licenseUrl, ['creativecommons.org'])) return

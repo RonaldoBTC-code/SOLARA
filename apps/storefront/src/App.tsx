@@ -7,9 +7,11 @@ import { useFooterRays } from "./lib/footer-rays";
 import { useScrollReveal } from "./lib/scroll-reveal";
 import { createClickSound, isClickKind } from "./lib/click-sound";
 import { provinces, formatLatitude, formatPlace, type SolarLocation } from "./lib/solar-location";
-import { uvBands, uvAdvice, uvBandIndex, useUvReading, type ProvinceSelection } from "./lib/uv-reading";
+import { uvBands, uvGuidance, uvBandIndex, useUvReading, type ProvinceSelection } from "./lib/uv-reading";
+import { useStoreCatalog } from "./lib/store-catalog";
+import type { StoreProduct } from "./lib/catalog";
 import { subscribeToUvUpdates } from "./lib/subscriptions";
-import { supabase } from "./lib/supabase";
+import { hasSupabase } from "./lib/supabase";
 import "./App.css";
 
 const HEROES = ["Instrumento centrado", "Panel dividido", "Radiómetro"] as const;
@@ -205,8 +207,12 @@ function DayCurve({ reading }: { reading: Reading }) {
   );
 }
 
-/** Today's caution, the product to go out with, and where the figures come from. */
-function Advice({ level, value }: { level: string; value: number | null }) {
+function Advice({ level, value, products }: { level: string; value: number | null; products: readonly StoreProduct[] }) {
+  const guidance = value === null ? undefined : uvGuidance(value);
+  const links = guidance?.products.flatMap(({ id, reason }) => {
+    const product = products.find(({ dropi_id }) => dropi_id === id);
+    return product ? [{ product, reason }] : [];
+  }) ?? [];
   return (
     <div className="advice">
       <div className="advice-today">
@@ -215,18 +221,21 @@ function Advice({ level, value }: { level: string; value: number | null }) {
           Recomendación UV
         </span>
         <strong>{value === null ? "Lectura no disponible" : `Nivel UV ${level.toLowerCase()}`}</strong>
-        {value !== null && <p>{uvAdvice(value)}</p>}
+        {guidance && <p>{guidance.text}</p>}
       </div>
-      <a className="advice-product" href="#productos" data-sound="nav">
-        <span className="advice-key">Para salir</span>
-        <strong>Protección solar SOLARA</strong>
-        <span className="advice-go">Ver producto →</span>
-      </a>
+      {links.length > 0 && <ul className="advice-products" aria-label="Productos según el nivel UV">
+        {links.map(({ product, reason }) => <li key={product.dropi_id}>
+          <a href={`#producto-${product.dropi_id}`} data-sound="nav">
+            <span>{reason}</span>
+            <strong>{product.name}</strong>
+          </a>
+        </li>)}
+      </ul>}
       <div className="advice-sources">
         <span className="advice-key">Fuentes</span>
         <p>
           <span>Escala y precaución</span>
-          <strong>OMS · Índice UV solar mundial</strong>
+          <a href="https://www.who.int/news-room/questions-and-answers/item/radiation-the-ultraviolet-(uv)-index" target="_blank" rel="noreferrer">OMS · Índice UV solar mundial</a>
         </p>
         <p>
           <span>Lectura UV</span>
@@ -240,7 +249,7 @@ function Advice({ level, value }: { level: string; value: number | null }) {
 function CityImage({ location, className }: { location: SolarLocation; className?: string }) {
   const [failed, setFailed] = useState(false);
   if (location.photo && !failed) return (
-    <img className={className} src={location.photo.src} alt={`Vista de ${location.city}`}
+    <img className={className} src={location.photo.src} alt={`Vista de ${location.photo.place ?? location.city}`}
       width={960} height={640} loading="lazy" decoding="async" referrerPolicy="no-referrer"
       onError={() => setFailed(true)} />
   );
@@ -270,6 +279,8 @@ export default function App() {
   const [switched, setSwitched] = useState(false);
   const [quantity, setQuantity] = useState(0);
   const { reading, selection, changeLocation, reload } = useUvReading();
+  const { catalog, retryCatalog } = useStoreCatalog();
+  const products = catalog.status === "ready" ? catalog.products : [];
   const [sound, setSound] = useState(false);
   const clickSound = useRef<ReturnType<typeof createClickSound> | null>(null);
   const page = useRef<HTMLDivElement>(null);
@@ -345,7 +356,7 @@ export default function App() {
     {
       big: reading.value === null ? "—" : String(reading.value),
       label: readingLabel,
-      text: reading.value === null ? "La lectura de esta ubicación no está disponible." : uvAdvice(reading.value),
+      text: reading.value === null ? "La lectura de esta ubicación no está disponible." : uvGuidance(reading.value).text,
       color: band.color,
     },
   ];
@@ -490,7 +501,7 @@ export default function App() {
                       <div className="uv-level">{band.name}</div>
                       <DayCurve reading={reading} />
                     </div>
-                    <Advice level={band.name} value={reading.value} />
+                    <Advice level={band.name} value={reading.value} products={products} />
                   </div>
                 </>
               )}
@@ -525,7 +536,7 @@ export default function App() {
                           </div>
                         ))}
                       </div>
-                      <Advice level={band.name} value={reading.value} />
+                      <Advice level={band.name} value={reading.value} products={products} />
                       <HeroLinks city={city} />
                     </div>
                   </div>
@@ -540,7 +551,9 @@ export default function App() {
               <span className="location-credit">Datos de <a href="https://currentuvindex.com/" target="_blank" rel="noreferrer">Current UV Index</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a> · Lectura redondeada</span>
               {reading.source === "reference" && reading.phase !== "loading" && <span>Quito como referencia. Usa tu ubicación, elige una provincia o busca una ciudad.</span>}
               {reading.source === "province" && typeof selection === "string" && selection !== "device" && <span>{provinces[selection].name} · Referencia en la capital provincial.</span>}
-              {reading.source === "city" && <span>Lectura y pronóstico en la hora local de la ciudad.</span>}
+              {reading.source === "city" && <span>{typeof selection !== "string" && selection.isCountry
+                ? "Lectura en un punto de referencia del país, con su hora local."
+                : "Lectura y pronóstico en la hora local de la ciudad."}</span>}
             </div>
             <div className="location-controls">
               <label>
@@ -557,6 +570,10 @@ export default function App() {
             </div>
           </div>
           <WorldCitySearch onSelect={changeLocation} />
+          {hero === 0 && <div className="centered-advice instrument-frame">
+            <FrameTrim />
+            <Advice level={band.name} value={reading.value} products={products} />
+          </div>}
 
           <div className="uv-scale instrument-frame" data-testid="uv-scale" data-reveal>
             <FrameTrim />
@@ -605,7 +622,7 @@ export default function App() {
                   <FrameTrim />
                   <CityImage key={location.photo?.src ?? place} location={location} />
                   <figcaption>
-                    {place}
+                    {location.photo?.place ? `Imagen de referencia: ${location.photo.place}` : place}
                     {location.photo?.source && <span className="location-credit">
                       <a href={location.photo.source} target="_blank" rel="noreferrer">{location.photo.author} · Wikimedia Commons</a>
                       {" · "}<a href={location.photo.licenseUrl} target="_blank" rel="noreferrer">{location.photo.license}</a>
@@ -641,7 +658,7 @@ export default function App() {
           </div>
         </section>
 
-        <StoreCatalog onCountChange={setQuantity} panelDecoration={<PanelSun at="72%" />} />
+        <StoreCatalog catalog={catalog} retryCatalog={retryCatalog} onCountChange={setQuantity} panelDecoration={<PanelSun at="72%" />} />
 
         <section
           className="newsletter-section page-width"
@@ -655,7 +672,7 @@ export default function App() {
                 <div className="eyebrow">04 — Índice UV diario</div>
                 <h2 id="news-title">El índice UV de Quito, cada mañana.</h2>
               </div>
-              {supabase && import.meta.env.VITE_SOLARA_DEMO !== "1"
+              {hasSupabase && import.meta.env.VITE_SOLARA_DEMO !== "1"
                 ? <NewsletterForm />
                 : <p>El registro para alertas UV se habilitará después de la demo.</p>}
             </div>

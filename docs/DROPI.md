@@ -1,8 +1,8 @@
 # Dropi Ecuador
 
-El catálogo de SOLARA combina las fichas publicadas de `public.store_products` en Supabase, incluido el [protector solar Disaar FPS 50, producto 40580](https://app.dropi.ec/dashboard/product-details/40580/protector-solar-50spf-uvauvb), con cinco accesorios y tres combos de referencia incluidos en el storefront. El carrito guarda cantidades en el navegador y no solicita datos del cliente, cobra ni genera órdenes.
+La demo lee seis fichas de `public.store_products` y tres combos de `public.store_combos` en Supabase. El carrito guarda cantidades en el navegador y permite probar subtotales de referencia.
 
-Para publicar u ocultar una ficha, cambia `is_listed` en el Table Editor de Supabase con una cuenta autorizada. `image_urls` admite hasta cinco enlaces públicos HTTPS a fotos autorizadas del producto, en el orden en que se mostrarán. El storefront solo puede leer fichas publicadas. Este catálogo se mantiene en Supabase y no sincroniza existencias automáticamente con Dropi.
+Edita las fichas y sus precios en `store_products`. Guarda las fotos de catálogo en el bucket `catalog-photos` y actualiza `image_urls` con hasta cinco enlaces públicos en el orden deseado. Usa `store_combos` para editar el precio total del combo en centavos y `store_combo_items` para elegir sus fichas y su orden. Cada combo muestra las fotos de los productos que incluye y se oculta si se retira alguna de esas fichas. `is_listed` controla la publicación de cada ficha y combo. El navegador tiene acceso de solo lectura a los registros publicados. Las existencias se consultan en Dropi por separado.
 
 La portada del protector Disaar recorta visualmente la foto original del tubo y la caja sin modificar la etiqueta. Los demás ángulos siguen disponibles en la ficha del proveedor.
 

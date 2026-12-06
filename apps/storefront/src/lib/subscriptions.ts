@@ -1,6 +1,7 @@
-import { supabase } from './supabase'
+import { getSupabase } from './supabase'
 
 export async function subscribeToUvUpdates(email: string): Promise<'saved' | 'unconfigured'> {
+  const supabase = await getSupabase()
   if (!supabase) return 'unconfigured'
 
   const { error } = await supabase

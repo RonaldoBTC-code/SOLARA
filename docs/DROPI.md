@@ -4,6 +4,8 @@ El catálogo de SOLARA lee los productos publicados desde `public.store_products
 
 Para publicar u ocultar una ficha, cambia `is_listed` en el Table Editor de Supabase con una cuenta autorizada. `image_urls` admite hasta cinco enlaces públicos HTTPS a fotos autorizadas del producto, en el orden en que se mostrarán. El storefront solo puede leer fichas publicadas. Este catálogo se mantiene en Supabase y no sincroniza existencias automáticamente con Dropi.
 
+La portada del protector Disaar recorta visualmente la foto original del tubo y la caja sin modificar la etiqueta. Los demás ángulos siguen disponibles en la ficha del proveedor.
+
 ## Verificar acceso a la API
 
 1. Completa los datos de cuenta requeridos por el panel de Dropi y solicita una integración compatible con un storefront propio. Verifica el tipo con Dropi si tu cuenta solo ofrece plataformas predefinidas.

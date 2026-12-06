@@ -78,8 +78,13 @@ export function StoreCatalog() {
 
   return <>
     <section className="products-section page-width" id="productos" aria-labelledby="products-title">
-      <div className="eyebrow">Protección solar</div>
-      <h2 id="products-title">Explora el catálogo.</h2>
+      <div className="store-section-heading">
+        <div>
+          <div className="eyebrow">Protección solar</div>
+          <h2 id="products-title">La tienda.</h2>
+        </div>
+        {products.length > 0 && <a className="button button-outline store-cart-link" href="#comprar">Ver carrito ({count})</a>}
+      </div>
       {catalog.status === 'loading' && <p role="status">Cargando catálogo…</p>}
       {catalog.status === 'unconfigured' && <p role="status">El catálogo todavía no está configurado.</p>}
       {catalog.status === 'error' && <div role="status">
@@ -87,25 +92,25 @@ export function StoreCatalog() {
         <button type="button" className="button button-outline button-small" onClick={retryCatalog}>Reintentar</button>
       </div>}
       {catalog.status === 'ready' && products.length === 0 && <p role="status">Por ahora no hay productos publicados.</p>}
-      {products.length > 0 && <>
+      {products.length > 0 &&
         <div className="store-product-grid">
-          {products.map((product) => <article className="product-card store-preview-card" key={product.dropi_id}>
-            <div className="product-meta"><span>Vista previa</span><span>Dropi #{product.dropi_id}</span></div>
+          {products.map((product) => <article className="product-card" key={product.dropi_id}>
             <ProductGallery name={product.name} urls={product.image_urls} />
-            <div className="spf"><span>FPS</span><strong>{product.spf}</strong></div>
-            <h3>{product.name}</h3>
-            <p>{product.package_size} · Precio referencial en USD</p>
-            <div className="product-buy">
-              <strong>{usd.format(product.reference_price_cents / 100)}</strong>
-              <button type="button" className="button button-dark button-small"
-                aria-label={`Agregar ${product.name} al carrito`}
-                onClick={() => changeQuantity(product.dropi_id, 1)}
-                disabled={cart[product.dropi_id] === maxPreviewQuantity}>Agregar al carrito</button>
+            <div className="product-copy">
+              <div className="product-meta eyebrow">FPS {product.spf} · {product.package_size}</div>
+              <h3>{product.name}</h3>
+              <p>Precio referencial en USD</p>
+              <div className="product-buy">
+                <strong>{usd.format(product.reference_price_cents / 100)}</strong>
+                <button type="button" className="button button-dark"
+                  aria-label={`Agregar ${product.name} al carrito`}
+                  onClick={() => changeQuantity(product.dropi_id, 1)}
+                  disabled={cart[product.dropi_id] === maxPreviewQuantity}>Agregar al carrito <span aria-hidden="true">+</span></button>
+              </div>
             </div>
           </article>)}
         </div>
-        <a className="store-cart-link" href="#comprar">Ver carrito ({count})</a>
-      </>}
+      }
     </section>
 
     <section className="buy-section page-width" id="comprar" aria-labelledby="cart-title">

@@ -30,6 +30,11 @@ test('handles unavailability and uses both warehouse rates for a split', () => {
   assert.equal(quote.cents, 975)
 })
 
+test('never reuses an Ecuador shipping rate for an international destination', () => {
+  assert.deepEqual(quoteDemoShipping(combo, 'guayaquil', 'reference', 'international'), { status: 'no-quote' })
+  assert.deepEqual(quoteDemoShipping(combo, 'cuenca', 'split', 'international'), { status: 'no-quote' })
+})
+
 test('attributes for 30 days to the last valid code and rejects future and malformed timestamps', () => {
   const first = { code: 'solara-demo', seenAt: 10 }
   const last = { code: 'solara-demo-2', seenAt: 20 }

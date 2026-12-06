@@ -134,7 +134,7 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
           <div className="store-product-grid">
             {products.map((product, order) => <article id={`producto-${product.dropi_id}`} className="product-card store-preview-card instrument-frame" key={product.dropi_id} data-reveal style={{ '--reveal-delay': `${order % 3 * 65}ms` } as React.CSSProperties}>
               <FrameTrim />
-              <ProductGallery name={product.name} urls={product.image_urls} cutout={product.spf === null} />
+              <ProductGallery name={product.name} urls={product.image_urls} cutout={product.spf === null || product.image_urls.some((url) => url.startsWith('/products/') && url.endsWith('.webp'))} />
               <div className="product-info">
                 <div className="product-meta">
                   <span>{isTestMode ? 'Pruebas' : 'Vista previa'}</span>

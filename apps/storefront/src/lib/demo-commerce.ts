@@ -8,7 +8,8 @@ export type DemoQuote =
   | { status: 'quoted'; shipments: Shipment[]; cents: number }
   | { status: 'out-of-stock' | 'no-quote' }
 
-export function quoteDemoShipping(lines: readonly ShipmentLine[], destination: string, scenario: DemoScenario = 'reference'): DemoQuote {
+export function quoteDemoShipping(lines: readonly ShipmentLine[], destination: string, scenario: DemoScenario = 'reference', market: 'EC' | 'international' = 'EC'): DemoQuote {
+  if (market !== 'EC') return { status: 'no-quote' }
   if (scenario === 'out-of-stock') return { status: 'out-of-stock' }
   if (scenario === 'no-quote' || !lines.length) return { status: 'no-quote' }
 

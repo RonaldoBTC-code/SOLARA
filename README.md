@@ -13,9 +13,9 @@ Demo ecuatoriana de protección solar con estética retro de radiómetro. Consul
 | Función | Estado |
 | --- | --- |
 | **Índice UV** | Current UV Index aporta la lectura y el pronóstico. Puedes usar tu ubicación, buscar una ciudad o elegir una de las 24 provincias de Ecuador. Los botones **01–03** cambian la portada. |
-| **Catálogo y carrito** | Supabase sirve seis productos y tres combos. El navegador guarda las cantidades y calcula un subtotal referencial. |
+| **Catálogo y carrito** | Supabase sirve las fichas, los precios y los combos. El navegador guarda las cantidades y calcula un subtotal referencial. |
 | **Suscripciones UV** | El registro de correos está desactivado en la demo. |
-| **Pagos y pedidos** | USD y USDC se simulan en desarrollo. El pedido de prueba requiere acceso al sandbox de Dropi Ecuador. |
+| **Pagos y pedidos** | La demo simula USD y USDC en Solana. El pedido se registra en el navegador. |
 
 ## Demo comercial
 
@@ -24,6 +24,14 @@ Abre la [demo con el promotor de prueba](https://solara-ecuador-demo.vercel.app/
 En Supabase, edita las ofertas de las fichas y combos en `store_offers`. Usa `store_demo_promoters` para habilitar códigos y `demo_commission_cents` en la ficha o combo para configurar su comisión por unidad. Cada código genera un enlace con `?ref=código`. El último enlace válido se conserva hasta 30 días en el navegador.
 
 Las ofertas afiliadas abren fichas de prueba. El clic se cuenta en la sesión. Una confirmación simulada de la tienda puede acreditar la comisión de demostración. Los estados y comisiones de la demo se conservan localmente. Dropi sigue como proveedor principal con tarifas de referencia, y Jetby queda pendiente de acceso para cotizar.
+
+### Envíos internacionales y Solana
+
+Selecciona **Fuera de Ecuador** en el carrito para comprobar el estado sin tarifa. La demo deja pendiente el flete internacional y bloquea el registro de pedidos para ese destino. La cobertura de Dropi y Jetby en este flujo se limita a Ecuador.
+
+- **Proveedor internacional.** [CJdropshipping](https://developers.cjdropshipping.com/en/api/api2/api/logistic.html) permite calcular el flete por variante, cantidad, país de origen y destino con un token de acceso. Tiene [pedidos de prueba simulados](https://developers.cjdropshipping.com/en/api/start/sandbox.html). La [visera plegable](https://cjdropshipping.com/product/soft-folding-sun-visor-outdoor-basin-p-1584818432908996608.html) y la [gorra de verano](https://cjdropshipping.com/product/ice-sensitive-sun-protection-cooling-cold-air-conditioning-cap-p-1793176932054478848.html) son candidatas. Verifica stock, coste total y transportista por país antes de publicar una oferta. Los protectores requieren revisión por destino. [Regulación de protectores solares en EE. UU.](https://www.fda.gov/drugs/understanding-over-counter-medicines/sunscreen-how-help-protect-your-skin-sun)
+- **Alternativa de abastecimiento.** AliExpress mediante DSers ofrece comparación por SKU y país. El coste y la disponibilidad se revisan por vendedor. [Reglas de envío de DSers](https://www.dsers.com/en/features/shipping-settings)
+- **Solana.** El carrito convierte el total referencial de 1 USD a 1 USDC en la simulación local. Para la prueba en Devnet, configura la dirección pública receptora de pruebas y valida en el servidor la firma, el destinatario, el token, el importe y la referencia única antes de acreditar cada pedido. [Guía de Solana Pay](https://solana.com/developers/docs/payments/checkout/backend)
 
 <details>
 <summary>Ver catálogo y carrito de la demo</summary>

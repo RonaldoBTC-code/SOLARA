@@ -29,4 +29,4 @@ Deja Git sync desactivado para conservar `RonaldoBTC-code/SOLARA` como único re
 
 ## Siguiente etapa comercial
 
-Antes de abrir pedidos, confirmar catálogo, stock y precios reales. Dropi y los pagos requieren adaptadores de servidor, credenciales privadas y pruebas separadas; no deben implementarse como llamadas privilegiadas desde React.
+La [guía de Dropi Ecuador](DROPI.md) explica cómo verificar el acceso a la API y qué falta para habilitar pedidos.

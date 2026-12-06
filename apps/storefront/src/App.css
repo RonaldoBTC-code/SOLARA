@@ -34,3 +34,9 @@
 @media(max-width:760px){.hero-2{grid-template-columns:1fr}.split-copy{min-height:350px;border-right:0;border-bottom:1px solid var(--line)}.split-meter{min-height:330px}.dashboard-body{grid-template-columns:1fr}.dashboard-number{min-height:320px;border-right:0;border-bottom:1px solid var(--line)}.quito-grid{grid-template-columns:1fr}.quito-grid>img{height:280px;min-height:0}.formula-grid{grid-template-columns:repeat(2,1fr)}.product-grid{grid-template-columns:1fr}.product-card{min-height:280px}.newsletter{grid-template-columns:1fr}}
 @media(max-width:520px){.header-inner{min-height:54px}.header-inner nav{gap:10px;font-size:9px}.brand-light{font-size:34px}.hero-section{padding-inline:14px}.hero-switch{font-size:9px}.switch-caption{flex-basis:100%;margin-left:0}.hero-centered{min-height:410px;padding-inline:14px}.uv-number{font-size:clamp(124px,42vw,210px)}.scale-item{padding:8px 5px;min-height:68px}.scale-item>span{font-size:8px;letter-spacing:0}.quito-facts article{padding:16px 13px}.quito-facts p{font-size:12px}.buy-list article{gap:10px;padding-inline:12px}.buy-list article div>strong{font-size:13px}.buy-list article div span{font-size:8px}.buy-list article>strong:last-child{font-size:13px}.shipping{font-size:9px}.footer-bottom{font-size:8px}.dashboard-readings .hero-links{padding-inline:14px}.button{padding-inline:14px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+.store-preview-card{max-width:480px;min-height:0;border:1px solid var(--line)}
+.store-cart-link{align-self:flex-end;margin-top:14px;font:11px 'IBM Plex Mono',monospace;color:var(--ink)}
+.buy-list .store-cart-row{grid-template-columns:minmax(0,1fr) auto}
+.buy-list .store-quantity{flex-direction:row;align-items:center;gap:8px}
+.store-quantity .button{min-width:44px;min-height:44px}
+.store-preview-card button:disabled,.store-quantity button:disabled{opacity:.45;cursor:not-allowed}

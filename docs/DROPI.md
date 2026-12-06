@@ -39,9 +39,23 @@ El primer comando comprueba el producto con un GET. Solo `--submit` crea una ord
 
 Antes de habilitar pedidos en la tienda, confirma precios, stock y cobertura de envío. La validación y la creación de órdenes de la tienda deben ejecutarse en el servidor.
 
+## Productos candidatos
+
+Consulta del catálogo de Dropi Ecuador del 5 de diciembre de 2026. Los costos corresponden al producto, antes de flete y comisiones.
+
+| Producto | ID Dropi | Stock consultado | Costo de proveedor |
+| --- | ---: | ---: | ---: |
+| Mangas anunciadas con protección UV | 78455 | 283 | USD 3,75 |
+| Sombrero táctico plegable | 179293 | 108 | USD 7,00 |
+| Gorra vintage BRKLN, venta por unidad | 152344 | 197 | USD 5,85 |
+
+Para ampliar el catálogo, prioriza las mangas y el sombrero. Confirma la bodega, el costo de despacho, las variantes, los derechos de uso de las fotos y el respaldo de cualquier afirmación de protección UV antes de publicar. Cotiza los combos por separado cuando intervengan dos proveedores.
+
 ## Flujo de cobro previsto
 
-Para probar la interfaz, ejecuta `npm run dev` en `apps/storefront`, abre `/?checkout=pruebas#productos` en la URL local y agrega un producto al carrito. El checkout simula aprobación y rechazo para tarjeta en USD y USDC a una tasa ficticia de 1:1. Esta interfaz solo existe en desarrollo y no llama pasarelas, redes cripto ni Dropi.
+Para probar la interfaz, ejecuta `npm run dev` en `apps/storefront`, abre `/?checkout=pruebas#productos` y agrega una unidad del Disaar FPS 50 al carrito. Selecciona Guayaquil o Cuenca y una transportadora. El checkout suma el flete al subtotal y simula aprobación o rechazo para tarjeta en USD y USDC a una tasa ficticia de 1:1.
+
+Las tarifas son una referencia del MCP oficial de Dropi Ecuador del 5 de diciembre de 2026 para una unidad del producto 40580 a USD 18,00, desde Quito, con servicio normal y sin cobro contra entrega. GINTRACOM cotizó USD 5,04 para ambas ciudades. El checkout de desarrollo usa esa consulta guardada. La cotización en tiempo real requiere una integración autorizada de la tienda con Dropi desde el servidor.
 
 1. El servidor valida el carrito, consulta disponibilidad y envío, y fija el importe en centavos de USD.
 2. El cliente paga mediante una pasarela habilitada para Ecuador. Una confirmación verificada del proveedor actualiza el pedido una sola vez.

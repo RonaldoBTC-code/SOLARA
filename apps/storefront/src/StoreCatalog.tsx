@@ -64,6 +64,11 @@ export function StoreCatalog() {
 
   const count = lines.reduce((total, line) => total + line.quantity, 0)
   const subtotal = lines.reduce((total, { product, quantity }) => total + product.reference_price_cents * quantity, 0)
+  const checkoutLines = lines.map(({ product, quantity }) => ({
+    productId: product.dropi_id,
+    unitPriceCents: product.reference_price_cents,
+    quantity,
+  }))
 
   function changeQuantity(productId: number, change: number) {
     setCart((current) => {
@@ -133,9 +138,7 @@ export function StoreCatalog() {
       </div>
       <p className="commerce-note">Los pedidos aún están cerrados. El precio final, el stock y el envío se confirmarán antes de habilitar la compra.</p>
       {TestCheckout && subtotal > 0 && <Suspense fallback={<p role="status">Cargando checkout de pruebas…</p>}>
-        <TestCheckout key={JSON.stringify(lines.map(({ product, quantity }) =>
-          [product.dropi_id, product.reference_price_cents, quantity],
-        ))} subtotalCents={subtotal} />
+        <TestCheckout key={JSON.stringify(checkoutLines)} lines={checkoutLines} subtotalCents={subtotal} />
       </Suspense>}
     </section>
   </>

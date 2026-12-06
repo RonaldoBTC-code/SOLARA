@@ -4,6 +4,12 @@
 .test-checkout fieldset{display:flex;gap:10px 18px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);font-size:13px}
 .test-checkout legend{padding-inline:4px;font:11px 'IBM Plex Mono',monospace}
 .test-checkout fieldset label{display:flex;align-items:center;gap:6px;min-height:32px}
-.test-checkout-total{display:flex;justify-content:space-between;gap:12px;padding-top:12px;border-top:1px solid var(--line);font:13px 'IBM Plex Mono',monospace}
+.test-checkout .test-checkout-shipping{display:grid;gap:10px}
+.test-checkout-shipping label{flex-wrap:wrap;justify-content:space-between}
+.test-checkout-shipping select{max-width:100%;min-height:36px;padding:4px 8px;border:1px solid var(--line);border-radius:0;background:#fff;color:inherit;font:inherit}
+.test-checkout-totals{display:grid;gap:8px;margin:0;font:13px 'IBM Plex Mono',monospace}
+.test-checkout-totals div{display:flex;justify-content:space-between;gap:12px}
+.test-checkout-totals dd{margin:0}
+.test-checkout-total{padding-top:12px;border-top:1px solid var(--line);font-weight:700}
 .test-checkout-actions{display:flex;gap:8px;flex-wrap:wrap}
 .test-checkout-result{min-height:1.4em;font-size:13px}

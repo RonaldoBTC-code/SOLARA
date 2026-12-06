@@ -3,7 +3,7 @@
 ## Estado
 
 - El medidor UV funciona sin Supabase. El catálogo y las suscripciones requieren configurar el cliente de Supabase.
-- El medidor usa la ubicación del navegador con permiso. Envía coordenadas redondeadas a Open-Meteo para el pronóstico y a BigDataCloud para el nombre de la ciudad. La tienda no guarda estas coordenadas. Si la ubicación no está disponible, muestra Quito como referencia. El selector también permite consultar Guayaquil y Cuenca.
+- El medidor usa la ubicación del navegador con permiso. Envía coordenadas redondeadas a Current UV Index para el pronóstico y a BigDataCloud para el nombre de la ciudad. La tienda no guarda estas coordenadas. Si la ubicación no está disponible, muestra Quito como referencia. El selector también permite consultar Guayaquil y Cuenca.
 - La portada y la sección de contexto adaptan la ciudad, la altitud y la latitud. Las fotos de Wikimedia Commons incluyen crédito y licencia. Si no se encuentra una foto local, se muestra una ilustración solar.
 - El catálogo muestra las fichas publicadas de `public.store_products`. El navegador puede consultarlas y guardar las cantidades del carrito localmente.
 - El formulario de índice UV guarda el correo en `public.uv_subscriptions` cuando Supabase está conectado.
@@ -21,7 +21,7 @@ Las [migraciones de suscripciones, catálogo e imágenes](../supabase/migrations
 
 ## Usar Lovable
 
-El [estudio visual de SOLARA](https://lovable.dev/projects/81d3f0d5-10f7-43a8-a444-0f5553759a8a) es una vista previa separada y sin publicar. La tienda en este repositorio incorpora el diseño de su revisión `0df8aa0`, con tres portadas, el radiómetro, paneles animados y sonido retro opcional. Usa el índice UV y la previsión horaria de Open-Meteo, el catálogo y las suscripciones de Supabase, y el carrito de SOLARA.
+El [estudio visual de SOLARA](https://lovable.dev/projects/81d3f0d5-10f7-43a8-a444-0f5553759a8a) es una vista previa separada y sin publicar. La tienda en este repositorio incorpora el diseño de su revisión `0df8aa0`, con tres portadas, el radiómetro, paneles animados y sonido retro opcional. Usa el índice UV y la previsión horaria de [Current UV Index](https://currentuvindex.com/api), el catálogo y las suscripciones de Supabase, y el carrito de SOLARA.
 
 Lovable no importa repositorios existentes mediante Git sync. La primera conexión crea un repositorio nuevo. La opción **Upload code** importa un ZIP y puede migrar el proyecto al backend integrado, así que verifica el backend antes de aceptar la importación si necesitas conservar Supabase externo.
 
@@ -33,5 +33,7 @@ Deja Git sync desactivado para conservar `RonaldoBTC-code/SOLARA` como único re
 - [Supabase externo en Lovable](https://docs.lovable.dev/integrations/supabase)
 
 ## Siguiente etapa comercial
+
+La [versión pública de SOLARA](https://solara-ecuador.ronaldo-2059.chatgpt.site/) aloja la compilación estática en ChatGPT Sites. GitHub conserva el código fuente y Supabase conserva el catálogo y las suscripciones. La publicación actual muestra el catálogo de referencia y el carrito, con los pedidos aún cerrados.
 
 La [guía de Dropi Ecuador](DROPI.md) explica cómo verificar el acceso a la API y qué falta para habilitar pedidos.

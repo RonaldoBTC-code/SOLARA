@@ -11,6 +11,8 @@ export type SolarLocation = {
   country: string
   latitude: number
   longitude: number
+  timezone?: string
+  elevation?: number
   wikidataId?: string
   photo?: LocationPhoto
 }
@@ -21,6 +23,8 @@ export const cities = {
     country: 'Ecuador',
     latitude: -0.22,
     longitude: -78.51,
+    timezone: 'America/Guayaquil',
+    elevation: 2811,
     photo: { src: '/reference/quito-sun.jpg' },
   },
   guayaquil: {
@@ -28,6 +32,8 @@ export const cities = {
     country: 'Ecuador',
     latitude: -2.19,
     longitude: -79.89,
+    timezone: 'America/Guayaquil',
+    elevation: 10,
     wikidataId: 'Q43509',
     photo: {
       src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Gye13.jpg/960px-Gye13.jpg',
@@ -42,6 +48,8 @@ export const cities = {
     country: 'Ecuador',
     latitude: -2.90,
     longitude: -79.00,
+    timezone: 'America/Guayaquil',
+    elevation: 2538,
     wikidataId: 'Q54886',
     photo: {
       src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Ama_la_Vida_-_Flickr_-_AR_PN_ANDES15_CUENCA_TV_022_%2814584742390%29.jpg/960px-Ama_la_Vida_-_Flickr_-_AR_PN_ANDES15_CUENCA_TV_022_%2814584742390%29.jpg',

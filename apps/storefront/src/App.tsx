@@ -176,11 +176,14 @@ type Reading = ReturnType<typeof useUvReading>["reading"];
 function DayCurve({ reading }: { reading: Reading }) {
   if (reading.hours.length === 0) return null;
   const max = Math.max(1, ...reading.hours.map(({ value }) => value));
+  const first = reading.hours[0].time.slice(11, 13);
+  const last = reading.hours.at(-1)?.time.slice(11, 13) ?? first;
+  const range = first === last ? `${first} h` : `${first} — ${last} h`;
   return (
-    <div className="day-curve" role="img" aria-label={"Previsión UV de 06 a 18 horas. Máximo previsto " + max + "."}>
+    <div className="day-curve" role="img" aria-label={`Curva UV local, ${range}. Máximo mostrado ${max}.`}>
       <div className="curve-head">
         <span>Previsión UV por hora</span>
-        <span>06 — 18 h</span>
+        <span>{range}</span>
       </div>
       <div
         className="curve-bars"
@@ -225,7 +228,7 @@ function Advice({ level, value }: { level: string; value: number | null }) {
         </p>
         <p>
           <span>Lectura UV</span>
-          <strong>Pronóstico de Open-Meteo</strong>
+          <a href="https://currentuvindex.com/" target="_blank" rel="noreferrer">Current UV Index</a>
         </p>
       </div>
     </div>
@@ -308,16 +311,17 @@ export default function App() {
   const place = formatPlace(location);
   const city = location.city;
   const locationTitle = city === "Tu ubicación" ? "El sol en tu ubicación." : `El sol de ${city}.`;
-  const altitude = reading.elevation === undefined ? "—" : `${altitudeFormat.format(reading.elevation)} m`;
+  const elevation = location.elevation;
+  const altitude = elevation === undefined ? "—" : `${altitudeFormat.format(elevation)} m`;
   const latitude = formatLatitude(location.latitude);
   const peakUv = reading.hours.length ? Math.max(...reading.hours.map(({ value }) => value)) : null;
   const locationFacts = [
     {
       big: altitude,
       label: "Altitud estimada",
-      text: reading.elevation === undefined
+      text: elevation === undefined
         ? "La altitud estimada no está disponible."
-        : reading.elevation >= 1500
+        : elevation >= 1500
           ? "A esta altitud hay menos atmósfera para filtrar la radiación UV."
           : "Incluso a baja altitud, la exposición UV puede ser alta cerca del mediodía.",
       color: "var(--uv-3)",
@@ -332,7 +336,7 @@ export default function App() {
     },
     {
       big: peakUv === null ? "—" : String(Math.round(peakUv)),
-      label: "Máximo previsto de 06 a 18 h",
+      label: "Máximo en la curva de hoy",
       text: peakUv === null ? "Aún no hay una previsión por hora para este lugar." : "El UV suele subir al acercarse el mediodía. Consulta la curva local en el radiómetro.",
       color: "var(--uv-4)",
     },
@@ -470,7 +474,7 @@ export default function App() {
                         {place}
                       </div>
                       <h1>{locationTitle}</h1>
-                      <p>Latitud {latitude}{reading.elevation === undefined ? "" : ` · ${altitude} de altitud`}.</p>
+                      <p>Latitud {latitude}{elevation === undefined ? "" : ` · ${altitude} de altitud`}.</p>
                     </div>
                     <HeroLinks city={city} />
                   </div>
@@ -493,7 +497,7 @@ export default function App() {
                   <h1 className="visually-hidden">{locationTitle} Protección solar de altura</h1>
                   <div className="dashboard-head">
                     <span>Radiómetro SOLARA</span>
-                    <span>{place}{reading.elevation === undefined ? "" : ` · ${altitude}`}</span>
+                    <span>{place}{elevation === undefined ? "" : ` · ${altitude}`}</span>
                   </div>
                   <div className="dashboard-body">
                     <div className="dashboard-number">
@@ -530,7 +534,8 @@ export default function App() {
 
           <div className="reading-status">
             <div className="location-reading">
-              <span role="status">{reading.phase === "loading" ? "Consultando el índice UV…" : reading.phase === "offline" ? `Lectura no disponible · ${place}` : `${readingLabel} · Open-Meteo · ${place}`}</span>
+              <span role="status">{reading.phase === "loading" ? "Consultando el índice UV…" : reading.phase === "offline" ? `Lectura no disponible · ${place}` : `${readingLabel} · ${place}`}</span>
+              <span className="location-credit">Datos de <a href="https://currentuvindex.com/" target="_blank" rel="noreferrer">Current UV Index</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a> · Lectura redondeada</span>
               {reading.source === "reference" && reading.phase !== "loading" && <span>Quito como referencia. Puedes elegir una ciudad o permitir la ubicación.</span>}
             </div>
             <div className="location-controls">

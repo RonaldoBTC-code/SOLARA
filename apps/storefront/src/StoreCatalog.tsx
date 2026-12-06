@@ -9,10 +9,15 @@ type CatalogState =
 
 const usd = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' })
 const maxPreviewQuantity = 10
-const cartStorageKey = 'solara.preview-cart.v1'
-const TestCheckout = import.meta.env.DEV && new URLSearchParams(window.location.search).get('checkout') === 'pruebas'
-  ? lazy(() => import('./TestCheckout'))
-  : null
+const isTestMode = import.meta.env.DEV && new URLSearchParams(window.location.search).get('checkout') === 'pruebas'
+const cartStorageKey = isTestMode ? 'solara.test-cart.v1' : 'solara.preview-cart.v1'
+const TestCheckout = isTestMode ? lazy(() => import('./TestCheckout')) : null
+
+function loadStoreCatalog(signal: AbortSignal) {
+  if (isTestMode) return import('./lib/test-catalog').then(({ testCatalog }) => testCatalog)
+
+  return loadCatalog(signal)
+}
 
 function readCart(): Record<number, number> {
   try {
@@ -36,7 +41,7 @@ export function StoreCatalog() {
 
   useEffect(() => {
     const controller = new AbortController()
-    void loadCatalog(controller.signal).then((products) => {
+    void loadStoreCatalog(controller.signal).then((products) => {
       if (controller.signal.aborted) return
       setCatalog(products === null ? { status: 'unconfigured' } : { status: 'ready', products })
     }).catch(() => {
@@ -99,11 +104,12 @@ export function StoreCatalog() {
       {products.length > 0 && <>
         <div className="store-product-grid">
           {products.map((product, order) => <article className="product-card store-preview-card" key={product.dropi_id} data-scroll-reveal style={{ '--reveal-delay': `${order % 3 * 80}ms` } as React.CSSProperties}>
-            <div className="product-meta"><span>Vista previa</span><span>Dropi #{product.dropi_id}</span></div>
-            <ProductGallery name={product.name} urls={product.image_urls} />
-            <div className="spf"><span>FPS</span><strong>{product.spf}</strong></div>
+            <div className="product-meta"><span>{isTestMode ? 'Pruebas' : 'Vista previa'}</span><span>Dropi #{product.dropi_id}</span></div>
+            <ProductGallery name={product.name} urls={product.image_urls} cutout={isTestMode && product.spf === null} />
+            {product.spf !== null && <div className="spf"><span>FPS</span><strong>{product.spf}</strong></div>}
             <h3>{product.name}</h3>
             <p>{product.package_size} · Precio referencial en USD</p>
+            {product.description && <p>{product.description}</p>}
             <div className="product-buy">
               <strong>{usd.format(product.reference_price_cents / 100)}</strong>
               <button type="button" className="button button-dark button-small"

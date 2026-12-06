@@ -20,16 +20,16 @@ function DisaarCutout({ name }: { name: string }) {
   </figure>
 }
 
-export function ProductGallery({ name, urls }: { name: string; urls: string[] }) {
+export function ProductGallery({ name, urls, cutout = false }: { name: string; urls: string[]; cutout?: boolean }) {
   const [selectedIndex, setSelectedIndex] = useState(0)
   const [failedUrl, setFailedUrl] = useState<string>()
   const position = urls[selectedIndex] ? selectedIndex : 0
   const url = urls[position]
-  if (urls.includes(originalDisaarPhoto)) return <DisaarCutout name={name} />
+  if (urls.includes(originalDisaarPhoto) || urls.includes('/products/disaar-fps-50.jpg')) return <DisaarCutout name={name} />
   if (!url) return <div className="store-gallery store-gallery-placeholder"><p>Foto todavía no disponible</p></div>
 
-  return <figure className="store-gallery">
-    <div className="store-gallery-frame is-original">
+  return <figure className={cutout ? 'store-gallery store-gallery-cutout' : 'store-gallery'}>
+    <div className={cutout ? 'store-gallery-frame' : 'store-gallery-frame is-original'}>
       {failedUrl === url ? <span>Foto temporalmente no disponible</span> : <img
         key={url}
         src={url}

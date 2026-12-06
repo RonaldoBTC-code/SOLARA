@@ -39,9 +39,25 @@ test('adds the Dropi shipping cost to the simulated charge for Guayaquil and Cue
   assert.deepEqual(cuenca.map(({ costCents }) => costCents), [504, 512, 515])
 })
 
+test('quotes the cheapest carrier and total for each accessory and destination', () => {
+  for (const [productId, unitPriceCents, city, carrier, costCents, total] of [
+    [78455, 1490, 'guayaquil', 'GINTRACOM', 341, 1831],
+    [78455, 1490, 'cuenca', 'SERVIENTREGA', 487, 1977],
+    [179293, 1790, 'guayaquil', 'SERVIENTREGA', 365, 2155],
+    [179293, 1790, 'cuenca', 'SERVIENTREGA', 488, 2278],
+  ]) {
+    const rates = getDropiTestRates([{ productId, unitPriceCents, quantity: 1 }], city)
+    assert.deepEqual(rates[0], { carrier, costCents })
+    assert.equal(rates.some((rate) => rate.carrier === 'VELOCES'), city === 'guayaquil')
+    assert.equal(getTestCharge(unitPriceCents + costCents, 'usd').minorUnits, BigInt(total))
+    assert.equal(getTestCharge(unitPriceCents + costCents, 'usdc').minorUnits, BigInt(total) * 10_000n)
+  }
+})
+
 test('withholds rates for carts and destinations outside the confirmed quote', () => {
+  const sleeves = { productId: 78455, unitPriceCents: 1490, quantity: 1 }
   for (const lines of [[], [disaar, disaar], [{ ...disaar, quantity: 2 }], [{ ...disaar, unitPriceCents: 1801 }],
-    [{ ...disaar, productId: 78455 }]]) {
+    [disaar, sleeves], [{ ...sleeves, unitPriceCents: 1491 }], [{ ...sleeves, productId: 99999 }]]) {
     assert.deepEqual(getDropiTestRates(lines, 'guayaquil'), [])
   }
 

@@ -53,9 +53,17 @@ Para ampliar el catálogo, prioriza las mangas y el sombrero. Confirma la bodega
 
 ## Flujo de cobro previsto
 
-Para probar la interfaz, ejecuta `npm run dev` en `apps/storefront`, abre `/?checkout=pruebas#productos` y agrega una unidad del Disaar FPS 50 al carrito. Selecciona Guayaquil o Cuenca y una transportadora. El checkout suma el flete al subtotal y simula aprobación o rechazo para tarjeta en USD y USDC a una tasa ficticia de 1:1.
+Para probar la interfaz, ejecuta `npm run dev` en `apps/storefront`, abre `/?checkout=pruebas#productos` y agrega una unidad de un producto al carrito. Selecciona Guayaquil o Cuenca y una transportadora. El checkout suma el flete al subtotal y simula aprobación o rechazo para tarjeta en USD y USDC a una tasa ficticia de 1:1.
 
-Las tarifas son una referencia del MCP oficial de Dropi Ecuador del 5 de diciembre de 2026 para una unidad del producto 40580 a USD 18,00, desde Quito, con servicio normal y sin cobro contra entrega. GINTRACOM cotizó USD 5,04 para ambas ciudades. El checkout de desarrollo usa esa consulta guardada. La cotización en tiempo real requiere una integración autorizada de la tienda con Dropi desde el servidor.
+Las tarifas de referencia provienen del MCP oficial de Dropi Ecuador del 5 de diciembre de 2026, con servicio normal y sin cobro contra entrega. Cada cotización cubre una unidad de un solo producto. Dropi no especificó la bodega asignada para los accesorios.
+
+| Producto | Precio de prueba | Mejor tarifa a Guayaquil | Mejor tarifa a Cuenca |
+| --- | ---: | --- | --- |
+| Disaar FPS 50 (40580) | USD 18,00 | GINTRACOM · USD 5,04 | GINTRACOM · USD 5,04 |
+| Mangas (78455) | USD 14,90 | GINTRACOM · USD 3,41 | SERVIENTREGA · USD 4,87 |
+| Sombrero (179293) | USD 17,90 | SERVIENTREGA · USD 3,65 | SERVIENTREGA · USD 4,88 |
+
+El catálogo de pruebas y sus dos fotos transparentes de referencia se cargan solo en desarrollo, sin consultar Supabase. La cotización en tiempo real requiere una integración autorizada de la tienda con Dropi desde el servidor.
 
 1. El servidor valida el carrito, consulta disponibilidad y envío, y fija el importe en centavos de USD.
 2. El cliente paga mediante una pasarela habilitada para Ecuador. Una confirmación verificada del proveedor actualiza el pedido una sola vez.

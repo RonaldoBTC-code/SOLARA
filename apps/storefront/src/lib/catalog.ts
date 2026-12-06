@@ -3,8 +3,9 @@ import { supabase } from './supabase'
 export type StoreProduct = {
   dropi_id: number
   name: string
-  spf: number
+  spf: number | null
   package_size: string
+  description?: string
   reference_price_cents: number
   image_urls: string[]
 }

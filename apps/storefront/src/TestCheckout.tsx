@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { getTestCharge, simulateTestPayment, type TestPaymentMethod, type TestPaymentOutcome } from './lib/checkout-test'
-import { dropiQuoteDate, getDropiTestRates, shippingDestinations, type CheckoutCartLine } from './lib/dropi-test-shipping'
+import { dropiQuoteDate, getDropiTestQuote, getDropiTestRates, shippingDestinations, type CheckoutCartLine } from './lib/dropi-test-shipping'
 import './TestCheckout.css'
 
 const amountFormat = new Intl.NumberFormat('es-EC', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -10,6 +10,7 @@ export default function TestCheckout({ subtotalCents, lines }: { subtotalCents: 
   const [destination, setDestination] = useState('')
   const [carrier, setCarrier] = useState('')
   const [payment, setPayment] = useState<ReturnType<typeof simulateTestPayment> | null>(null)
+  const quote = getDropiTestQuote(lines)
   const rates = getDropiTestRates(lines, destination)
   const rate = rates.find((option) => option.carrier === carrier) ?? rates[0]
   const totalCents = rate ? subtotalCents + rate.costCents : null
@@ -34,10 +35,10 @@ export default function TestCheckout({ subtotalCents, lines }: { subtotalCents: 
     <header>
       <div className="eyebrow">Modo de pruebas</div>
       <h3 id="test-checkout-title">Simula el pago</h3>
-      <p>Consulta el flete desde Quito y simula el total. No se realizan cobros ni pedidos.</p>
+      <p>Consulta el flete de referencia y simula el total. No se realizan cobros ni pedidos.</p>
     </header>
     <fieldset className="test-checkout-shipping" disabled={approved}>
-      <legend>Envío desde Quito</legend>
+      <legend>{quote?.origin ? `Envío desde ${quote.origin}` : 'Envío'}</legend>
       <label>
         Ciudad de destino
         <select value={destination} onChange={(event) => {
@@ -61,7 +62,7 @@ export default function TestCheckout({ subtotalCents, lines }: { subtotalCents: 
         </select>
       </label>}
       <p>Cotización de referencia de Dropi del {dropiQuoteDate} · Servicio normal · Sin cobro contra entrega</p>
-      {destination && !rate && <p role="status">La tarifa de prueba cubre una unidad del Disaar FPS 50 a USD 18,00.</p>}
+      {!quote && <p role="status">Las tarifas de prueba se aplican a una sola unidad. Prueba cada producto por separado.</p>}
     </fieldset>
     <fieldset disabled={approved}>
       <legend>Método de prueba</legend>

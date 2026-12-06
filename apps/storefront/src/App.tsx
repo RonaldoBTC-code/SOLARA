@@ -5,42 +5,16 @@ import { useActiveSection } from "./lib/active-section";
 import { useFooterRays } from "./lib/footer-rays";
 import { useScrollReveal } from "./lib/scroll-reveal";
 import { createClickSound, isClickKind } from "./lib/click-sound";
-import { quito, uvBands, uvAdvice, uvBandIndex, useUvReading } from "./lib/uv-reading";
+import { cities, formatLatitude, formatPlace, type SolarLocation } from "./lib/solar-location";
+import { uvBands, uvAdvice, uvBandIndex, useUvReading, type LocationSelection } from "./lib/uv-reading";
 import { subscribeToUvUpdates } from "./lib/subscriptions";
 import "./App.css";
-
-const quitoSun = "/reference/quito-sun.jpg";
 
 const HEROES = ["Instrumento centrado", "Panel dividido", "Radiómetro"] as const;
 const RAYS = Array.from({ length: 12 }, (_, index) => index * 30);
 const SECTIONS = ["hero", "quito", "productos", "comprar", "suscripcion", "pie"] as const;
 
-const QUITO_FACTS = [
-  {
-    big: "2 850 m",
-    label: "Altitud",
-    text: "Una ciudad andina a gran altura sobre el nivel del mar.",
-    color: "var(--uv-3)",
-  },
-  {
-    big: "0°",
-    label: "Latitud",
-    text: "La línea ecuatorial atraviesa esta región.",
-    color: "var(--uv-2)",
-  },
-  {
-    big: "+10%",
-    label: "UV por cada 1 000 m",
-    text: "La radiación ultravioleta aumenta con la altitud.",
-    color: "var(--uv-4)",
-  },
-  {
-    big: "11+",
-    label: "UV al mediodía",
-    text: "El índice puede llegar al nivel extremo.",
-    color: "var(--uv-5)",
-  },
-] as const;
+const altitudeFormat = new Intl.NumberFormat("es-EC");
 
 function SunMark() {
   return (
@@ -258,14 +232,29 @@ function Advice({ level, value }: { level: string; value: number | null }) {
   );
 }
 
-function HeroLinks() {
+function CityImage({ location, className }: { location: SolarLocation; className?: string }) {
+  const [failed, setFailed] = useState(false);
+  if (location.photo && !failed) return (
+    <img className={className} src={location.photo.src} alt={`Vista de ${location.city}`}
+      width={960} height={640} loading="lazy" decoding="async" referrerPolicy="no-referrer"
+      onError={() => setFailed(true)} />
+  );
+
+  return (
+    <div className={`${className ?? ""} location-illustration`} aria-hidden="true">
+      <HalfSun />
+    </div>
+  );
+}
+
+function HeroLinks({ city }: { city: string }) {
   return (
     <div className="hero-links">
       <a data-sound="nav" className="button button-dark" href="#productos">
         Ver productos
       </a>
       <a data-sound="nav" className="button button-outline" href="#quito">
-        Por qué Quito
+        Por qué aquí<span className="visually-hidden"> · {city}</span>
       </a>
     </div>
   );
@@ -275,7 +264,7 @@ export default function App() {
   const [hero, setHero] = useState(0);
   const [switched, setSwitched] = useState(false);
   const [quantity, setQuantity] = useState(0);
-  const { reading, reload } = useUvReading();
+  const { reading, selection, changeLocation, reload } = useUvReading();
   const [sound, setSound] = useState(false);
   const clickSound = useRef<ReturnType<typeof createClickSound> | null>(null);
   const page = useRef<HTMLDivElement>(null);
@@ -315,7 +304,45 @@ export default function App() {
     : uvBands[uvBandIndex(reading.value)];
   const number = <UvDial settled={switched} value={reading.value} />;
   const readingLabel = reading.phase === "maximum" ? "Máximo previsto" : "Índice UV actual";
-  const isQuito = reading.place === quito;
+  const { location } = reading;
+  const place = formatPlace(location);
+  const city = location.city;
+  const locationTitle = city === "Tu ubicación" ? "El sol en tu ubicación." : `El sol de ${city}.`;
+  const altitude = reading.elevation === undefined ? "—" : `${altitudeFormat.format(reading.elevation)} m`;
+  const latitude = formatLatitude(location.latitude);
+  const peakUv = reading.hours.length ? Math.max(...reading.hours.map(({ value }) => value)) : null;
+  const locationFacts = [
+    {
+      big: altitude,
+      label: "Altitud estimada",
+      text: reading.elevation === undefined
+        ? "La altitud estimada no está disponible."
+        : reading.elevation >= 1500
+          ? "A esta altitud hay menos atmósfera para filtrar la radiación UV."
+          : "Incluso a baja altitud, la exposición UV puede ser alta cerca del mediodía.",
+      color: "var(--uv-3)",
+    },
+    {
+      big: latitude,
+      label: "Latitud aproximada",
+      text: Math.abs(location.latitude) <= 23.5
+        ? "En latitudes tropicales, el sol puede quedar muy alto en el cielo."
+        : "A esta latitud, la altura del sol cambia más entre estaciones.",
+      color: "var(--uv-2)",
+    },
+    {
+      big: peakUv === null ? "—" : String(Math.round(peakUv)),
+      label: "Máximo previsto de 06 a 18 h",
+      text: peakUv === null ? "Aún no hay una previsión por hora para este lugar." : "El UV suele subir al acercarse el mediodía. Consulta la curva local en el radiómetro.",
+      color: "var(--uv-4)",
+    },
+    {
+      big: reading.value === null ? "—" : String(reading.value),
+      label: readingLabel,
+      text: reading.value === null ? "La lectura de esta ubicación no está disponible." : uvAdvice(reading.value),
+      color: band.color,
+    },
+  ];
 
   return (
     <div
@@ -424,35 +451,28 @@ export default function App() {
             <div className={`hero-stage${switched ? " is-switching" : ""}`} key={hero}>
               {hero === 0 && (
                 <div className="hero-centered">
-                  <div className="instrument-label">{readingLabel} · {reading.place}</div>
+                  <div className="instrument-label">{readingLabel} · {place}</div>
                   {number}
                   <div className="uv-level">{band.name}</div>
-                  <h1 className="hero-title">El sol de Quito.</h1>
+                  <h1 className="hero-title">{locationTitle}</h1>
                   <p className="hero-sub">Protección solar de altura</p>
-                  <HeroLinks />
+                  <HeroLinks city={city} />
                 </div>
               )}
               {hero === 1 && (
                 <>
                   <div className="split-copy">
-                    <img
-                      className="split-photo"
-                      src={quitoSun}
-                      alt="Quito bajo el sol"
-                      width={736}
-                      height={1104}
-                      decoding="async"
-                    />
+                    <CityImage key={location.photo?.src ?? place} className="split-photo" location={location} />
                     <div className="instrument-label">SOLARA — Protección solar de altura</div>
                     <div>
                       <div className="photo-note">
                         <i className="live-dot" aria-hidden="true" />
-                        Quito · Fotografía de referencia
+                        {place}
                       </div>
-                      <h1>El sol de Quito.</h1>
-                      <p>Latitud cero y 2 850 m de altitud.</p>
+                      <h1>{locationTitle}</h1>
+                      <p>Latitud {latitude}{reading.elevation === undefined ? "" : ` · ${altitude} de altitud`}.</p>
                     </div>
-                    <HeroLinks />
+                    <HeroLinks city={city} />
                   </div>
                   <div className="split-meter">
                     <div className="meter-card instrument-frame">
@@ -470,10 +490,10 @@ export default function App() {
               )}
               {hero === 2 && (
                 <>
-                  <h1 className="visually-hidden">El sol de Quito. Protección solar de altura</h1>
+                  <h1 className="visually-hidden">{locationTitle} Protección solar de altura</h1>
                   <div className="dashboard-head">
                     <span>Radiómetro SOLARA</span>
-                    <span>{reading.place}{isQuito ? " · 2 850 m" : ""}</span>
+                    <span>{place}{reading.elevation === undefined ? "" : ` · ${altitude}`}</span>
                   </div>
                   <div className="dashboard-body">
                     <div className="dashboard-number">
@@ -488,8 +508,9 @@ export default function App() {
                     <div className="dashboard-readings">
                       <div className="readings-grid">
                         {[
-                          ["Ubicación", reading.place],
-                          ...(isQuito ? [["Altitud", "2 850 m"], ["Latitud", "0° · Ecuador"]] : []),
+                          ["Ubicación", place],
+                          ["Altitud estimada", altitude],
+                          ["Latitud", latitude],
                           ["Nivel UV", band.name],
                         ].map(([key, value]) => (
                           <div key={key}>
@@ -499,7 +520,7 @@ export default function App() {
                         ))}
                       </div>
                       <Advice level={band.name} value={reading.value} />
-                      <HeroLinks />
+                      <HeroLinks city={city} />
                     </div>
                   </div>
                 </>
@@ -508,8 +529,20 @@ export default function App() {
           </div>
 
           <div className="reading-status">
-            <span role="status">{reading.phase === "loading" ? "Consultando el índice UV…" : reading.phase === "offline" ? "Sin conexión · lectura no disponible" : `${readingLabel} · Open-Meteo · ${reading.place}`}</span>
-            <button type="button" className="button button-outline" onClick={reload} disabled={reading.phase === "loading"}>Actualizar UV</button>
+            <div className="location-reading">
+              <span role="status">{reading.phase === "loading" ? "Consultando el índice UV…" : reading.phase === "offline" ? `Lectura no disponible · ${place}` : `${readingLabel} · Open-Meteo · ${place}`}</span>
+              {reading.source === "reference" && reading.phase !== "loading" && <span>Quito como referencia. Puedes elegir una ciudad o permitir la ubicación.</span>}
+            </div>
+            <div className="location-controls">
+              <label>
+                Ubicación
+                <select value={selection} onChange={(event) => changeLocation(event.target.value as LocationSelection)}>
+                  <option value="device">Mi ubicación</option>
+                  {Object.entries(cities).map(([id, entry]) => <option key={id} value={id}>{entry.city}</option>)}
+                </select>
+              </label>
+              <button type="button" className="button button-outline" onClick={reload} disabled={reading.phase === "loading"}>Actualizar UV</button>
+            </div>
           </div>
 
           <div className="uv-scale instrument-frame" data-testid="uv-scale" data-reveal>
@@ -548,29 +581,26 @@ export default function App() {
 
         <section className="quito-section" id="quito" aria-labelledby="quito-title">
           <div className="page-width quito-inner">
-            <div className="eyebrow">01 — Por qué Quito</div>
+            <div className="eyebrow">Por qué cambia el UV</div>
             <h2 id="quito-title" data-reveal>
-              La ciudad está más cerca del sol.
+              ¿Qué influye en el UV aquí?
             </h2>
             <div className="sun-panel" data-reveal>
               <PanelSun at="82%" />
               <div className="quito-grid">
                 <figure className="quito-photo instrument-frame" data-reveal>
                   <FrameTrim />
-                  <img
-                    src={quitoSun}
-                    alt="La ciudad andina bajo el sol de la tarde"
-                    width={736}
-                    height={1104}
-                    loading="lazy"
-                    decoding="async"
-                  />
+                  <CityImage key={location.photo?.src ?? place} location={location} />
                   <figcaption>
-                    Quito, Ecuador <span>Fotografía de referencia</span>
+                    {place}
+                    {location.photo?.source && <span className="location-credit">
+                      <a href={location.photo.source} target="_blank" rel="noreferrer">{location.photo.author} · Wikimedia Commons</a>
+                      {" · "}<a href={location.photo.licenseUrl} target="_blank" rel="noreferrer">{location.photo.license}</a>
+                    </span>}
                   </figcaption>
                 </figure>
                 <div className="quito-facts">
-                  {QUITO_FACTS.map((fact, order) => (
+                  {locationFacts.map((fact, order) => (
                     <article
                       key={fact.label}
                       className="instrument-frame"
@@ -594,7 +624,7 @@ export default function App() {
                 </div>
               </div>
             </div>
-            <p className="quito-note">Cifras de referencia.</p>
+            <p className="quito-note">El índice considera el pronóstico local. La latitud y la altitud ayudan a explicar el contexto; las nubes y la hora también cambian la exposición.</p>
           </div>
         </section>
 
@@ -630,7 +660,7 @@ export default function App() {
                 Productos
               </a>
               <a data-sound="nav" href="#quito">
-                Por qué Quito
+                Por qué aquí
               </a>
               <a data-sound="nav" href="#comprar">
                 Carrito

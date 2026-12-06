@@ -3,6 +3,8 @@
 ## Estado
 
 - El medidor UV funciona sin Supabase. El catálogo y las suscripciones requieren configurar el cliente de Supabase.
+- El medidor usa la ubicación del navegador con permiso. Envía coordenadas redondeadas a Open-Meteo para el pronóstico y a BigDataCloud para el nombre de la ciudad. La tienda no guarda estas coordenadas. Si la ubicación no está disponible, muestra Quito como referencia. El selector también permite consultar Guayaquil y Cuenca.
+- La portada y la sección de contexto adaptan la ciudad, la altitud y la latitud. Las fotos de Wikimedia Commons incluyen crédito y licencia. Si no se encuentra una foto local, se muestra una ilustración solar.
 - El catálogo muestra las fichas publicadas de `public.store_products`. El navegador puede consultarlas y guardar las cantidades del carrito localmente.
 - El formulario de índice UV guarda el correo en `public.uv_subscriptions` cuando Supabase está conectado.
 - La migración restringe la escritura pública a correo y origen; RLS impide leer, modificar o borrar suscripciones desde el navegador.

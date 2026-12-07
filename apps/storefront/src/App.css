@@ -2304,3 +2304,28 @@ a { color: inherit; text-decoration: none; }
 .quito-facts .fact-graduation i {
   animation: none;
 }
+
+:where(.panel-sun, .dial-sun, .location-illustration, .frame-trim),
+:where(.panel-sun, .dial-sun, .location-illustration, .frame-trim) * {
+  pointer-events: none;
+}
+
+.catalog-sun-panel {
+  --catalog-sun-radius: clamp(58px, 10vw, 115px);
+  position: relative;
+  isolation: isolate;
+  padding-top: var(--catalog-sun-radius);
+}
+
+.solara-app main .catalog-sun-panel .panel-sun {
+  --sun-r: var(--catalog-sun-radius);
+  position: absolute;
+  inset: 0 auto auto clamp(0px, calc(var(--sun-at) - var(--sun-r)), calc(100% - var(--sun-r) * 2));
+  z-index: 0;
+  margin: 0;
+}
+
+.catalog-sun-panel .store-product-grid {
+  position: relative;
+  z-index: 1;
+}

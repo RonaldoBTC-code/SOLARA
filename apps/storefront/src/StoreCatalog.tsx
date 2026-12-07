@@ -214,7 +214,7 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
       </div>}
       {(query || category) && resultCount === 0 && <p>No encontramos productos con esos filtros.</p>}
       {(visibleProducts.length > 0 || matchingCombos.length > 0) && <>
-        <div className="sun-panel" data-reveal>
+        <div className="sun-panel catalog-sun-panel" data-reveal>
           {panelDecoration}
           <div className="store-product-grid">
             {visibleProducts.map((product, order) => <article id={`producto-${product.dropi_id}`} className="product-card store-preview-card instrument-frame" key={product.dropi_id} data-reveal style={{ '--reveal-delay': `${order % 3 * 65}ms` } as React.CSSProperties}>

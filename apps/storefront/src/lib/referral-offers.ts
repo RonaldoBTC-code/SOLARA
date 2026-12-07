@@ -2,6 +2,8 @@ export const referralProviders = {
   tiendamia: 'Tiendamia',
   aliexpress: 'AliExpress',
   'amazon-us': 'Amazon',
+  shein: 'SHEIN',
+  temu: 'Temu',
 } as const
 
 export type ReferralOffer = {
@@ -24,6 +26,10 @@ export function getReferralLink(provider: string, value: string) {
       case 'amazon-us':
         return url.hostname === 'amzn.to' || (url.hostname === 'www.amazon.com' && url.searchParams.get('tag'))
           ? url.href : null
+      case 'shein':
+        return ['onelink.shein.com', 'shein.com', 'www.shein.com', 'm.shein.com', 'us.shein.com', 'es.shein.com'].includes(url.hostname) ? url.href : null
+      case 'temu':
+        return ['temu.to', 'temu.com', 'www.temu.com', 'share.temu.com'].includes(url.hostname) ? url.href : null
       default:
         return null
     }

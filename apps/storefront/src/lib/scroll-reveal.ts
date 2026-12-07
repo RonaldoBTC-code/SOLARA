@@ -27,7 +27,7 @@ export function useScrollReveal(
     const nativeTimeline = CSS.supports("animation-timeline: view()") &&
       CSS.supports("animation-range: entry 0% entry 100px");
     const updateMode = () => {
-      container.dataset.revealMode = nativeTimeline && !compactOrTouch.matches ? "timeline" : "observer";
+      container.setAttribute("data-reveal-mode", nativeTimeline && !compactOrTouch.matches ? "timeline" : "observer");
     };
     updateMode();
     compactOrTouch.addEventListener("change", updateMode);
@@ -103,7 +103,7 @@ export function useScrollReveal(
 
     return () => {
       compactOrTouch.removeEventListener("change", updateMode);
-      delete container.dataset.revealMode;
+      container.removeAttribute("data-reveal-mode");
       observer.disconnect();
       changes.disconnect();
       for (const block of blocks) {

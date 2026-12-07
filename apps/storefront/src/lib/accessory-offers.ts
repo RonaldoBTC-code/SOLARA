@@ -5,7 +5,6 @@ type AccessoryOffer = {
   description: string
   href: string
   image?: string
-  availabilityNote?: string
 }
 
 // Public merchant listings. Affiliate links are loaded independently from the store catalog.
@@ -69,10 +68,10 @@ export const accessoryOffers: readonly AccessoryOffer[] = [
   {
     provider: "temu",
     id: "temu-sombrero-cubrenuca",
-    availabilityNote: "La ficha pública de Temu aparece como no disponible.",
-    title: "Sombrero de senderismo con cubrenuca",
-    description: "Sombrero de ala ancha con cubrenuca desmontable.",
-    href: "https://www.temu.com/men-women-sun-hat-with-neck-flap-removable-quick-drying-breathable-wide-brim-sun-cap-for-outdoor-hiking-g-601100160696279.html",
+    title: "Sombrero unisex de ala ancha con cubrenuca",
+    description: "Sombrero con cubrenuca para senderismo y pesca.",
+    href: "https://www.temu.com/us-es/sombrero-de-sol-unisex-con--para-el-cuello-para-senderismo-y-pesca-sombrero-de--para--g-606402470887155.html",
+    image: "/products/solara-temu-cubrenuca-cutout.svg",
   },
   {
     provider: "temu",
@@ -80,5 +79,6 @@ export const accessoryOffers: readonly AccessoryOffer[] = [
     title: "Sombrero plegable con pañuelo desmontable",
     description: "Sombrero de ala ancha con pañuelo para jardín y playa.",
     href: "https://www.temu.com/floral-scarf-wide-brim-women-s-sun-hat-with-neck-flap-foldable-uv-protection-cap-for-garden-beach-hiking-g-602674825106690.html",
+    image: "/products/solara-temu-panuelo-floral-cutout.svg",
   },
 ]

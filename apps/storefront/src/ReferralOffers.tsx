@@ -76,7 +76,7 @@ export default function PartnerProducts() {
           </div>
         </article>
       })}
-      {directOffers.map(({ id, title, provider, description, image, href, availabilityNote }) => {
+      {directOffers.map(({ id, title, provider, description, image, href }) => {
         const storeName = provider === 'shein' ? 'SHEIN' : 'Temu'
         return <article id={id} className="referral-card instrument-frame" key={id} data-reveal>
           <FrameTrim />
@@ -84,7 +84,6 @@ export default function PartnerProducts() {
           <div className="referral-card-info">
             <h3>{title}</h3>
             <p>{description}</p>
-            {availabilityNote && <p>{availabilityNote}</p>}
             <p className="referral-card-market">{storeName} · Enlace directo</p>
             <a className="referral-link" href={href} target="_blank" rel="noreferrer"
               aria-label={'Ver ' + title + ' en ' + storeName}>Ver en {storeName}</a>

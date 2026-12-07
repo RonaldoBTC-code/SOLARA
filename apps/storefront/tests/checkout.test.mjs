@@ -62,7 +62,7 @@ test('withholds rates for carts and destinations outside the confirmed quote', (
   }
 
   assert.deepEqual(getDropiTestRates([disaar], ''), [])
-  assert.deepEqual(getDropiTestRates([disaar], 'quito'), [])
+  assert.deepEqual(getDropiTestRates([disaar], 'ambato'), [])
 })
 
 test('uses the combined Dropi quote when the cart contains one of each accessory', () => {

@@ -1,4 +1,5 @@
 import { referencePrices } from './catalog-prices.ts'
+import { shippingDestinations } from './ecuador-delivery.ts'
 
 export type CheckoutCartLine = {
   productId: number
@@ -7,12 +8,6 @@ export type CheckoutCartLine = {
 }
 
 export const dropiQuoteDate = '5–7 dic. 2026'
-export const shippingDestinations = [
-  { id: 'guayaquil', name: 'Guayaquil' },
-  { id: 'cuenca', name: 'Cuenca' },
-  { id: 'quito', name: 'Quito' },
-] as const
-
 type Destination = (typeof shippingDestinations)[number]['id']
 
 type ShippingRate = { carrier: string; costCents: number }
@@ -121,11 +116,9 @@ const retroQuote: ShippingQuote = {
 }
 
 const tocoboQuote: ShippingQuote = {
-  rates: {
-    quito: [{ carrier: 'GINTRACOM', costCents: 350 }],
-    guayaquil: [{ carrier: 'GINTRACOM', costCents: 511 }],
-    cuenca: [{ carrier: 'GINTRACOM', costCents: 511 }],
-  },
+  rates: Object.fromEntries(shippingDestinations.flatMap(({ id, tocoboGintracomCents }) =>
+    tocoboGintracomCents === null ? [] : [[id, [{ carrier: 'GINTRACOM', costCents: tocoboGintracomCents }]]],
+  )),
 }
 
 function includesQuotedUnit(lines: readonly CheckoutCartLine[], id: keyof typeof referencePrices) {

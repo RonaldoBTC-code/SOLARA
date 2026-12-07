@@ -1,17 +1,19 @@
 import { useState } from 'react'
 import { getTestCharge, simulateTestPayment, type TestPaymentMethod, type TestPaymentOutcome } from './lib/checkout-test'
-import { dropiQuoteDate, getDropiTestQuote, getDropiTestRates, shippingDestinations, type CheckoutCartLine } from './lib/dropi-test-shipping'
+import { dropiQuoteDate, getDropiTestQuote, getDropiTestRates, type CheckoutCartLine } from './lib/dropi-test-shipping'
+import { EcuadorDeliveryFields } from './EcuadorDeliveryFields'
+import type { EcuadorDelivery } from './lib/ecuador-delivery'
 import './TestCheckout.css'
 
 const amountFormat = new Intl.NumberFormat('es-EC', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
 export default function TestCheckout({ subtotalCents, lines }: { subtotalCents: number; lines: CheckoutCartLine[] }) {
   const [method, setMethod] = useState<TestPaymentMethod>('usd')
-  const [destination, setDestination] = useState('')
+  const [destination, setDestination] = useState<EcuadorDelivery>({ province: '', city: '' })
   const [carrier, setCarrier] = useState('')
   const [payment, setPayment] = useState<ReturnType<typeof simulateTestPayment> | null>(null)
   const quote = getDropiTestQuote(lines)
-  const rates = getDropiTestRates(lines, destination)
+  const rates = getDropiTestRates(lines, destination.city)
   const rate = rates.find((option) => option.carrier === carrier) ?? rates[0]
   const totalCents = rate ? subtotalCents + rate.costCents : null
   const charge = totalCents === null ? null : getTestCharge(totalCents, method)
@@ -39,17 +41,11 @@ export default function TestCheckout({ subtotalCents, lines }: { subtotalCents: 
     </header>
     <fieldset className="test-checkout-shipping" disabled={approved}>
       <legend>{quote?.origin ? `Envío desde ${quote.origin}` : 'Envío'}</legend>
-      <label>
-        Ciudad de destino
-        <select value={destination} onChange={(event) => {
-          setDestination(event.target.value)
-          setCarrier('')
-          setPayment(null)
-        }}>
-          <option value="">Selecciona una ciudad</option>
-          {shippingDestinations.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
-        </select>
-      </label>
+      <EcuadorDeliveryFields value={destination} onChange={(next) => {
+        setDestination(next)
+        setCarrier('')
+        setPayment(null)
+      }} />
       {rate && <label>
         Transportadora
         <select value={rate.carrier} onChange={(event) => {

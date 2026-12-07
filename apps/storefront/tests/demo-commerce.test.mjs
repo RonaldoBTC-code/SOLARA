@@ -1,5 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { shippingDestinations } from '../src/lib/ecuador-delivery.ts'
+import { provinces } from '../src/lib/solar-location.ts'
 import { activeReferral, applyDemoSaleEvent, demoCommission, quoteDemoShipping, referralWindowMs } from '../src/lib/demo-commerce.ts'
 
 const combo = [
@@ -36,6 +38,23 @@ test('quotes Gintracom only for one of each TOCOBO stick at the declared prices'
   for (const lines of [[cotton], [cotton, cotton], [cotton, { ...cica, quantity: 2 }],
     [cotton, { ...cica, unitPriceCents: 1499 }], [cotton, cica, combo[0]]]) {
     assert.deepEqual(quoteDemoShipping(lines, 'quito'), { status: 'no-quote' })
+  }
+})
+
+test('covers every province in the selector and withholds unverified island and rural prices', () => {
+  assert.equal(new Set(shippingDestinations.map(({ id }) => id)).size, shippingDestinations.length)
+  assert.deepEqual(new Set(shippingDestinations.map(({ province }) => province)), new Set(Object.keys(provinces)))
+
+  const sticks = [134506, 134507].map((productId) => ({ productId, unitPriceCents: 1500, quantity: 1 }))
+  const quoted = shippingDestinations.filter(({ id }) => quoteDemoShipping(sticks, id).status === 'quoted')
+  assert.equal(quoted.length, 31)
+  assert.equal(new Set(quoted.map(({ province }) => province)).size, 23)
+  assert.deepEqual(quoteDemoShipping(sticks, 'duran'), {
+    status: 'quoted', shipments: [{ warehouse: 'Envío Dropi', carrier: 'GINTRACOM', cents: 569 }], cents: 569,
+  })
+  assert.equal(quoteDemoShipping(sticks, 'sangolqui').cents, 408)
+  for (const city of ['puerto-baquerizo-moreno', 'santa-cruz', 'san-cristobal', 'other']) {
+    assert.deepEqual(quoteDemoShipping(sticks, city), { status: 'no-quote' })
   }
 })
 

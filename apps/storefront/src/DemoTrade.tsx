@@ -1,7 +1,9 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { FrameTrim } from './FrameTrim'
 import { getTestCharge, type TestPaymentMethod } from './lib/checkout-test'
-import { dropiQuoteDate, shippingDestinations } from './lib/dropi-test-shipping'
+import { dropiQuoteDate } from './lib/dropi-test-shipping'
+import { EcuadorDeliveryFields } from './EcuadorDeliveryFields'
+import type { EcuadorDelivery } from './lib/ecuador-delivery'
 import { activeReferral, applyDemoSaleEvent, demoCommission, quoteDemoShipping, type DemoSale, type DemoScenario, type Referral, type SaleEvent, type ShipmentLine } from './lib/demo-commerce'
 
 const usd = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' })
@@ -51,13 +53,13 @@ export function DemoTrade({ itemsLabel, shipmentLines, subtotal, commissionCents
   referralPending: boolean
 }) {
   const [region, setRegion] = useState<'EC' | 'international'>('EC')
-  const [destination, setDestination] = useState('guayaquil')
+  const [destination, setDestination] = useState<EcuadorDelivery>({ province: 'guayas', city: 'guayaquil' })
   const [destinationCountry, setDestinationCountry] = useState('')
   const [scenario, setScenario] = useState<DemoScenario>('reference')
   const [method, setMethod] = useState<TestPaymentMethod>('usd')
   const [sales, setSales] = useState(readLedger)
   const [notice, setNotice] = useState('')
-  const quote = quoteDemoShipping(shipmentLines, destination, scenario, region)
+  const quote = quoteDemoShipping(shipmentLines, destination.city, scenario, region)
   const total = quote.status === 'quoted' ? subtotal + quote.cents : null
   const charge = total === null ? null : getTestCharge(total, method)
   const paymentLabel = method === 'usdc' ? 'USDC en Solana (simulado)' : 'USD (simulado)'
@@ -105,9 +107,8 @@ export function DemoTrade({ itemsLabel, shipmentLines, subtotal, commissionCents
             <input value={destinationCountry} onChange={(event) => setDestinationCountry(event.target.value)}
               maxLength={75} autoComplete="country-name" placeholder="Escribe el país" />
           </label>}
-          {region === 'EC' && <><label>Ciudad de entrega <select value={destination} onChange={(event) => setDestination(event.target.value)}>
-            {shippingDestinations.map((city) => <option value={city.id} key={city.id}>{city.name}</option>)}
-          </select></label>
+          {region === 'EC' && <>
+          <EcuadorDeliveryFields value={destination} onChange={setDestination} />
           <label>Escenario de prueba <select value={scenario} onChange={(event) => setScenario(event.target.value as DemoScenario)}>
             {scenarios.map((option) => <option value={option.id} key={option.id}>{option.name}</option>)}
           </select></label></>}
@@ -116,6 +117,7 @@ export function DemoTrade({ itemsLabel, shipmentLines, subtotal, commissionCents
             <option value="usdc">USDC en Solana</option>
           </select></label>
         </div>
+        {region === 'EC' && <p className="commerce-note">La tarifa es una referencia por ciudad. La entrega a domicilio depende de la cobertura de la dirección.</p>}
         <div role="status" className="trade-quote">
           <p>Productos <strong>{format(subtotal)}</strong></p>
           {quote.status === 'quoted' && charge && total !== null ? <>
@@ -132,6 +134,10 @@ export function DemoTrade({ itemsLabel, shipmentLines, subtotal, commissionCents
             ? `Flete internacional pendiente${destinationCountry.trim() ? ` para ${destinationCountry.trim()}` : ''}. El total y el pedido estarán disponibles cuando haya una tarifa confirmada.`
             : quote.status === 'out-of-stock'
             ? 'Dropi está sin stock en este escenario. La cotización de respaldo de Jetby está pendiente de acceso.'
+            : destination.city === 'other'
+            ? 'El envío a otra ciudad o parroquia requiere cotizar la dirección antes de mostrar el total.'
+            : destination.province === 'galapagos'
+            ? <>El flete a Galápagos queda por confirmar con la dirección y el paquete. <a href="https://www.servientrega.com.ec/Cotizador/Nacional" target="_blank" rel="noopener noreferrer">Consultar en Servientrega</a>.</>
             : 'No hay una tarifa de referencia para este carrito y destino.'}</p>}
         </div>
         {method === 'usdc' && <p>Simulación de 1 USD por 1 USDC. La prueba se registra localmente en el navegador.</p>}

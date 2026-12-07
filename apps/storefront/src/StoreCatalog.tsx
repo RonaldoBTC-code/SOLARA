@@ -1,34 +1,30 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { ProductGallery } from './ProductGallery'
-import ReferralOffers from './ReferralOffers'
+import { cjTestCatalog } from './lib/cj-test-catalog'
 import { FrameTrim } from './FrameTrim'
 import { CourierComparison } from './CourierComparison'
-import { DemoTrade, type AffiliateVisit } from './DemoTrade'
+import { DemoTrade } from './DemoTrade'
 import type { CatalogState, StoreOffer, StoreProduct } from './lib/catalog'
-import { activeReferral, providerNames, type ShipmentLine } from './lib/demo-commerce'
+import { providerNames, type ShipmentLine } from './lib/demo-commerce'
 import { isCjTestMode, isTestMode } from './lib/store-catalog'
 import { useDemoReferral } from './lib/use-demo-referral'
 
 const usd = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' })
 const maxPreviewQuantity = 10
+const cjProducts = cjTestCatalog.products
+const cjIds = new Set(cjProducts.map(({ dropi_id }) => String(dropi_id)))
 const cartStorageKey = isCjTestMode ? 'solara.cj-test-cart.v1' : isTestMode ? 'solara.test-cart.v1' : 'solara.preview-cart.v1'
 const TestCheckout = import.meta.env.DEV && isTestMode ? lazy(() => import('./TestCheckout')) : null
 const CjTestCheckout = lazy(() => import('./CjTestCheckout'))
 
 type CartItem = { id: string; name: string; priceCents: number; commissionCents: number; products: readonly StoreProduct[] }
 
-function OfferLinks({ offers, pending, onVisit }: { offers: StoreOffer[]; pending: boolean; onVisit: (offer: StoreOffer, now: number) => void }) {
+function BackupOffers({ offers }: { offers: StoreOffer[] }) {
   return offers.map((offer) => (
     <div className="store-offer" key={offer.slug}>
       <strong>{offer.listing_name}</strong>
       <span>{providerNames[offer.provider]} · {offer.supplier_sku}</span>
-      {offer.channel === 'affiliate' ? <>
-        <small>Oferta afiliada de prueba. Una compra confirmada podría generar comisión.</small>
-        <a className="button button-outline button-small" href="#tiendas-afiliadas" aria-disabled={pending} onClick={(event) => {
-          if (pending) event.preventDefault()
-          else onVisit(offer, Date.now())
-        }}>Ver en la tienda</a>
-      </> : <small>Oferta de respaldo. Cotización pendiente de acceso.</small>}
+      <small>Oferta de respaldo. Cotización pendiente de acceso.</small>
     </div>
   ))
 }
@@ -54,9 +50,7 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
   panelDecoration: ReactNode
 }) {
   const [cart, setCart] = useState(readCart)
-  const [visit, setVisit] = useState<AffiliateVisit | null>(null)
   const { referral, pending: referralPending } = useDemoReferral()
-  const offerClicks = useRef(new Map<string, number>())
   const initialReferralLink = useRef(window.location.hash === '#referidos')
 
   useEffect(() => {
@@ -80,10 +74,10 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
   const offers = catalog.status === 'ready' ? catalog.offers : undefined
   const offerKey = (offer: StoreOffer) => offer.product_id === null ? `combo:${offer.combo_slug}` : String(offer.product_id)
   const primary = new Map(offers?.filter((offer) => offer.provider === 'dropi' && offer.channel === 'storefront').map((offer) => [offerKey(offer), offer]))
-  const alternatives = (id: string) => offers?.filter((offer) => offerKey(offer) === id && primary.get(id) !== offer) ?? []
-  const available = (id: string) => offers === undefined || primary.has(id)
+  const alternatives = (id: string) => offers?.filter((offer) => offer.channel === 'storefront' && offerKey(offer) === id && primary.get(id) !== offer) ?? []
+  const available = (id: string) => cjIds.has(id) || offers === undefined || primary.has(id)
   const items: CartItem[] = [
-    ...products.map((product) => ({
+    ...[...products, ...(!isTestMode && !isCjTestMode ? cjProducts : [])].map((product) => ({
       id: String(product.dropi_id), name: product.name, priceCents: product.reference_price_cents, products: [product],
       commissionCents: product.demo_commission_cents ?? 100,
     })),
@@ -108,17 +102,11 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
     }
   }
   const checkoutLines = [...checkoutProducts.values()]
-  const simulatedCommission = lines.reduce((sum, { item, quantity }) => sum + item.commissionCents * quantity, 0)
-
-  function openOffer(offer: StoreOffer, now: number) {
-    const clicks = (offerClicks.current.get(offer.slug) ?? 0) + 1
-    offerClicks.current.set(offer.slug, clicks)
-    setVisit({
-      id: crypto.randomUUID(), offer, promoter: activeReferral(referral, now)?.code ?? null,
-      commissionCents: items.find((item) => item.id === offerKey(offer))?.commissionCents ?? 0,
-      clicks,
-    })
-  }
+  const cjLines = checkoutLines.filter(({ productId }) => cjIds.has(String(productId)))
+  const localCheckoutLines = checkoutLines.filter(({ productId }) => !cjIds.has(String(productId)))
+  const cjSubtotal = cjLines.reduce((sum, line) => sum + line.unitPriceCents * line.quantity, 0)
+  const localCartLines = lines.filter(({ item }) => !cjIds.has(item.id))
+  const simulatedCommission = localCartLines.reduce((sum, { item, quantity }) => sum + item.commissionCents * quantity, 0)
 
   function changeQuantity(id: string | number, change: number) {
     setCart((current) => {
@@ -166,7 +154,7 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
                     onClick={() => changeQuantity(product.dropi_id, 1)}
                     disabled={!available(String(product.dropi_id)) || cart[product.dropi_id] === maxPreviewQuantity}>Agregar al carrito</button>
                 </div>
-                <OfferLinks offers={alternatives(String(product.dropi_id))} pending={referralPending} onVisit={openOffer} />
+                <BackupOffers offers={alternatives(String(product.dropi_id))} />
               </div>
             </article>)}
             {combos.map((combo) => <article className="product-card store-preview-card instrument-frame" key={combo.slug} data-reveal>
@@ -188,7 +176,7 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
                     Agregar combo
                   </button>
                 </div>
-                <OfferLinks offers={alternatives(`combo:${combo.slug}`)} pending={referralPending} onVisit={openOffer} />
+                <BackupOffers offers={alternatives(`combo:${combo.slug}`)} />
               </div>
             </article>)}
           </div>
@@ -197,7 +185,28 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
       </>}
     </section>
 
-    {!isTestMode && !isCjTestMode && <div className="page-width"><ReferralOffers /></div>}
+    {!isTestMode && !isCjTestMode && <section className="products-section page-width" id="referidos" aria-labelledby="international-products-title">
+      <h2 id="international-products-title" data-reveal>Accesorios con envío internacional.</h2>
+      <p className="commerce-note">Agrégalos a tu carrito de SOLARA. El flete de prueba disponible aplica a una visera y una gorra juntas con destino a Nueva York (10001).</p>
+      <div className="store-product-grid">
+        {cjProducts.map((product) => <article id={`producto-${product.dropi_id}`} className="product-card store-preview-card instrument-frame" key={product.dropi_id} data-reveal>
+          <FrameTrim />
+          <ProductGallery name={product.name} urls={product.image_urls} cutout />
+          <div className="product-info">
+            <h3>{product.name}</h3>
+            <p>{product.package_size}</p>
+            <p>{product.description}</p>
+            <div className="product-buy">
+              <strong>{usd.format(product.reference_price_cents / 100)}</strong>
+              <button type="button" className="button button-dark button-small" data-sound="cart-add"
+                aria-label={`Agregar ${product.name} al carrito`} onClick={() => changeQuantity(product.dropi_id, 1)}
+                disabled={(cart[product.dropi_id] ?? 0) >= maxPreviewQuantity}>Agregar al carrito</button>
+            </div>
+          </div>
+        </article>)}
+      </div>
+      <a className="store-cart-link" href="#comprar" data-sound="nav">Ver carrito ({count})</a>
+    </section>}
 
     <section className="buy-section page-width" id="comprar" aria-labelledby="cart-title">
       <div className="eyebrow">Vista previa</div>
@@ -223,16 +232,17 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
         ? 'Los precios de los productos son costos de referencia de CJ en USD.'
         : 'Carrito de demostración. La simulación se guarda en este navegador.'}</p>
       {!isTestMode && <p><a className="button button-outline button-small" data-sound="nav" href="#couriers">Comparar couriers Miami → Ecuador</a></p>}
-      {!isTestMode && !isCjTestMode && <p><a className="store-cart-link" data-sound="nav" href="#referidos">Ver productos de SHEIN y Temu</a></p>}
-      {isCjTestMode && <Suspense fallback={<p role="status">Cargando cotización de CJ…</p>}>
-        <CjTestCheckout lines={checkoutLines} subtotal={subtotal} />
+      {!isTestMode && !isCjTestMode && <p><a className="store-cart-link" data-sound="nav" href="#referidos">Ver accesorios con envío internacional</a></p>}
+      {localCartLines.length > 0 && cjLines.length > 0 && <p className="commerce-note">Tu carrito tiene dos envíos. Revisa el subtotal y el flete de cada envío por separado.</p>}
+      {(isCjTestMode || cjLines.length > 0) && <Suspense fallback={<p role="status">Cargando cotización de CJ…</p>}>
+        <CjTestCheckout lines={cjLines} subtotal={cjSubtotal} />
       </Suspense>}
       {TestCheckout && subtotal > 0 && <Suspense fallback={<p role="status">Cargando checkout de pruebas…</p>}>
         <TestCheckout key={JSON.stringify(checkoutLines)} lines={checkoutLines} subtotalCents={subtotal} />
       </Suspense>}
-      {!isTestMode && !isCjTestMode && <DemoTrade itemsLabel={lines.map(({ item, quantity }) => `${quantity} × ${item.name}`).join(' · ')}
-        shipmentLines={checkoutLines} subtotal={subtotal} commissionCents={simulatedCommission}
-        referral={referral} referralPending={referralPending} visit={visit} />}
+      {!isTestMode && !isCjTestMode && (localCartLines.length > 0 || cjLines.length === 0) && <DemoTrade itemsLabel={localCartLines.map(({ item, quantity }) => `${quantity} × ${item.name}`).join(' · ')}
+        shipmentLines={localCheckoutLines} subtotal={subtotal - cjSubtotal} commissionCents={simulatedCommission}
+        referral={referral} referralPending={referralPending} />}
     </section>
     {!isTestMode && <CourierComparison />}
   </>

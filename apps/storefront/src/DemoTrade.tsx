@@ -1,9 +1,8 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { FrameTrim } from './FrameTrim'
-import type { StoreOffer } from './lib/catalog'
 import { getTestCharge, type TestPaymentMethod } from './lib/checkout-test'
 import { dropiQuoteDate, shippingDestinations } from './lib/dropi-test-shipping'
-import { activeReferral, applyDemoSaleEvent, demoCommission, providerNames, quoteDemoShipping, type DemoSale, type DemoScenario, type Referral, type SaleEvent, type ShipmentLine } from './lib/demo-commerce'
+import { activeReferral, applyDemoSaleEvent, demoCommission, quoteDemoShipping, type DemoSale, type DemoScenario, type Referral, type SaleEvent, type ShipmentLine } from './lib/demo-commerce'
 
 const usd = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' })
 const decimal = new Intl.NumberFormat('es-EC', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -25,8 +24,6 @@ const labels: Record<SaleEvent, string> = {
   returned: 'Simular devolución',
 }
 
-export type AffiliateVisit = { id: string; offer: StoreOffer; commissionCents: number; promoter: string | null; clicks: number }
-
 function readLedger(): DemoSale[] {
   try {
     const value: unknown = JSON.parse(localStorage.getItem(ledgerKey) ?? '[]')
@@ -45,14 +42,13 @@ function saleStatus(sale: DemoSale) {
   return sale.paid && sale.delivered ? 'Confirmada' : 'Pendiente'
 }
 
-export function DemoTrade({ itemsLabel, shipmentLines, subtotal, commissionCents, referral, referralPending, visit }: {
+export function DemoTrade({ itemsLabel, shipmentLines, subtotal, commissionCents, referral, referralPending }: {
   itemsLabel: string
   shipmentLines: readonly ShipmentLine[]
   subtotal: number
   commissionCents: number
   referral: Referral | null
   referralPending: boolean
-  visit: AffiliateVisit | null
 }) {
   const [region, setRegion] = useState<'EC' | 'international'>('EC')
   const [destination, setDestination] = useState('guayaquil')
@@ -64,7 +60,6 @@ export function DemoTrade({ itemsLabel, shipmentLines, subtotal, commissionCents
   const total = quote.status === 'quoted' ? subtotal + quote.cents : null
   const charge = total === null ? null : getTestCharge(total, method)
   const paymentLabel = method === 'usdc' ? 'USDC en Solana (simulado)' : 'USD (simulado)'
-  const affiliateSale = sales.find(({ id }) => id === visit?.id)
   const shopperSale = sales.find(({ channel }) => channel === 'checkout')
   const promoter = referral?.code ?? null
 
@@ -95,35 +90,7 @@ export function DemoTrade({ itemsLabel, shipmentLines, subtotal, commissionCents
     setNotice(`Pedido de prueba registrado en ${paymentLabel} en este navegador.`)
   }
 
-  function confirmAffiliate(current: AffiliateVisit) {
-    if (affiliateSale) {
-      setNotice('Esta conversión de prueba ya está registrada.')
-      return
-    }
-    const sale: DemoSale = {
-      id: current.id, channel: 'affiliate', label: current.offer.listing_name || providerNames[current.offer.provider],
-      promoter: current.promoter, commissionCents: current.promoter ? current.commissionCents : 0,
-      delivered: false, paid: false, reversed: false,
-    }
-    record(applyDemoSaleEvent(sale, 'confirmed-by-store'))
-    setNotice('Conversión simulada confirmada por la tienda de prueba.')
-  }
-
   return <>
-    <section id="tiendas-afiliadas" className="trade-box instrument-frame" aria-labelledby="affiliate-demo-title">
-      <FrameTrim />
-      <h3 id="affiliate-demo-title">Tiendas afiliadas · demo</h3>
-      {visit ? <>
-        <p><strong>{visit.offer.listing_name || providerNames[visit.offer.provider]}</strong> · {providerNames[visit.offer.provider]} · {visit.offer.supplier_sku}</p>
-        <p>Ficha de prueba · Visitas en esta sesión: {visit.clicks}. La comisión requiere confirmación de la tienda.</p>
-        <div className="trade-actions">
-          <button type="button" className="button button-outline button-small" onClick={() => confirmAffiliate(visit)}>{labels['confirmed-by-store']}</button>
-          {affiliateSale && !affiliateSale.reversed && <button type="button" className="button button-outline button-small" onClick={() => update(affiliateSale, 'returned')}>{labels.returned}</button>}
-        </div>
-        {affiliateSale && <p>Comisión de afiliado · {saleStatus(affiliateSale)} · {format(affiliateSale.reversed ? 0 : affiliateSale.commissionCents)}</p>}
-      </> : <p>Elige «Ver en la tienda» en una ficha con oferta afiliada.</p>}
-    </section>
-
     <section className="trade-box instrument-frame" aria-labelledby="trade-quote-title">
       <FrameTrim />
       <header className="trade-head"><h3 id="trade-quote-title">Envío y pedido simulado</h3><span>Dropi principal · Jetby respaldo</span></header>

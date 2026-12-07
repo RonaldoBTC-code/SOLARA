@@ -14,6 +14,7 @@ import { providerNames, type ShipmentLine } from './lib/demo-commerce'
 import { isCjTestMode, isTestMode } from './lib/store-catalog'
 import { useDemoReferral } from './lib/use-demo-referral'
 import { cartHref, isCartPage, storeHref } from './lib/store-navigation'
+import { getShopifyCheckout } from './lib/shopify-checkout'
 
 const usd = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' })
 const maxPreviewQuantity = 10
@@ -173,6 +174,7 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
   const cjSubtotal = cjLines.reduce((sum, line) => sum + line.unitPriceCents * line.quantity, 0)
   const localCartLines = lines.filter(({ item }) => !cjIds.has(item.id))
   const simulatedCommission = localCartLines.reduce((sum, { item, quantity }) => sum + item.commissionCents * quantity, 0)
+  const shopifyCheckout = isCartPage && !isTestMode && !isCjTestMode ? getShopifyCheckout(lines) : null
 
   function changeQuantity(id: string | number, change: number) {
     setCart((current) => {
@@ -367,7 +369,19 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
       </div>
       <p className="commerce-note">{isCjTestMode
         ? 'Los precios de los productos son costos de referencia de CJ en USD.'
-        : 'Carrito de demostración. La simulación se guarda en este navegador.'}</p>
+        : 'El carrito se guarda en este navegador.'}</p>
+      {shopifyCheckout?.hasLinkedProducts && <section className="trade-box instrument-frame" data-reveal="lower" aria-labelledby="shopify-checkout-title">
+        <FrameTrim />
+        <h3 id="shopify-checkout-title">Checkout de Shopify</h3>
+        {shopifyCheckout.href ? <>
+          <p>Shopify confirma el total y el envío. La tienda está en pruebas y requiere acceso de visitante.</p>
+          <a className="button button-dark button-small" href={shopifyCheckout.href} data-sound="nav">Continuar a Shopify</a>
+        </> : <div role="status">
+          {shopifyCheckout.pending.length > 0 && <p>Para continuar en Shopify, quita del carrito los productos pendientes de vincular: {shopifyCheckout.pending.join(', ')}.</p>}
+          {shopifyCheckout.quantityLimits.length > 0 && <p>Deja una unidad por ficha para aplicar el envío disponible: {shopifyCheckout.quantityLimits.join(', ')}.</p>}
+          {shopifyCheckout.needsSeparateCheckout && <p>Completa el checkout del dúo por separado de las barras individuales.</p>}
+        </div>}
+      </section>}
       {!isTestMode && <p><a className="button button-outline button-small" data-sound="nav" href={storeHref("#couriers")}>Comparar couriers Miami → Ecuador</a></p>}
       {!isTestMode && !isCjTestMode && <p><a className="store-cart-link" data-sound="nav" href={storeHref("#referidos")}>Ver accesorios con envío internacional</a></p>}
       {localCartLines.length > 0 && cjLines.length > 0 && <p className="commerce-note">Tu carrito tiene dos envíos. Revisa el subtotal y el flete de cada envío por separado.</p>}

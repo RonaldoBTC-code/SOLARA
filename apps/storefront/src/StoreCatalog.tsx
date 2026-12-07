@@ -188,6 +188,8 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
       </>}
     </section>
 
+    {!isTestMode && !isCjTestMode && <div className="page-width"><ReferralOffers /></div>}
+
     <section className="buy-section page-width" id="comprar" aria-labelledby="cart-title">
       <div className="eyebrow">Vista previa</div>
       <h2 id="cart-title" data-reveal>Tu carrito.</h2>
@@ -212,7 +214,7 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
         ? 'Los precios de los productos son costos de referencia de CJ en USD.'
         : 'Carrito de demostración. La simulación se guarda en este navegador.'}</p>
       {!isTestMode && <p><a className="button button-outline button-small" data-sound="nav" href="#couriers">Comparar couriers Miami → Ecuador</a></p>}
-      {!isTestMode && !isCjTestMode && <ReferralOffers />}
+      {!isTestMode && !isCjTestMode && <p><a className="store-cart-link" data-sound="nav" href="#referidos">Ver productos de SHEIN y Temu</a></p>}
       {isCjTestMode && <Suspense fallback={<p role="status">Cargando cotización de CJ…</p>}>
         <CjTestCheckout lines={checkoutLines} subtotal={subtotal} />
       </Suspense>}

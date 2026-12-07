@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { FrameTrim } from './FrameTrim'
+import { EcuadorDeliveryFields } from './EcuadorDeliveryFields'
+import { deliveryCities, type EcuadorDelivery } from './lib/ecuador-delivery'
 import {
-  courierCities, courierWeights, listCourierOffers,
-  type CourierCity, type CourierSort, type CourierWeight,
+  courierWeights, listCourierOffers,
+  type CourierSort, type CourierWeight,
 } from './lib/courier-comparison'
 import './CourierComparison.css'
 
@@ -10,10 +12,11 @@ const usd = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' 
 const formatPrice = (cents: number) => usd.format(cents / 100)
 
 export function CourierComparison() {
-  const [city, setCity] = useState<CourierCity>('Quito')
+  const [destination, setDestination] = useState<EcuadorDelivery>({ province: 'pichincha', city: 'quito' })
   const [weight, setWeight] = useState<CourierWeight>(1)
   const [sort, setSort] = useState<CourierSort>('price')
   const [selectedId, setSelectedId] = useState<string>()
+  const city = deliveryCities(destination.province).find(({ id }) => id === destination.city)?.name ?? 'Otra ciudad'
   const offers = listCourierOffers(city, weight, sort)
   const selected = offers.find((offer) => offer.id === selectedId)
 
@@ -21,16 +24,12 @@ export function CourierComparison() {
     <div className="eyebrow">Miami → Ecuador · Demo</div>
     <h2 id="courier-title" data-reveal>Compara couriers.</h2>
     <p>Revisa cuánto podría costar la entrega de un envío consolidado desde Miami y cuánto tardaría en llegar.</p>
-    <div className="courier-controls instrument-frame">
+    <div className="courier-controls instrument-frame" data-reveal="lower">
       <FrameTrim />
-      <label>Destino
-        <select value={city} onChange={(event) => {
-          setCity(event.target.value as CourierCity)
-          setSelectedId(undefined)
-        }}>
-          {courierCities.map((name) => <option key={name}>{name}</option>)}
-        </select>
-      </label>
+      <EcuadorDeliveryFields value={destination} onChange={(next) => {
+        setDestination(next)
+        setSelectedId(undefined)
+      }} />
       <label>Peso facturable estimado
         <select value={weight} onChange={(event) => {
           setWeight(Number(event.target.value) as CourierWeight)
@@ -46,7 +45,7 @@ export function CourierComparison() {
         </select>
       </label>
     </div>
-    <p className="courier-note">
+    <p className="courier-note" data-reveal="lower">
       Tarifas públicas de referencia para compras personales. Los importes parciales quedan fuera del orden por precio.
       El plazo empieza en Miami. El envío de la tienda al casillero y el valor de los artículos se calculan aparte.
     </p>

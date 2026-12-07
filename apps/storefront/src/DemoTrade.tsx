@@ -94,7 +94,7 @@ export function DemoTrade({ itemsLabel, shipmentLines, subtotal, commissionCents
   }
 
   return <>
-    <section className="trade-box instrument-frame" aria-labelledby="trade-quote-title">
+    <section className="trade-box instrument-frame" data-reveal="lower" aria-labelledby="trade-quote-title">
       <FrameTrim />
       <header className="trade-head"><h3 id="trade-quote-title">Envío y pedido simulado</h3><span>Dropi principal · Jetby respaldo</span></header>
       {subtotal > 0 ? <>
@@ -134,8 +134,8 @@ export function DemoTrade({ itemsLabel, shipmentLines, subtotal, commissionCents
             ? `Flete internacional pendiente${destinationCountry.trim() ? ` para ${destinationCountry.trim()}` : ''}. El total y el pedido estarán disponibles cuando haya una tarifa confirmada.`
             : quote.status === 'out-of-stock'
             ? 'Dropi está sin stock en este escenario. La cotización de respaldo de Jetby está pendiente de acceso.'
-            : destination.city === 'other'
-            ? 'El envío a otra ciudad o parroquia requiere cotizar la dirección antes de mostrar el total.'
+            : destination.city === 'other' || /^\d{4}$/.test(destination.city)
+            ? 'Para este destino hace falta cotizar la dirección antes de mostrar el total.'
             : destination.province === 'galapagos'
             ? <>El flete a Galápagos queda por confirmar con la dirección y el paquete. <a href="https://www.servientrega.com.ec/Cotizador/Nacional" target="_blank" rel="noopener noreferrer">Consultar en Servientrega</a>.</>
             : 'No hay una tarifa de referencia para este carrito y destino.'}</p>}

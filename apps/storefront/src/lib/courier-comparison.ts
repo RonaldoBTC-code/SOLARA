@@ -1,7 +1,5 @@
-export const courierCities = ['Quito', 'Guayaquil', 'Cuenca', 'Ambato', 'Portoviejo', 'Loja', 'Otra ciudad'] as const
 export const courierWeights = [1, 1.5, 2] as const
 
-export type CourierCity = typeof courierCities[number]
 export type CourierWeight = typeof courierWeights[number]
 export type CourierSort = 'price' | 'delivery'
 
@@ -17,7 +15,7 @@ type CourierOffer = {
   detail: string
 }
 
-const standardDelivery = {
+const standardDelivery: Partial<Record<string, readonly [number, number, number]>> = {
   Quito: [7, 12, 650],
   Guayaquil: [6, 11, 650],
   Cuenca: [8, 13, 750],
@@ -28,9 +26,9 @@ const standardDelivery = {
 
 const xpressCalculatorCents = { 1: 999, 1.5: 1298, 2: 1598 } as const
 
-export function listCourierOffers(city: CourierCity, weight: CourierWeight, sort: CourierSort): CourierOffer[] {
+export function listCourierOffers(city: string, weight: CourierWeight, sort: CourierSort): CourierOffer[] {
   const isQuito = city === 'Quito'
-  const localDelivery = city === 'Otra ciudad' ? undefined : standardDelivery[city]
+  const localDelivery = Object.hasOwn(standardDelivery, city) ? standardDelivery[city] : undefined
   const offers: CourierOffer[] = [
     {
       id: 'comex',

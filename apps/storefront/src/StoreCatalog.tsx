@@ -1,6 +1,7 @@
 import { createPortal } from 'react-dom'
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { ProductGallery } from './ProductGallery'
+import { accessoryOffers } from './lib/accessory-offers'
 import PartnerProducts from './ReferralOffers'
 import { KoreanSunCatalog } from './KoreanSunCatalog'
 import { cjTestCatalog } from './lib/cj-test-catalog'
@@ -19,7 +20,7 @@ const maxPreviewQuantity = 10
 const productsPerPage = 18
 const noProducts: StoreProduct[] = []
 const normalizeSearch = (value: string) => value.trim().toLocaleLowerCase('es').normalize('NFD').replace(/\p{M}/gu, '')
-const storefrontAnchors = new Set(['#referidos', '#tiendas', '#guia-de-compra'])
+const storefrontAnchors = new Set(['#referidos', '#tiendas', '#guia-de-compra', '#couriers'])
 const cjProducts = cjTestCatalog.products
 const cjIds = new Set(cjProducts.map(({ dropi_id }) => String(dropi_id)))
 const cartStorageKey = isCjTestMode ? 'solara.cj-test-cart.v1' : isTestMode ? 'solara.test-cart.v1' : 'solara.preview-cart.v1'
@@ -279,7 +280,7 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
 
     {!isTestMode && !isCjTestMode && <section className="products-section page-width" id="referidos" aria-labelledby="international-products-title">
       <h2 id="international-products-title" data-reveal>Accesorios con envío internacional.</h2>
-      <p className="commerce-note">Agrégalos a tu carrito de SOLARA. El flete de prueba disponible aplica a una visera y una gorra juntas con destino a Nueva York (10001) o Madrid (28001).</p>
+      <p className="commerce-note" data-reveal="lower">Prueba el carrito con una visera y una gorra juntas a Nueva York (10001) o Madrid (28001). Para los demás accesorios, consulta stock y flete por país en la ficha de CJ.</p>
       <div className="store-product-grid">
         {cjProducts.map((product) => <article id={`producto-${product.dropi_id}`} className="product-card store-preview-card instrument-frame" key={product.dropi_id} data-reveal>
           <FrameTrim />
@@ -296,6 +297,18 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
             </div>
           </div>
         </article>)}
+        {accessoryOffers.filter(({ provider }) => provider === 'cj').map(({ id, title, description, image, href }) =>
+          <article id={id} className="product-card store-preview-card instrument-frame" key={id} data-reveal>
+            <FrameTrim />
+            {image && <ProductGallery name={title} urls={[image]} cutout />}
+            <div className="product-info">
+              <h3>{title}</h3>
+              <p>{description}</p>
+              <p className="commerce-note">Flete por confirmar según destino</p>
+              <a className="button button-outline button-small" href={href} target="_blank" rel="noreferrer"
+                aria-label={'Ver ' + title + ' en CJdropshipping'}>Ver en CJdropshipping</a>
+            </div>
+          </article>)}
       </div>
       <a className="store-cart-link" href={cartHref()} data-sound="nav">Ver carrito ({count})</a>
     </section>}

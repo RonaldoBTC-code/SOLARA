@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { FrameTrim } from './FrameTrim'
+import { accessoryOffers } from './lib/accessory-offers'
 import { ProductGallery } from './ProductGallery'
 import './ReferralOffers.css'
 import { getSupabase } from './lib/supabase'
@@ -49,35 +50,49 @@ export default function PartnerProducts() {
     return href ? [{ ...offer, href }] : []
   })
 
+  const directOffers = accessoryOffers.filter(({ provider, id }) =>
+    provider !== 'cj' && !links?.some(({ slug }) => slug === id))
+
   return <section className="products-section page-width" id="tiendas" aria-labelledby="partner-products-title">
     <h2 id="partner-products-title" data-reveal>Accesorios de SHEIN y Temu.</h2>
-    <p>Abre el producto y elige tu país de entrega en la tienda. Allí se confirman el precio, el stock y la cobertura, y se gestiona el pedido.</p>
-    {unavailable ? <p role="status">Los productos de otras tiendas no están disponibles en este momento.</p>
-      : !links ? <p role="status">Consultando productos…</p>
-      : links.length === 0 ? <p>Por ahora no hay productos de otras tiendas publicados.</p>
-      : <>
-        <div className="referral-grid">
-          {links.map(({ slug, title, provider, href }) => {
-            const details = productDetails[slug]
-            const product = details?.provider === provider ? details : undefined
+    <p data-reveal="lower">Abre el producto y elige tu país de entrega en la tienda. Allí se confirman el precio, el stock y la cobertura, y se gestiona el pedido.</p>
+    {unavailable && <p role="status">Los enlaces de afiliado no están disponibles en este momento.</p>}
+    {!unavailable && !links && <p role="status">Consultando enlaces de afiliado…</p>}
+    <div className="referral-grid">
+      {links?.map(({ slug, title, provider, href }) => {
+        const details = productDetails[slug]
+        const product = details?.provider === provider ? details : undefined
 
-            return <article id={slug} className="referral-card instrument-frame" key={slug} data-reveal>
-              <FrameTrim />
-              {product && <ProductGallery name={title} urls={[product.image]} cutout />}
-              <div className="referral-card-info">
-                <h3>{title}</h3>
-                {product && <p>{product.description}</p>}
-                <p className="referral-card-market">{referralProviders[provider]} · Precio y entrega en la tienda</p>
-                <a className="referral-link" href={href} target="_blank" rel="sponsored noopener"
-                  aria-label={`Comprar ${title} en ${referralProviders[provider]}`}>Comprar en {referralProviders[provider]}</a>
-                <a className="referral-guide-link" href="#guia-de-compra">Cómo pedir y configurar el courier</a>
-              </div>
-            </article>
-          })}
-        </div>
-        <p className="commerce-note">SOLARA puede recibir una comisión si la tienda valida la compra y el país es elegible para su programa.</p>
-      </>}
-    <section className="trade-box instrument-frame" data-reveal id="guia-de-compra" aria-labelledby="purchase-guide-title">
+        return <article id={slug} className="referral-card instrument-frame" key={slug} data-reveal>
+          <FrameTrim />
+          {product && <ProductGallery name={title} urls={[product.image]} cutout />}
+          <div className="referral-card-info">
+            <h3>{title}</h3>
+            {product && <p>{product.description}</p>}
+            <p className="referral-card-market">{referralProviders[provider]} · Precio y entrega en la tienda</p>
+            <a className="referral-link" href={href} target="_blank" rel="sponsored noopener"
+              aria-label={`Comprar ${title} en ${referralProviders[provider]}`}>Comprar en {referralProviders[provider]}</a>
+            <a className="referral-guide-link" href="#guia-de-compra">Cómo pedir y configurar el courier</a>
+          </div>
+        </article>
+      })}
+      {directOffers.map(({ id, title, provider, description, image, href }) => {
+        const storeName = provider === 'shein' ? 'SHEIN' : 'Temu'
+        return <article id={id} className="referral-card instrument-frame" key={id} data-reveal>
+          <FrameTrim />
+          {image && <ProductGallery name={title} urls={[image]} cutout />}
+          <div className="referral-card-info">
+            <h3>{title}</h3>
+            <p>{description}</p>
+            <p className="referral-card-market">{storeName} · Enlace directo</p>
+            <a className="referral-link" href={href} target="_blank" rel="noreferrer"
+              aria-label={'Ver ' + title + ' en ' + storeName}>Ver en {storeName}</a>
+          </div>
+        </article>
+      })}
+    </div>
+    {Boolean(links?.length) && <p className="commerce-note" data-reveal="lower">SOLARA puede recibir una comisión por los enlaces de afiliado si la tienda valida la compra y el país es elegible.</p>}
+    <section className="trade-box instrument-frame" data-reveal="lower" id="guia-de-compra" aria-labelledby="purchase-guide-title">
       <FrameTrim />
       <h3 id="purchase-guide-title">Cómo pedir y configurar el courier</h3>
       <ol className="referral-guide">

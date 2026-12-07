@@ -599,7 +599,7 @@ export default function App() {
           id="suscripcion"
           aria-labelledby="news-title"
         >
-          <div className="sun-panel" data-reveal>
+          <div className="sun-panel" data-reveal="lower">
             <div className="newsletter instrument-frame">
               <FrameTrim />
               <div>
@@ -617,7 +617,7 @@ export default function App() {
 
       <footer className="site-footer" id="pie" ref={footer}>
         <div className="page-width footer-inner">
-          <div className="footer-top">
+          <div className="footer-top" data-reveal="lower">
             <div className="footer-brand" ref={footerBrand}>
               <Brand light rays />
             </div>
@@ -634,7 +634,7 @@ export default function App() {
               </a>
             </nav>
           </div>
-          <div className="footer-bottom">
+          <div className="footer-bottom" data-reveal="lower">
             <span>© 2026 SOLARA · Quito, Ecuador</span>
             <span>Escala UV según OMS · Cifras de referencia</span>
           </div>

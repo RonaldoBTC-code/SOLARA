@@ -1,3 +1,4 @@
+import { cantonsByProvince } from './ecuador-cantons.ts'
 import type { ProvinceKey } from './solar-location.ts'
 
 type ShippingDestination = {
@@ -46,3 +47,13 @@ export const shippingDestinations = [
 ] as const satisfies readonly ShippingDestination[]
 
 export type EcuadorDelivery = { province: string; city: string }
+
+export function deliveryCities(province: string): { id: string; name: string }[] {
+  if (!Object.hasOwn(cantonsByProvince, province)) return []
+  const destinations = shippingDestinations.filter((city) => city.province === province)
+  const names = new Set(destinations.map(({ name }) => name.toLocaleLowerCase('es-EC')))
+  const additional = cantonsByProvince[province as ProvinceKey]
+    .filter(([, name]) => !names.has(name.toLocaleLowerCase('es-EC')))
+    .map(([code, name]) => ({ id: code, name }))
+  return [...destinations, ...additional]
+}

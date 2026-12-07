@@ -32,7 +32,7 @@ const products: ReadonlyArray<{ id: string; name: string; offers: Record<Market,
     name: 'Beauty of Joseon Relief Sun Aqua-Fresh Rice + B5',
     offers: {
       EC: { cents: 2500, url: 'https://pibubeautyec.beta.kyte.site/es/p/beauty-of-joseon---relief-sun-aqua-fresh-rice-b5-spf50-pa/1774044763099-kv1xy' },
-      US: { cents: 1200, url: 'https://www.stylekorean.com/product/beauty-of-joseon-relief-sun-aqua-fresh-rice-b5-50ml/1790832631' },
+      US: { cents: 1300, url: 'https://www.stylekorean.com/product/beauty-of-joseon-relief-sun-aqua-fresh-rice-b5-50ml/1789698206' },
       ES: { cents: 1270, url: 'https://www.notino.es/beauty-of-joseon/relief-sun-aqua-fresh-gel-crema-protector-spf-50/' },
     },
   },
@@ -64,7 +64,7 @@ export function KoreanSunCatalog() {
 
   return <section className="products-section page-width" id="protectores-coreanos" aria-labelledby="korean-sun-title">
     <h2 id="korean-sun-title" data-reveal>Protectores solares coreanos.</h2>
-    <p className="commerce-note">Estas fichas abren tiendas externas. Allí se confirman el stock, el importe y la entrega.</p>
+    <p className="commerce-note">Estas fichas abren tiendas externas. Selecciona allí el mismo país para confirmar el stock, el importe y la entrega.</p>
     <div className="trade-controls">
       <label htmlFor="korean-sun-destination">País de entrega</label>
       <select id="korean-sun-destination" value={market} onChange={(event) => setMarket(event.target.value as Market)}>

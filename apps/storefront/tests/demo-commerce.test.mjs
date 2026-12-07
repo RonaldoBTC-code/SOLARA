@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { productCategory } from '../src/lib/catalog-categories.ts'
 import { shippingDestinations } from '../src/lib/ecuador-delivery.ts'
 import { provinces } from '../src/lib/solar-location.ts'
 import { activeReferral, applyDemoSaleEvent, demoCommission, quoteDemoShipping, referralWindowMs } from '../src/lib/demo-commerce.ts'
@@ -39,6 +40,25 @@ test('quotes Gintracom only for one of each TOCOBO stick at the declared prices'
     [cotton, { ...cica, unitPriceCents: 1499 }], [cotton, cica, combo[0]]]) {
     assert.deepEqual(quoteDemoShipping(lines, 'quito'), { status: 'no-quote' })
   }
+})
+
+test('classifies supplier bundles alongside catalog combos without reclassifying single sticks', () => {
+  const sunscreen = { package_size: 'Protección solar', spf: null }
+  assert.equal(productCategory({ ...sunscreen, name: 'Dúo TOCOBO Cotton y Cica Cooling' }), 'Combos')
+  assert.equal(productCategory({ ...sunscreen, name: 'TOCOBO Cotton Soft' }), 'Protección solar')
+  assert.equal(productCategory({ ...sunscreen, package_size: 'Combos', name: 'Set TOCOBO' }), 'Combos')
+})
+
+test('quotes the packaged TOCOBO duo at USD 20 only on verified routes', () => {
+  const duo = { productId: 148108, unitPriceCents: 2000, quantity: 1 }
+  for (const [city, cents] of [['quito', 345], ['guayaquil', 506], ['cuenca', 506]]) {
+    assert.deepEqual(quoteDemoShipping([duo], city), {
+      status: 'quoted', shipments: [{ warehouse: 'Envío Dropi', carrier: 'GINTRACOM', cents }], cents,
+    })
+  }
+  assert.deepEqual(quoteDemoShipping([duo], 'puerto-baquerizo-moreno'), { status: 'no-quote' })
+  assert.deepEqual(quoteDemoShipping([{ ...duo, quantity: 2 }], 'quito'), { status: 'no-quote' })
+  assert.deepEqual(quoteDemoShipping([{ ...duo, unitPriceCents: 1500 }], 'quito'), { status: 'no-quote' })
 })
 
 test('covers every province in the selector and withholds unverified island and rural prices', () => {

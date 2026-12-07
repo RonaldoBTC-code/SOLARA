@@ -11,13 +11,13 @@ export const catalogCategories = [
 
 export type CatalogCategory = typeof catalogCategories[number]
 
-const individualCategories = catalogCategories.filter((category) => category !== 'Combos')
-
 export function productCategory(product: Pick<StoreProduct, 'name' | 'package_size' | 'spf'>): CatalogCategory {
-  const listedCategory = individualCategories.find((category) => category === product.package_size)
+  const name = product.name.trimStart().toLocaleLowerCase('es')
+  // Supplier bundles can be listed as ordinary products with a single SKU.
+  if (/^(?:combo|d[uú]o)\b/u.test(name)) return 'Combos'
+  const listedCategory = catalogCategories.find((category) => category === product.package_size)
   if (listedCategory) return listedCategory
 
-  const name = product.name.toLocaleLowerCase('es')
   if (product.spf !== null || /protector solar|bloqueador solar/.test(name)) return 'Protección solar'
   if (/gafas|lentes de sol/.test(name)) return 'Gafas'
   if (/botella|termo|tomatodo/.test(name)) return 'Hidratación'

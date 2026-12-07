@@ -2180,12 +2180,12 @@ a { color: inherit; text-decoration: none; }
   visibility: hidden;
 }
 
-.header-cart:focus-within .header-cart-preview {
+.header-cart:not([data-preview-dismissed]):focus-within .header-cart-preview {
   visibility: visible;
 }
 
 @media (hover: hover) {
-  .header-cart:hover .header-cart-preview {
+  .header-cart:not([data-preview-dismissed]):hover .header-cart-preview {
     visibility: visible;
   }
 }

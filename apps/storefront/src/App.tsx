@@ -277,6 +277,8 @@ function HeroLinks({ city }: { city: string }) {
 export default function App() {
   const [quantity, setQuantity] = useState(0);
   const [cartPreviewTarget, setCartPreviewTarget] = useState<HTMLDivElement | null>(null);
+  const [cartPreviewDismissed, setCartPreviewDismissed] = useState(false);
+  const cartLink = useRef<HTMLAnchorElement>(null);
   const { reading, selection, changeLocation, reload } = useUvReading(!isCartPage);
   const { catalog, retryCatalog } = useStoreCatalog();
   const products = catalog.status === "ready" ? catalog.products : [];
@@ -294,6 +296,20 @@ export default function App() {
   useFooterRays(footer, footerBrand);
   const active = useActiveSection(SECTIONS);
   useEffect(() => () => clickSound.current?.dispose(), []);
+  useEffect(() => {
+    if (!cartPreviewTarget || cartPreviewDismissed) return;
+
+    const dismissCartPreview = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented ||
+        getComputedStyle(cartPreviewTarget).visibility !== "visible") return;
+
+      if (cartPreviewTarget.contains(document.activeElement)) cartLink.current?.focus();
+      setCartPreviewDismissed(true);
+    };
+
+    document.addEventListener("keydown", dismissCartPreview);
+    return () => document.removeEventListener("keydown", dismissCartPreview);
+  }, [cartPreviewTarget, cartPreviewDismissed]);
   useEffect(() => {
     if (isCartPage) document.title = "Carrito y pedido · SOLARA";
   }, []);
@@ -387,8 +403,12 @@ export default function App() {
             >
               Productos
             </a>
-            <div className="header-cart">
-              <a data-sound="nav" href={cartHref()} aria-current={isCartPage ? "page" : undefined}>
+            <div className="header-cart" data-preview-dismissed={cartPreviewDismissed || undefined}
+              onMouseEnter={() => setCartPreviewDismissed(false)}
+              onFocus={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget)) setCartPreviewDismissed(false);
+              }}>
+              <a ref={cartLink} data-sound="nav" href={cartHref()} aria-current={isCartPage ? "page" : undefined}>
                 Carrito ({quantity})
               </a>
               {!isCartPage && <div className="header-cart-preview" ref={setCartPreviewTarget} />}

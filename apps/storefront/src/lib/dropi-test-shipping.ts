@@ -24,6 +24,12 @@ const commonRates = [
   { carrier: 'LAARCOURIER', costCents: 512 },
   { carrier: 'SERVIENTREGA', costCents: 515 },
 ]
+// One unit of the packaged TOCOBO duo (BM180), declared at USD 20.
+const tocoboDuoRegionalRates = [
+  { carrier: 'GINTRACOM', costCents: 506 },
+  { carrier: 'LAARCOURIER', costCents: 512 },
+  { carrier: 'SERVIENTREGA', costCents: 515 },
+]
 const quotes: Readonly<Partial<Record<number, ProductQuote>>> = {
   40580: {
     unitPriceCents: referencePrices[40580],
@@ -53,6 +59,19 @@ const quotes: Readonly<Partial<Record<number, ProductQuote>>> = {
         { carrier: 'GINTRACOM', costCents: 502 },
         { carrier: 'LAARCOURIER', costCents: 512 },
       ],
+    },
+  },
+  148108: {
+    unitPriceCents: referencePrices[148108],
+    rates: {
+      quito: [
+        { carrier: 'GINTRACOM', costCents: 345 },
+        { carrier: 'SERVIENTREGA', costCents: 366 },
+        { carrier: 'LAARCOURIER', costCents: 380 },
+        { carrier: 'VELOCES', costCents: 414 },
+      ],
+      guayaquil: [...tocoboDuoRegionalRates, { carrier: 'VELOCES', costCents: 529 }],
+      cuenca: tocoboDuoRegionalRates,
     },
   },
   179293: {

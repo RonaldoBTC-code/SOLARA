@@ -12,6 +12,8 @@ import { useDemoReferral } from './lib/use-demo-referral'
 
 const usd = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' })
 const maxPreviewQuantity = 10
+const productsPerPage = 18
+const noProducts: StoreProduct[] = []
 const storefrontAnchors = new Set(['#referidos', '#tiendas', '#guia-de-compra'])
 const cjProducts = cjTestCatalog.products
 const cjIds = new Set(cjProducts.map(({ dropi_id }) => String(dropi_id)))
@@ -52,6 +54,9 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
   panelDecoration: ReactNode
 }) {
   const [cart, setCart] = useState(readCart)
+  const [productSearch, setProductSearch] = useState('')
+  const [productLimit, setProductLimit] = useState(productsPerPage)
+  const [productJump, setProductJump] = useState('')
   const { referral, pending: referralPending } = useDemoReferral()
   const initialStorefrontAnchor = useRef(window.location.hash)
 
@@ -72,7 +77,43 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
     }
   }, [cart])
 
-  const products = catalog.status === 'ready' ? catalog.products : []
+  const products = catalog.status === 'ready' ? catalog.products : noProducts
+  useEffect(() => {
+    if (catalog.status !== 'ready') return
+
+    function revealLinkedProduct() {
+      const id = window.location.hash.match(/^#producto-(\d+)$/)?.[1]
+      if (!id) return
+      const index = products.findIndex(({ dropi_id }) => String(dropi_id) === id)
+      if (index === -1) return
+      setProductSearch('')
+      setProductLimit((limit) => Math.max(limit, (Math.floor(index / productsPerPage) + 1) * productsPerPage))
+      setProductJump(`producto-${id}`)
+    }
+
+    const frame = requestAnimationFrame(revealLinkedProduct)
+    window.addEventListener('hashchange', revealLinkedProduct)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('hashchange', revealLinkedProduct)
+    }
+  }, [catalog.status, products])
+
+  useEffect(() => {
+    if (!productJump) return
+    const frame = requestAnimationFrame(() => {
+      document.getElementById(productJump)?.scrollIntoView({ behavior: 'instant' })
+      setProductJump('')
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [productJump])
+
+  const query = productSearch.trim().toLocaleLowerCase('es').normalize('NFD').replace(/\p{M}/gu, '')
+  const matchingProducts = query ? products.filter((product) =>
+    product.name.toLocaleLowerCase('es').normalize('NFD').replace(/\p{M}/gu, '').includes(query),
+  ) : products
+  const visibleProducts = matchingProducts.slice(0, productLimit)
+
   const combos = catalog.status === 'ready' ? catalog.combos : []
   const offers = catalog.status === 'ready' ? catalog.offers : undefined
   const offerKey = (offer: StoreOffer) => offer.product_id === null ? `combo:${offer.combo_slug}` : String(offer.product_id)
@@ -132,11 +173,21 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
         <button type="button" className="button button-outline button-small" onClick={retryCatalog}>Reintentar</button>
       </div>}
       {catalog.status === 'ready' && products.length === 0 && <p role="status">Por ahora no hay productos publicados.</p>}
-      {products.length > 0 && <>
+      {products.length > productsPerPage && <div className="catalog-search">
+        <label htmlFor="catalog-search">Buscar en el catálogo</label>
+        <input id="catalog-search" type="search" placeholder="Gafas, sombrero, protector solar…"
+          value={productSearch} onChange={(event) => {
+            setProductSearch(event.target.value)
+            setProductLimit(productsPerPage)
+          }} />
+        <span role="status">{matchingProducts.length} {matchingProducts.length === 1 ? 'producto' : 'productos'}</span>
+      </div>}
+      {query && matchingProducts.length === 0 && <p>No encontramos productos con ese nombre.</p>}
+      {(visibleProducts.length > 0 || (!query && combos.length > 0)) && <>
         <div className="sun-panel" data-reveal>
           {panelDecoration}
           <div className="store-product-grid">
-            {products.map((product, order) => <article id={`producto-${product.dropi_id}`} className="product-card store-preview-card instrument-frame" key={product.dropi_id} data-reveal style={{ '--reveal-delay': `${order % 3 * 65}ms` } as React.CSSProperties}>
+            {visibleProducts.map((product, order) => <article id={`producto-${product.dropi_id}`} className="product-card store-preview-card instrument-frame" key={product.dropi_id} data-reveal style={{ '--reveal-delay': `${order % 3 * 65}ms` } as React.CSSProperties}>
               <FrameTrim />
               <ProductGallery name={product.name} urls={product.image_urls} cutout={product.spf === null || product.image_urls.some((url) => url.startsWith('/products/') && url.endsWith('.webp'))} />
               <div className="product-info">
@@ -161,7 +212,7 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
                 <BackupOffers offers={alternatives(String(product.dropi_id))} />
               </div>
             </article>)}
-            {combos.map((combo) => <article className="product-card store-preview-card instrument-frame" key={combo.slug} data-reveal>
+            {!query && combos.map((combo) => <article className="product-card store-preview-card instrument-frame" key={combo.slug} data-reveal>
               <FrameTrim />
               <div className="store-combo-gallery">
                 {combo.products.map((product) => <ProductGallery key={product.dropi_id} name={product.name} urls={product.image_urls} cutout />)}
@@ -185,6 +236,10 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
             </article>)}
           </div>
         </div>
+        {visibleProducts.length < matchingProducts.length && <button type="button" className="button button-outline catalog-more" data-sound="nav"
+          onClick={() => setProductLimit((limit) => limit + productsPerPage)}>
+          Ver más productos <span>({visibleProducts.length} de {matchingProducts.length})</span>
+        </button>}
         <a className="store-cart-link" href="#comprar">Ver carrito ({count})</a>
       </>}
     </section>

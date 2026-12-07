@@ -2068,3 +2068,47 @@ a { color: inherit; text-decoration: none; }
 }
 .location-illustration .half-sun { width: 58%; }
 .location-credit a { text-decoration: underline; text-underline-offset: 2px; }
+
+.catalog-search {
+  display: grid;
+  grid-template-columns: minmax(0, 22rem) auto;
+  gap: 0.45rem 0.9rem;
+  align-items: center;
+  margin-block: 1rem;
+  font: 0.75rem / 1.4 var(--font-mono);
+}
+
+.catalog-search label {
+  grid-column: 1 / -1;
+}
+
+.catalog-search input {
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+}
+
+.catalog-more {
+  display: block;
+  margin-block: 1rem 0.5rem;
+}
+
+.catalog-more span {
+  white-space: nowrap;
+}
+
+.store-gallery-cutout .store-gallery-frame img[src^="https://d39ru7awumhhs2.cloudfront.net/ecuador/products/"] {
+  mix-blend-mode: multiply;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .store-preview-card[data-reveal] {
+      animation-range: entry 0% entry 150px, exit max(-80px, calc(100% - 230px)) exit 100%;
+    }
+  }
+}

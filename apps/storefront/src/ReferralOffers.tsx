@@ -51,7 +51,7 @@ export default function PartnerProducts() {
 
   return <section className="products-section page-width" id="tiendas" aria-labelledby="partner-products-title">
     <h2 id="partner-products-title" data-reveal>Accesorios de SHEIN y Temu.</h2>
-    <p>Cada tienda confirma el precio y la disponibilidad según tu país, cobra y gestiona el pedido y las devoluciones.</p>
+    <p>Abre el producto y elige tu país de entrega en la tienda. Allí se confirman el precio, el stock y la cobertura, y se gestiona el pedido.</p>
     {unavailable ? <p role="status">Los productos de otras tiendas no están disponibles en este momento.</p>
       : !links ? <p role="status">Consultando productos…</p>
       : links.length === 0 ? <p>Por ahora no hay productos de otras tiendas publicados.</p>
@@ -75,9 +75,9 @@ export default function PartnerProducts() {
             </article>
           })}
         </div>
-        <p className="commerce-note">SOLARA puede recibir una comisión por compras elegibles hechas con estos enlaces.</p>
+        <p className="commerce-note">SOLARA puede recibir una comisión si la tienda valida la compra y el país es elegible para su programa.</p>
       </>}
-    <section className="trade-box instrument-frame" id="guia-de-compra" aria-labelledby="purchase-guide-title">
+    <section className="trade-box instrument-frame" data-reveal id="guia-de-compra" aria-labelledby="purchase-guide-title">
       <FrameTrim />
       <h3 id="purchase-guide-title">Cómo pedir y configurar el courier</h3>
       <ol className="referral-guide">

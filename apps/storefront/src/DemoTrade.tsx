@@ -52,6 +52,7 @@ export function DemoTrade({ itemsLabel, shipmentLines, subtotal, commissionCents
 }) {
   const [region, setRegion] = useState<'EC' | 'international'>('EC')
   const [destination, setDestination] = useState('guayaquil')
+  const [destinationCountry, setDestinationCountry] = useState('')
   const [scenario, setScenario] = useState<DemoScenario>('reference')
   const [method, setMethod] = useState<TestPaymentMethod>('usd')
   const [sales, setSales] = useState(readLedger)
@@ -98,8 +99,12 @@ export function DemoTrade({ itemsLabel, shipmentLines, subtotal, commissionCents
         <div className="trade-controls">
           <label>Mercado de envío <select value={region} onChange={(event) => setRegion(event.target.value === 'EC' ? 'EC' : 'international')}>
             <option value="EC">Ecuador</option>
-            <option value="international">Fuera de Ecuador</option>
+            <option value="international">Otro país</option>
           </select></label>
+          {region === 'international' && <label>País de entrega
+            <input value={destinationCountry} onChange={(event) => setDestinationCountry(event.target.value)}
+              maxLength={75} autoComplete="country-name" placeholder="Escribe el país" />
+          </label>}
           {region === 'EC' && <><label>Ciudad de entrega <select value={destination} onChange={(event) => setDestination(event.target.value)}>
             {shippingDestinations.map((city) => <option value={city.id} key={city.id}>{city.name}</option>)}
           </select></label>
@@ -124,7 +129,7 @@ export function DemoTrade({ itemsLabel, shipmentLines, subtotal, commissionCents
             {charge.currency === 'USDC' && <p>Equivalente de prueba en Solana <strong>{decimal.format(Number(charge.minorUnits) / 10 ** charge.decimals)} USDC</strong></p>}
             <small>Tarifas de referencia de Dropi del {dropiQuoteDate} · Sin cobro contra entrega.</small>
           </> : <p>{region === 'international'
-            ? 'Envío internacional en preparación. El total y el pedido estarán disponibles cuando haya una tarifa para el destino.'
+            ? `Flete internacional pendiente${destinationCountry.trim() ? ` para ${destinationCountry.trim()}` : ''}. El total y el pedido estarán disponibles cuando haya una tarifa confirmada.`
             : quote.status === 'out-of-stock'
             ? 'Dropi está sin stock en este escenario. La cotización de respaldo de Jetby está pendiente de acceso.'
             : 'No hay una tarifa de referencia para este carrito y destino.'}</p>}

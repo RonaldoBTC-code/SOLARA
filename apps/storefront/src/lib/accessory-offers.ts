@@ -5,6 +5,7 @@ type AccessoryOffer = {
   description: string
   href: string
   image?: string
+  availabilityNote?: string
 }
 
 // Public merchant listings. Affiliate links are loaded independently from the store catalog.
@@ -68,6 +69,7 @@ export const accessoryOffers: readonly AccessoryOffer[] = [
   {
     provider: "temu",
     id: "temu-sombrero-cubrenuca",
+    availabilityNote: "La ficha pública de Temu aparece como no disponible.",
     title: "Sombrero de senderismo con cubrenuca",
     description: "Sombrero de ala ancha con cubrenuca desmontable.",
     href: "https://www.temu.com/men-women-sun-hat-with-neck-flap-removable-quick-drying-breathable-wide-brim-sun-cap-for-outdoor-hiking-g-601100160696279.html",

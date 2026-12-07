@@ -1528,15 +1528,57 @@ a { color: inherit; text-decoration: none; }
   }
 }
 
-/* Browsers without scroll-linked animation: same idea, played on enter and leave. */
-@supports not (animation-timeline: view()) {
-  [data-armed] {
-    transition:
-      opacity 460ms var(--ease-out),
-      translate 460ms var(--ease-out);
+/* Compact and touch layouts animate the pieces from stable observer targets. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal-mode="observer"] [data-reveal][data-armed] {
+    --in: 1;
+    --out: 0;
+    --piece-travel: 30px;
+    animation: none;
+    opacity: 1;
+    translate: none;
+    scale: none;
+    clip-path: none;
+    transition: opacity 460ms var(--ease-out);
   }
-  [data-armed]:not([data-entered]) { opacity: 0; translate: 0 48px; }
-  [data-armed][data-side="above"] { translate: 0 -48px; }
+
+  [data-reveal-mode="observer"] [data-armed]:not([data-entered], :focus-within) {
+    --in: 0;
+    --out: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  [data-reveal-mode="observer"] [data-armed][data-side="above"]:not(:focus-within) {
+    --in: 1;
+    --out: 1;
+  }
+
+  [data-reveal-mode="observer"] [data-reveal][data-armed] :where(
+    .split-copy, .split-meter, .hero-links > a, .quito-photo, .quito-facts article,
+    .scale-item, .store-gallery, .product-info, .referral-card-info, .referral-guide li,
+    .courier-controls label, .courier-card-content, .newsletter > *, .footer-top > *,
+    .trade-controls, .trade-quote
+  ) {
+    --piece-x: calc(var(--apart) * var(--piece-travel));
+    --piece-y: calc(var(--side) * 12px);
+    translate: var(--piece-x) var(--piece-y);
+    rotate: none;
+    transition: translate 460ms var(--ease-out);
+  }
+
+  [data-reveal-mode="observer"] [data-reveal][data-armed] :where(
+    .split-copy, .hero-links > a:first-child, .quito-photo, .quito-facts article:nth-child(odd),
+    .scale-item:nth-child(odd), .store-gallery, .referral-guide li:nth-child(even),
+    .courier-controls label:nth-of-type(odd), .newsletter > :first-of-type, .footer-top > :first-child
+  ) {
+    --piece-x: calc(var(--apart) * var(--piece-travel) * -1);
+  }
+
+  [data-reveal-mode="observer"] [data-armed] > .frame-trim .frame-corners {
+    inset: calc(7px - var(--apart) * 18px);
+    transition: inset 460ms var(--ease-out);
+  }
 }
 
 @keyframes sun-dip {
@@ -1929,6 +1971,11 @@ a { color: inherit; text-decoration: none; }
   .solara-app *::after {
     animation: none !important;
     transition: none !important;
+  }
+
+  [data-reveal] {
+    --in: 1 !important;
+    --out: 0 !important;
   }
 
   .site-footer {

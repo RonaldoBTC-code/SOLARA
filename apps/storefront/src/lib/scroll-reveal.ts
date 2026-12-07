@@ -7,7 +7,7 @@ const REVEAL_SELECTOR = "[data-reveal]";
  * is `data-entered` while on screen and carries `data-side="above|below"` once
  * it has left, so it can come apart toward the side it left by and assemble
  * again on return.
- * Without an observer or with reduced motion nothing is armed and everything
+ * Without an observer the observer mode is skipped; with reduced motion everything
  * is simply visible.
  *
  * State lives in data attributes, never in classes: React rewrites `className`
@@ -20,13 +20,17 @@ export function useScrollReveal(
 ) {
   useEffect(() => {
     const container = root.current;
-    if (
-      !container ||
-      !("IntersectionObserver" in window) ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      return;
-    }
+    if (!container || !("IntersectionObserver" in window)) return;
+
+    const compactOrTouch = window.matchMedia("(max-width: 1024px), (hover: none) and (pointer: coarse)");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const nativeTimeline = CSS.supports("animation-timeline: view()") &&
+      CSS.supports("animation-range: entry 0% entry 100px");
+    const updateMode = () => {
+      container.dataset.revealMode = nativeTimeline && !compactOrTouch.matches ? "timeline" : "observer";
+    };
+    updateMode();
+    compactOrTouch.addEventListener("change", updateMode);
 
     const blocks = new Set<HTMLElement>();
 
@@ -50,7 +54,7 @@ export function useScrollReveal(
         for (const entry of entries) {
           place(entry.target as HTMLElement, entry.isIntersecting, entry.boundingClientRect.top);
         }
-        if (moved) onMove?.current?.(moved);
+        if (moved && !reducedMotion.matches) onMove?.current?.(moved);
         moved = null;
       },
       { rootMargin: "-58px 0px -6% 0px" },
@@ -98,6 +102,8 @@ export function useScrollReveal(
     changes.observe(container, { childList: true, subtree: true });
 
     return () => {
+      compactOrTouch.removeEventListener("change", updateMode);
+      delete container.dataset.revealMode;
       observer.disconnect();
       changes.disconnect();
       for (const block of blocks) {

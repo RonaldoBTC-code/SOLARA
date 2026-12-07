@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom'
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { ProductGallery } from './ProductGallery'
 import PartnerProducts from './ReferralOffers'
@@ -10,6 +11,7 @@ import { catalogCategories, productCategory, type CatalogCategory } from './lib/
 import { providerNames, type ShipmentLine } from './lib/demo-commerce'
 import { isCjTestMode, isTestMode } from './lib/store-catalog'
 import { useDemoReferral } from './lib/use-demo-referral'
+import { cartHref, isCartPage, storeHref } from './lib/store-navigation'
 
 const usd = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' })
 const maxPreviewQuantity = 10
@@ -49,11 +51,12 @@ function readCart(): Record<string, number> {
   }
 }
 
-export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecoration }: {
+export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecoration, cartPreviewTarget }: {
   catalog: CatalogState
   retryCatalog: () => void
   onCountChange: (count: number) => void
   panelDecoration: ReactNode
+  cartPreviewTarget: HTMLDivElement | null
 }) {
   const [cart, setCart] = useState(readCart)
   const [productSearch, setProductSearch] = useState('')
@@ -79,6 +82,14 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
       // The cart still works for the current visit if the browser blocks storage.
     }
   }, [cart])
+
+  useEffect(() => {
+    const restoreCart = (event: PageTransitionEvent) => {
+      if (event.persisted) setCart(readCart())
+    }
+    window.addEventListener('pageshow', restoreCart)
+    return () => window.removeEventListener('pageshow', restoreCart)
+  }, [])
 
   const products = catalog.status === 'ready' ? catalog.products : noProducts
   useEffect(() => {
@@ -172,6 +183,7 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
   }
 
   return <>
+    {!isCartPage && <>
     <section className="products-section page-width" id="productos" aria-labelledby="products-title">
       <div className="eyebrow">{isCjTestMode ? 'CJdropshipping · Catálogo de pruebas' : 'Protección solar · Demo de hackatón'}</div>
       <h2 id="products-title" data-reveal>Catálogo.</h2>
@@ -182,7 +194,7 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
         <button type="button" className="button button-outline button-small" onClick={retryCatalog}>Reintentar</button>
       </div>}
       {catalog.status === 'ready' && products.length === 0 && <p role="status">Por ahora no hay productos publicados.</p>}
-      {products.length > productsPerPage && <div className="catalog-search">
+      {products.length > 0 && <div className="catalog-search">
         <label>Buscar en el catálogo
           <input type="search" placeholder="Gafas, sombrero, protector solar…"
             value={productSearch} onChange={(event) => {
@@ -190,15 +202,14 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
               setProductLimit(productsPerPage)
             }} />
         </label>
-        <label>Categoría
-          <select value={category} onChange={(event) => {
-            setCategory(event.target.value as CatalogCategory | '')
-            setProductLimit(productsPerPage)
-          }}>
-            <option value="">Todas las categorías</option>
-            {catalogCategories.map((name) => <option key={name}>{name}</option>)}
-          </select>
-        </label>
+        <div role="group" aria-label="Categorías del catálogo" className="catalog-categories">
+          {(['', ...catalogCategories] as const).map((name) => <button type="button" key={name || 'all'}
+            className="catalog-category" aria-pressed={name === category} data-sound="nav"
+            onClick={() => {
+              setCategory(name)
+              setProductLimit(productsPerPage)
+            }}>{name || 'Todos'}</button>)}
+        </div>
         <span role="status">{resultCount} {resultCount === 1 ? 'resultado' : 'resultados'}</span>
       </div>}
       {(query || category) && resultCount === 0 && <p>No encontramos productos con esos filtros.</p>}
@@ -259,7 +270,7 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
           onClick={() => setProductLimit((limit) => limit + productsPerPage)}>
           Ver más productos <span>({visibleProducts.length} de {matchingProducts.length})</span>
         </button>}
-        <a className="store-cart-link" href="#comprar">Ver carrito ({count})</a>
+        <a className="store-cart-link" href={cartHref()}>Ver carrito ({count})</a>
       </>}
     </section>
 
@@ -283,13 +294,35 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
           </div>
         </article>)}
       </div>
-      <a className="store-cart-link" href="#comprar" data-sound="nav">Ver carrito ({count})</a>
+      <a className="store-cart-link" href={cartHref()} data-sound="nav">Ver carrito ({count})</a>
     </section>}
 
     {!isTestMode && !isCjTestMode && <PartnerProducts />}
 
-    <section className="buy-section page-width" id="comprar" aria-labelledby="cart-title">
-      <div className="eyebrow">Vista previa</div>
+    {!isTestMode && <CourierComparison />}
+    {cartPreviewTarget && createPortal(<div className="mini-cart instrument-frame">
+      <FrameTrim />
+      <strong>Tu carrito</strong>
+      {catalog.status === 'loading' ? <p>Consultando tu carrito…</p>
+        : catalog.status === 'error' ? <p>El catálogo no está disponible.</p>
+        : count === 0 ? <p>Tu carrito está vacío.</p>
+        : <>
+          <ul>
+            {lines.slice(0, 4).map(({ item, quantity }) => <li key={item.id}>
+              <ProductGallery name={item.products[0].name} urls={item.products[0].image_urls.slice(0, 1)} cutout />
+              <span>{quantity} × {item.name}</span>
+              <strong>{usd.format(item.priceCents * quantity / 100)}</strong>
+            </li>)}
+          </ul>
+          {lines.length > 4 && <p>{lines.length - 4} {lines.length === 5 ? 'ficha más' : 'fichas más'}</p>}
+          <p className="mini-cart-total">Subtotal <strong>{usd.format(subtotal / 100)}</strong></p>
+        </>}
+      <a href={cartHref()} data-sound="nav" className="button button-dark button-small">Ver carrito y pedido</a>
+    </div>, cartPreviewTarget)}
+    </>}
+
+    {isCartPage && <section className="buy-section page-width cart-page" id="comprar" aria-labelledby="cart-title">
+      <a className="store-cart-link" href={storeHref("#productos")} data-sound="nav">Volver a productos</a>
       <h2 id="cart-title" data-reveal>Tu carrito.</h2>
       <div className="buy-list instrument-frame" data-reveal>
         <FrameTrim />
@@ -319,8 +352,8 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
       <p className="commerce-note">{isCjTestMode
         ? 'Los precios de los productos son costos de referencia de CJ en USD.'
         : 'Carrito de demostración. La simulación se guarda en este navegador.'}</p>
-      {!isTestMode && <p><a className="button button-outline button-small" data-sound="nav" href="#couriers">Comparar couriers Miami → Ecuador</a></p>}
-      {!isTestMode && !isCjTestMode && <p><a className="store-cart-link" data-sound="nav" href="#referidos">Ver accesorios con envío internacional</a></p>}
+      {!isTestMode && <p><a className="button button-outline button-small" data-sound="nav" href={storeHref("#couriers")}>Comparar couriers Miami → Ecuador</a></p>}
+      {!isTestMode && !isCjTestMode && <p><a className="store-cart-link" data-sound="nav" href={storeHref("#referidos")}>Ver accesorios con envío internacional</a></p>}
       {localCartLines.length > 0 && cjLines.length > 0 && <p className="commerce-note">Tu carrito tiene dos envíos. Revisa el subtotal y el flete de cada envío por separado.</p>}
       {(isCjTestMode || cjLines.length > 0) && <Suspense fallback={<p role="status">Cargando cotización de CJ…</p>}>
         <CjDestinationCheckout lines={cjLines} subtotal={cjSubtotal} />
@@ -331,7 +364,6 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
       {!isTestMode && !isCjTestMode && (localCartLines.length > 0 || cjLines.length === 0) && <DemoTrade itemsLabel={localCartLines.map(({ item, quantity }) => `${quantity} × ${item.name}`).join(' · ')}
         shipmentLines={localCheckoutLines} subtotal={subtotal - cjSubtotal} commissionCents={simulatedCommission}
         referral={referral} referralPending={referralPending} />}
-    </section>
-    {!isTestMode && <CourierComparison />}
+    </section>}
   </>
 }

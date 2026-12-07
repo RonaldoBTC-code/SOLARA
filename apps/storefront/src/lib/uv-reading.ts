@@ -102,12 +102,13 @@ async function fetchUv(location: SolarLocation, signal: AbortSignal): Promise<Pi
 export type ProvinceSelection = 'device' | ProvinceKey
 export type LocationSelection = ProvinceSelection | WorldCity
 
-export function useUvReading() {
+export function useUvReading(enabled = true) {
   const [reading, setReading] = useState(initialReading)
   const [selection, setSelection] = useState<LocationSelection>('device')
   const [refresh, setRefresh] = useState(0)
 
   useEffect(() => {
+    if (!enabled) return
     const controller = new AbortController()
     const { signal } = controller
     const load = async (location: SolarLocation, source: UvReading['source']) => {
@@ -146,7 +147,7 @@ export function useUvReading() {
     }, loadQuito, { timeout: 5000, maximumAge: 900000 })
 
     return () => controller.abort()
-  }, [selection, refresh])
+  }, [enabled, selection, refresh])
 
   return {
     reading,

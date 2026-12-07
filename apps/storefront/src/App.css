@@ -1456,18 +1456,21 @@ a { color: inherit; text-decoration: none; }
   .scale-track span,
   .fact-graduation i { transform: scaleX(var(--in)); }
 
-  /* Quito: the photo opens like a shutter, the four facts fly in from four corners. */
+  /* The photo and four facts share the panel timeline. */
+  .quito-section .sun-panel[data-reveal] {
+    animation-range: entry 0% entry 220px, exit -80px exit 100%;
+    translate: 0 calc(var(--side) * 24px);
+    scale: none;
+  }
+
   .quito-photo {
-    overflow: clip;
-    clip-path: inset(calc(var(--apart) * 46%) calc(var(--apart) * 24%));
-    rotate: calc(var(--apart) * -4deg);
+    transform: translateX(calc(var(--apart) * -22px));
   }
-  .quito-photo img { scale: calc(1 + var(--apart) * 0.4); }
+
   .quito-facts article {
-    translate: calc(var(--apart) * var(--from-x, -1) * var(--throw)) calc(var(--side) * 130px + var(--apart) * var(--from-y, -1) * 60px);
-    rotate: calc(var(--apart) * var(--from-x, -1) * var(--from-y, -1) * 9deg);
-    scale: calc(1 - var(--apart) * 0.18);
+    transform: translate(calc(var(--apart) * var(--from-x, -1) * 26px), calc(var(--apart) * var(--from-y, -1) * 13px));
   }
+
   .quito-facts article:nth-child(even) { --from-x: 1; }
   .quito-facts article:nth-child(n + 3) { --from-y: 1; }
 
@@ -2159,4 +2162,145 @@ a { color: inherit; text-decoration: none; }
 
 .store-cart-thumbs .store-gallery-placeholder p {
   margin: 0;
+}
+
+.header-cart {
+  position: relative;
+}
+
+.header-cart > a {
+  display: block;
+}
+
+.header-cart-preview {
+  position: absolute;
+  inset: 100% 0 auto auto;
+  width: min(21rem, calc(100vw - 2.25rem));
+  padding-top: 0.45rem;
+  visibility: hidden;
+}
+
+.header-cart:focus-within .header-cart-preview {
+  visibility: visible;
+}
+
+@media (hover: hover) {
+  .header-cart:hover .header-cart-preview {
+    visibility: visible;
+  }
+}
+
+.mini-cart {
+  padding: 0.9rem;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 5px 6px 0 rgb(0 0 0 / 0.15);
+  white-space: normal;
+  text-transform: none;
+  letter-spacing: normal;
+  line-height: 1.45;
+}
+
+.mini-cart ul {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.mini-cart li {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.mini-cart .store-gallery {
+  margin: 0;
+  min-height: 0;
+}
+
+.mini-cart .store-gallery::after {
+  display: none;
+}
+
+.mini-cart .store-gallery-frame {
+  aspect-ratio: 1;
+  padding: 0.2rem;
+}
+
+.mini-cart .store-gallery-placeholder {
+  font-size: 0.55rem;
+  overflow: hidden;
+}
+
+.mini-cart-total {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--ink);
+}
+
+.cart-page {
+  min-height: 55vh;
+  padding-block: 2rem 4rem;
+}
+
+.catalog-search {
+  grid-template-columns: 1fr;
+  margin-block: 1.1rem;
+}
+
+.catalog-search input {
+  width: 100%;
+}
+
+.catalog-categories {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: 0.4rem;
+}
+
+.catalog-category {
+  min-height: 3rem;
+  padding: 0.45rem;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.catalog-category[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.catalog-category:focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 2px;
+}
+
+@media (max-width: 540px) {
+  .header-cart-preview {
+    position: fixed;
+    inset: auto 0.6rem auto auto;
+    top: 3.4rem;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  .store-preview-card[data-reveal]:focus-within {
+    animation: none;
+    --in: 1;
+    --out: 0;
+  }
+}
+
+.quito-photo::after,
+.quito-facts article > .fact-graduation,
+.quito-facts .fact-graduation i {
+  animation: none;
 }

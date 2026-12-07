@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent } from "react";
 import { StoreCatalog } from "./StoreCatalog";
+import { cartHref, isCartPage, storeHref } from "./lib/store-navigation";
 import { WorldCitySearch } from "./WorldCitySearch";
 import { FrameTrim } from "./FrameTrim";
 import { useActiveSection } from "./lib/active-section";
@@ -14,7 +15,6 @@ import { subscribeToUvUpdates } from "./lib/subscriptions";
 import { hasSupabase } from "./lib/supabase";
 import "./App.css";
 
-const HEROES = ["Instrumento centrado", "Panel dividido", "Radiómetro"] as const;
 const RAYS = Array.from({ length: 12 }, (_, index) => index * 30);
 const SECTIONS = ["hero", "quito", "productos", "comprar", "suscripcion", "pie"] as const;
 
@@ -264,10 +264,10 @@ function CityImage({ location, className }: { location: SolarLocation; className
 function HeroLinks({ city }: { city: string }) {
   return (
     <div className="hero-links">
-      <a data-sound="nav" className="button button-dark" href="#productos">
+      <a data-sound="nav" className="button button-dark" href={storeHref("#productos")}>
         Ver productos
       </a>
-      <a data-sound="nav" className="button button-outline" href="#quito">
+      <a data-sound="nav" className="button button-outline" href={storeHref("#quito")}>
         Por qué aquí<span className="visually-hidden"> · {city}</span>
       </a>
     </div>
@@ -275,10 +275,9 @@ function HeroLinks({ city }: { city: string }) {
 }
 
 export default function App() {
-  const [hero, setHero] = useState(0);
-  const [switched, setSwitched] = useState(false);
   const [quantity, setQuantity] = useState(0);
-  const { reading, selection, changeLocation, reload } = useUvReading();
+  const [cartPreviewTarget, setCartPreviewTarget] = useState<HTMLDivElement | null>(null);
+  const { reading, selection, changeLocation, reload } = useUvReading(!isCartPage);
   const { catalog, retryCatalog } = useStoreCatalog();
   const products = catalog.status === "ready" ? catalog.products : [];
   const [sound, setSound] = useState(false);
@@ -295,6 +294,9 @@ export default function App() {
   useFooterRays(footer, footerBrand);
   const active = useActiveSection(SECTIONS);
   useEffect(() => () => clickSound.current?.dispose(), []);
+  useEffect(() => {
+    if (isCartPage) document.title = "Carrito y pedido · SOLARA";
+  }, []);
 
   // Audio is created only here, inside the visitor's own click or key press.
   const toggleSound = () => {
@@ -318,7 +320,7 @@ export default function App() {
   const band = reading.value === null
     ? { name: reading.phase === "loading" ? "Midiendo…" : "Sin datos", color: "var(--uv-2)", range: "—" }
     : uvBands[uvBandIndex(reading.value)];
-  const number = <UvDial settled={switched} value={reading.value} />;
+  const number = <UvDial settled={false} value={reading.value} />;
   const readingLabel = reading.phase === "maximum" ? "Máximo previsto" : "Índice UV actual";
   const { location } = reading;
   const place = formatPlace(location);
@@ -350,7 +352,7 @@ export default function App() {
     {
       big: peakUv === null ? "—" : String(Math.round(peakUv)),
       label: "Máximo en la curva de hoy",
-      text: peakUv === null ? "Aún no hay una previsión por hora para este lugar." : "El UV suele subir al acercarse el mediodía. Consulta la curva local en el radiómetro.",
+      text: peakUv === null ? "Aún no hay una previsión por hora para este lugar." : "El UV suele subir al acercarse el mediodía. Consulta la curva local en la portada.",
       color: "var(--uv-4)",
     },
     {
@@ -374,28 +376,27 @@ export default function App() {
 
       <header className="site-header">
         <div className="header-inner">
-          <a data-sound="nav" href="#hero" aria-label="SOLARA, inicio">
+          <a data-sound="nav" href={storeHref("#hero")} aria-label="SOLARA, inicio">
             <Brand />
           </a>
           <nav aria-label="Principal">
             <a
               data-sound="nav"
-              href="#productos"
+              href={storeHref("#productos")}
               aria-current={active === "productos" ? "location" : undefined}
             >
               Productos
             </a>
-            <a
-              data-sound="nav"
-              href="#comprar"
-              aria-current={active === "comprar" ? "location" : undefined}
-            >
-              Carrito ({quantity})
-            </a>
-            <span className="uv-chip" title={readingLabel}>
+            <div className="header-cart">
+              <a data-sound="nav" href={cartHref()} aria-current={isCartPage ? "page" : undefined}>
+                Carrito ({quantity})
+              </a>
+              {!isCartPage && <div className="header-cart-preview" ref={setCartPreviewTarget} />}
+            </div>
+            {!isCartPage && <span className="uv-chip" title={readingLabel}>
               <i />
               UV {reading.value ?? "—"}
-            </span>
+            </span>}
             <button
               type="button"
               className={`sound-toggle${sound ? " is-on" : ""}`}
@@ -428,121 +429,37 @@ export default function App() {
       </header>
 
       <main id="contenido">
+        {!isCartPage && <>
         <section className="hero-section page-width" id="hero">
-          <div className="hero-switch" role="group" aria-label="Variación de portada">
-            <span>Variación de portada</span>
-            {HEROES.map((name, index) => (
-              <button
-                key={name}
-                type="button"
-                className={hero === index ? "selected" : ""}
-                aria-pressed={hero === index}
-                aria-label={`0${index + 1} ${name}`}
-                data-sound="cover"
-                onClick={() => {
-                  if (index === hero) return;
-                  setHero(index);
-                  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-                    clickSound.current?.playMotion("rise");
-                    if (index > 0 && reading.hours.length) {
-                      const max = Math.max(1, ...reading.hours.map(({ value }) => value));
-                      clickSound.current?.playSteps(reading.hours.map(({ value }) => value / max), CURVE_STEP_MS, CURVE_DELAY_MS);
-                    }
-                  }
-                  setSwitched(true);
-                }}
-              >
-                <span>0{index + 1}</span>
-                <span className="switch-name">{name}</span>
-              </button>
-            ))}
-            <span className="switch-caption">{HEROES[hero]}</span>
-          </div>
-
-          <div
-            className={`hero-panel instrument-frame hero-${hero + 1}`}
-            data-testid="hero-panel"
-            data-reveal
-          >
+          <div className="hero-panel instrument-frame hero-2" data-testid="hero-panel" data-reveal>
             <FrameTrim />
-            <div className={`hero-stage${switched ? " is-switching" : ""}`} key={hero}>
-              {hero === 0 && (
-                <div className="hero-centered">
-                  <div className="instrument-label">{readingLabel} · {place}</div>
+            <div className="hero-stage">
+              <div className="split-copy">
+                <CityImage key={location.photo?.src ?? place} className="split-photo" location={location} />
+                <div className="instrument-label">SOLARA — Protección solar de altura</div>
+                <div>
+                  <div className="photo-note">
+                    <i className="live-dot" aria-hidden="true" />
+                    {place}
+                  </div>
+                  <h1>{locationTitle}</h1>
+                  <p>Latitud {latitude}{elevation === undefined ? "" : ` · ${altitude} de altitud`}.</p>
+                </div>
+                <HeroLinks city={city} />
+              </div>
+              <div className="split-meter">
+                <div className="meter-card instrument-frame">
+                  <FrameTrim />
+                  <div className="instrument-label">
+                    {readingLabel} <span>{band.range}</span>
+                  </div>
                   {number}
                   <div className="uv-level">{band.name}</div>
-                  <h1 className="hero-title">{locationTitle}</h1>
-                  <p className="hero-sub">Protección solar de altura</p>
-                  <HeroLinks city={city} />
+                  <DayCurve reading={reading} />
                 </div>
-              )}
-              {hero === 1 && (
-                <>
-                  <div className="split-copy">
-                    <CityImage key={location.photo?.src ?? place} className="split-photo" location={location} />
-                    <div className="instrument-label">SOLARA — Protección solar de altura</div>
-                    <div>
-                      <div className="photo-note">
-                        <i className="live-dot" aria-hidden="true" />
-                        {place}
-                      </div>
-                      <h1>{locationTitle}</h1>
-                      <p>Latitud {latitude}{elevation === undefined ? "" : ` · ${altitude} de altitud`}.</p>
-                    </div>
-                    <HeroLinks city={city} />
-                  </div>
-                  <div className="split-meter">
-                    <div className="meter-card instrument-frame">
-                      <FrameTrim />
-                      <div className="instrument-label">
-                        {readingLabel} <span>{band.range}</span>
-                      </div>
-                      {number}
-                      <div className="uv-level">{band.name}</div>
-                      <DayCurve reading={reading} />
-                    </div>
-                  </div>
-                </>
-              )}
-              {hero === 2 && (
-                <>
-                  <h1 className="visually-hidden">{locationTitle} Protección solar de altura</h1>
-                  <div className="dashboard-head">
-                    <span>Radiómetro SOLARA</span>
-                    <span>{place}{elevation === undefined ? "" : ` · ${altitude}`}</span>
-                  </div>
-                  <div className="dashboard-body">
-                    <div className="dashboard-number">
-                      <div className="instrument-label">
-                        <i className="live-dot" aria-hidden="true" />
-                        {readingLabel}
-                      </div>
-                      {number}
-                      <div className="uv-level">{band.name}</div>
-                      <DayCurve reading={reading} />
-                    </div>
-                    <div className="dashboard-readings">
-                      <div className="readings-grid">
-                        {[
-                          ["Ubicación", place],
-                          ["Altitud estimada", altitude],
-                          ["Latitud", latitude],
-                          ["Nivel UV", band.name],
-                        ].map(([key, value]) => (
-                          <div key={key}>
-                            <span>{key}</span>
-                            <strong>{value}</strong>
-                          </div>
-                        ))}
-                      </div>
-                      <HeroLinks city={city} />
-                    </div>
-                  </div>
-                </>
-              )}
+              </div>
             </div>
           </div>
-
           <div className="reading-status">
             <div className="location-reading">
               <span role="status">{reading.phase === "loading" ? "Consultando el índice UV…" : reading.phase === "offline" ? `Lectura no disponible · ${place}` : `${readingLabel} · ${place}`}</span>
@@ -616,7 +533,7 @@ export default function App() {
             <div className="sun-panel" data-reveal>
               <PanelSun at="82%" />
               <div className="quito-grid">
-                <figure className="quito-photo instrument-frame" data-reveal>
+                <figure className="quito-photo instrument-frame">
                   <FrameTrim />
                   <CityImage key={location.photo?.src ?? place} location={location} />
                   <figcaption>
@@ -632,15 +549,10 @@ export default function App() {
                     <article
                       key={fact.label}
                       className="instrument-frame"
-                      data-reveal
-                      style={{ "--reveal-delay": `${order * 90}ms` } as CSSProperties}
                     >
                       <FrameTrim code={`0${order + 1}`} />
                       <strong style={{ color: fact.color }}>
-                        <span data-count aria-hidden="true">
-                          {fact.big}
-                        </span>
-                        <span className="visually-hidden">{fact.big}</span>
+                        {fact.big}
                       </strong>
                       <span>{fact.label}</span>
                       <p>{fact.text}</p>
@@ -656,7 +568,11 @@ export default function App() {
           </div>
         </section>
 
-        <StoreCatalog catalog={catalog} retryCatalog={retryCatalog} onCountChange={setQuantity} panelDecoration={<PanelSun at="72%" />} />
+        </>}
+        <StoreCatalog catalog={catalog} retryCatalog={retryCatalog} onCountChange={setQuantity}
+          cartPreviewTarget={cartPreviewTarget} panelDecoration={<PanelSun at="72%" />} />
+
+        {!isCartPage && <>
 
         <section
           className="newsletter-section page-width"
@@ -676,6 +592,7 @@ export default function App() {
             </div>
           </div>
         </section>
+        </>}
       </main>
 
       <footer className="site-footer" id="pie" ref={footer}>
@@ -686,13 +603,13 @@ export default function App() {
             </div>
             <nav className="footer-links" aria-label="Marca">
               <span>Marca</span>
-              <a data-sound="nav" href="#productos">
+              <a data-sound="nav" href={storeHref("#productos")}>
                 Productos
               </a>
-              <a data-sound="nav" href="#quito">
+              <a data-sound="nav" href={storeHref("#quito")}>
                 Por qué aquí
               </a>
-              <a data-sound="nav" href="#comprar">
+              <a data-sound="nav" href={cartHref()}>
                 Carrito
               </a>
             </nav>

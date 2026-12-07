@@ -77,7 +77,7 @@ Las tarifas de referencia provienen del MCP oficial de Dropi Ecuador del 5 de di
 | Botella plegable y mangas | USD 33,80 | GINTRACOM · USD 3,53 | SERVIENTREGA · USD 4,94 |
 | Gafas retro y sombrilla | USD 33,80 | LAARCOURIER · USD 5,12 | LAARCOURIER · USD 5,12 |
 
-El checkout simulado y las tarifas guardadas se cargan solo en desarrollo. Las fotos transparentes de los accesorios se sirven como WebP en el catálogo público. La cotización en tiempo real requiere una integración autorizada de la tienda con Dropi desde el servidor.
+En la demo de Vercel, el carrito consulta Dropi desde el servidor para una unidad del dúo TOCOBO (BM180) a USD 20,00 con destino Quito, Guayaquil o Cuenca. Configura `DROPI_INTEGRATION_KEY` como variable sensible del entorno Production en Vercel y vuelve a desplegar. El servidor usa el peso del catálogo de Dropi y solicita la cotización sin cobro contra entrega. El carrito indica si muestra una cotización en vivo o una tarifa de referencia. Los pedidos y cobros del carrito siguen siendo simulados.
 
 ### Comparación de combos
 

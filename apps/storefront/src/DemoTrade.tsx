@@ -4,7 +4,8 @@ import { getTestCharge, type TestPaymentMethod } from './lib/checkout-test'
 import { dropiQuoteDate } from './lib/dropi-test-shipping'
 import { EcuadorDeliveryFields } from './EcuadorDeliveryFields'
 import type { EcuadorDelivery } from './lib/ecuador-delivery'
-import { activeReferral, applyDemoSaleEvent, demoCommission, quoteDemoShipping, type DemoSale, type DemoScenario, type Referral, type SaleEvent, type ShipmentLine } from './lib/demo-commerce'
+import { activeReferral, applyDemoSaleEvent, demoCommission, quoteDemoShipping, type DemoQuote, type DemoSale, type DemoScenario, type Referral, type SaleEvent, type ShipmentLine } from './lib/demo-commerce'
+import { referencePrices } from './lib/catalog-prices'
 
 const usd = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' })
 const decimal = new Intl.NumberFormat('es-EC', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -24,6 +25,19 @@ const labels: Record<SaleEvent, string> = {
   'confirmed-by-store': 'Simular confirmación de la tienda',
   cancelled: 'Simular cancelación',
   returned: 'Simular devolución',
+}
+
+type LiveResult = { city: string; quote: DemoQuote | null }
+
+async function fetchDropiQuote(city: string, signal: AbortSignal): Promise<DemoQuote | null> {
+  const response = await fetch(`/api/dropi-quote?city=${encodeURIComponent(city)}`, { signal })
+  if (!response.ok) return null
+  const data: { status?: string; cents?: number; carrier?: string } = await response.json()
+  if (data.status === 'no-quote' || data.status === 'out-of-stock') return { status: data.status }
+  const { cents, carrier } = data
+  if (data.status !== 'quoted' || typeof cents !== 'number' || !Number.isSafeInteger(cents) ||
+      cents < 0 || typeof carrier !== 'string' || !carrier) return null
+  return { status: 'quoted', cents, shipments: [{ warehouse: 'Envío Dropi', carrier, cents }] }
 }
 
 function readLedger(): DemoSale[] {
@@ -59,12 +73,33 @@ export function DemoTrade({ itemsLabel, shipmentLines, subtotal, commissionCents
   const [method, setMethod] = useState<TestPaymentMethod>('usd')
   const [sales, setSales] = useState(readLedger)
   const [notice, setNotice] = useState('')
-  const quote = quoteDemoShipping(shipmentLines, destination.city, scenario, region)
+  const [liveResult, setLiveResult] = useState<LiveResult>()
+  const [line] = shipmentLines
+  const supportsLiveQuote = region === 'EC' && ['quito', 'guayaquil', 'cuenca'].includes(destination.city) &&
+    shipmentLines.length === 1 &&
+    line?.productId === 148108 && line.quantity === 1 && line.unitPriceCents === referencePrices[148108] &&
+    subtotal === referencePrices[148108]
+  const liveCity = supportsLiveQuote && scenario === 'reference' ? destination.city : ''
+  const matchingResult = liveCity && liveResult?.city === liveCity ? liveResult : undefined
+  const quotePending = Boolean(liveCity && !matchingResult)
+  const liveQuote = matchingResult?.quote
+  const quote: DemoQuote = quotePending ? { status: 'no-quote' } :
+    liveQuote ?? quoteDemoShipping(shipmentLines, destination.city, scenario, region)
   const total = quote.status === 'quoted' ? subtotal + quote.cents : null
   const charge = total === null ? null : getTestCharge(total, method)
   const paymentLabel = method === 'usdc' ? 'USDC en Solana (simulado)' : 'USD (simulado)'
   const shopperSale = sales.find(({ channel }) => channel === 'checkout')
   const promoter = referral?.code ?? null
+
+  useEffect(() => {
+    if (!liveCity) return
+    const controller = new AbortController()
+    const finish = (result: DemoQuote | null) => {
+      if (!controller.signal.aborted) setLiveResult({ city: liveCity, quote: result })
+    }
+    void fetchDropiQuote(liveCity, controller.signal).then(finish, () => finish(null))
+    return () => controller.abort()
+  }, [liveCity])
 
   useEffect(() => {
     try {
@@ -110,14 +145,16 @@ export function DemoTrade({ itemsLabel, shipmentLines, subtotal, commissionCents
           {region === 'EC' && <>
           <EcuadorDeliveryFields value={destination} onChange={setDestination} />
           <label>Escenario de prueba <select value={scenario} onChange={(event) => setScenario(event.target.value as DemoScenario)}>
-            {scenarios.map((option) => <option value={option.id} key={option.id}>{option.name}</option>)}
+            {scenarios.map((option) => <option value={option.id} key={option.id}>
+              {option.id === 'reference' && supportsLiveQuote ? 'Cotización de Dropi' : option.name}
+            </option>)}
           </select></label></>}
           <label>Moneda de prueba <select value={method} onChange={(event) => setMethod(event.target.value as TestPaymentMethod)}>
             <option value="usd">USD</option>
             <option value="usdc">USDC en Solana</option>
           </select></label>
         </div>
-        {region === 'EC' && <p className="commerce-note">La tarifa es una referencia por ciudad. La entrega a domicilio depende de la cobertura de la dirección.</p>}
+        {region === 'EC' && <p className="commerce-note">La entrega a domicilio depende de la cobertura de la dirección.</p>}
         <div role="status" className="trade-quote">
           <p>Productos <strong>{format(subtotal)}</strong></p>
           {quote.status === 'quoted' && charge && total !== null ? <>
@@ -129,11 +166,16 @@ export function DemoTrade({ itemsLabel, shipmentLines, subtotal, commissionCents
             </div>
             <p className="trade-total">Total simulado <strong>{format(total)} USD</strong></p>
             {charge.currency === 'USDC' && <p>Equivalente de prueba en Solana <strong>{decimal.format(Number(charge.minorUnits) / 10 ** charge.decimals)} USDC</strong></p>}
-            <small>Tarifas de referencia de Dropi del {dropiQuoteDate} · Sin cobro contra entrega.</small>
-          </> : <p>{region === 'international'
+            <small>{liveQuote ? 'Cotización en vivo de Dropi' :
+              `${liveCity ? 'Consulta en vivo no disponible. ' : ''}Tarifas de referencia de Dropi del ${dropiQuoteDate}`}
+              {' · Sin cobro contra entrega.'}</small>
+          </> : <p>{quotePending ? 'Consultando el flete en Dropi…'
+            : region === 'international'
             ? `Flete internacional pendiente${destinationCountry.trim() ? ` para ${destinationCountry.trim()}` : ''}. El total y el pedido estarán disponibles cuando haya una tarifa confirmada.`
             : quote.status === 'out-of-stock'
-            ? 'Dropi está sin stock en este escenario. La cotización de respaldo de Jetby está pendiente de acceso.'
+            ? liveQuote ? 'Dropi informa que el dúo está sin stock.' :
+              'Dropi está sin stock en este escenario. La cotización de respaldo de Jetby está pendiente de acceso.'
+            : liveQuote ? 'Dropi no encontró una transportadora disponible para este envío.'
             : destination.city === 'other' || /^\d{4}$/.test(destination.city)
             ? 'Para este destino hace falta cotizar la dirección antes de mostrar el total.'
             : destination.province === 'galapagos'

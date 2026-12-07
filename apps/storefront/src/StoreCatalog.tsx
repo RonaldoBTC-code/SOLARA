@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { ProductGallery } from './ProductGallery'
+import ReferralOffers from './ReferralOffers'
 import { FrameTrim } from './FrameTrim'
 import { DemoTrade, type AffiliateVisit } from './DemoTrade'
 import type { CatalogState, StoreOffer, StoreProduct } from './lib/catalog'
@@ -209,6 +210,7 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
       <p className="commerce-note">{isCjTestMode
         ? 'Los precios de los productos son costos de referencia de CJ en USD.'
         : 'Carrito de demostración. La simulación se guarda en este navegador.'}</p>
+      {!isTestMode && !isCjTestMode && <ReferralOffers />}
       {isCjTestMode && <Suspense fallback={<p role="status">Cargando cotización de CJ…</p>}>
         <CjTestCheckout lines={checkoutLines} subtotal={subtotal} />
       </Suspense>}

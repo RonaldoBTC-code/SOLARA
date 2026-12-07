@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState } from 'react'
+import CjDevnetReceipt from './CjDevnetReceipt'
 import { FrameTrim } from './FrameTrim'
 import { cjNewYorkQuote, getCjTestQuote } from './lib/cj-test-catalog'
 import type { CheckoutCartLine } from './lib/dropi-test-shipping'
@@ -41,5 +42,6 @@ export default function CjTestCheckout({ lines, subtotal }: { lines: readonly Ch
     {quotedTotal !== null && <Suspense fallback={<p role="status">Cargando la prueba de Solana Devnet…</p>}>
       <DevnetPayment key={quotedTotal} amountCents={quotedTotal} scope="cj-10001" />
     </Suspense>}
+    <CjDevnetReceipt />
   </>
 }

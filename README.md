@@ -29,7 +29,7 @@ Las ofertas afiliadas abren fichas de prueba. El clic se cuenta en la sesión. U
 
 Selecciona **Fuera de Ecuador** en el carrito para comprobar el estado sin tarifa. La demo deja pendiente el flete internacional y bloquea el registro de pedidos para ese destino. La cobertura de Dropi y Jetby en este flujo se limita a Ecuador.
 
-En el [catálogo de pruebas de CJ](https://solara-ecuador-demo.vercel.app/?checkout=cj#productos), agrega la visera A/M y la gorra Peaked Cap. El checkout muestra el flete conjunto de referencia de USD 7,84 para una unidad de cada SKU con destino Nueva York, ZIP 10001. Los precios son costos de referencia del proveedor. Con esa combinación, Phantom puede firmar el total de 11,84 USDC de Solana Devnet. La prueba queda fuera de los pedidos de SOLARA.
+En el [catálogo de pruebas de CJ](https://solara-ecuador-demo.vercel.app/?checkout=cj#productos), agrega la visera A/M y la gorra Peaked Cap. El checkout muestra el flete conjunto de referencia de USD 7,84 para una unidad de cada SKU con destino Nueva York, ZIP 10001. Los precios son costos de referencia del proveedor. Con esa combinación, Phantom puede firmar el total de 11,84 USDC de Solana Devnet. La prueba queda fuera de los pedidos de SOLARA. El comprobante de demostración se lee de Supabase e incluye el total y un enlace a Solana Explorer.
 
 - **Proveedor internacional.** [CJdropshipping](https://developers.cjdropshipping.com/en/api/api2/api/logistic.html) permite calcular el flete por variante, cantidad, país de origen y destino con un token de acceso. Tiene [pedidos de prueba simulados](https://developers.cjdropshipping.com/en/api/start/sandbox.html). La [visera plegable](https://cjdropshipping.com/product/soft-folding-sun-visor-outdoor-basin-p-1584818432908996608.html) y la [gorra de verano](https://cjdropshipping.com/product/ice-sensitive-sun-protection-cooling-cold-air-conditioning-cap-p-1793176932054478848.html) son candidatas. Verifica stock, coste total y transportista por país antes de publicar una oferta. Los protectores requieren revisión por destino. [Regulación de protectores solares en EE. UU.](https://www.fda.gov/drugs/understanding-over-counter-medicines/sunscreen-how-help-protect-your-skin-sun)
 - **Alternativa de abastecimiento.** AliExpress mediante DSers ofrece comparación por SKU y país. El coste y la disponibilidad se revisan por vendedor. [Reglas de envío de DSers](https://www.dsers.com/en/features/shipping-settings)
@@ -67,3 +67,9 @@ Para ver el catálogo y el checkout de pruebas, abre `/?checkout=pruebas#product
 - [`scripts`](scripts) — comprobación de la API de Dropi y del pedido de sandbox. [Guía de Dropi Ecuador](docs/DROPI.md)
 
 **Verificación:** `npm run lint`, `npm test` y `npm run build` desde `apps/storefront`. GitHub Actions ejecuta los tres en cada push y pull request a `main`.
+
+### Ofertas de tiendas afiliadas
+
+En la sección [Compras por referido](https://solara-ecuador-demo.vercel.app/#referidos), el cliente abre la oferta en la tienda externa. Esa tienda gestiona el cobro, envío y devoluciones, y liquida la comisión por compras elegibles según su programa. El carrito y Phantom siguen siendo pruebas.
+
+Para publicar una oferta, genera un enlace de producto desde la cuenta afiliada de SOLARA, verifica que entregue en el mercado indicado y registra la ficha en `store_referral_offers` con su título, mercado, proveedor y enlace oficial. Activa `is_published` cuando la oferta esté lista. Los proveedores admitidos son `tiendamia`, `aliexpress` y `amazon-us`. Las ofertas publicadas son de solo lectura desde la web.

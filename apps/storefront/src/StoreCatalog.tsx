@@ -57,6 +57,15 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
   const [visit, setVisit] = useState<AffiliateVisit | null>(null)
   const { referral, pending: referralPending } = useDemoReferral()
   const offerClicks = useRef(new Map<string, number>())
+  const initialReferralLink = useRef(window.location.hash === '#referidos')
+
+  useEffect(() => {
+    if (catalog.status === 'loading' || !initialReferralLink.current) return
+    initialReferralLink.current = false
+    if (window.location.hash === '#referidos') {
+      document.getElementById('referidos')?.scrollIntoView({ behavior: 'instant' })
+    }
+  }, [catalog.status])
 
   useEffect(() => {
     try {

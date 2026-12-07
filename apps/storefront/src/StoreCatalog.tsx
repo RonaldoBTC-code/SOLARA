@@ -378,7 +378,7 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
           <a className="button button-dark button-small" href={shopifyCheckout.href} data-sound="nav">Continuar a Shopify</a>
         </> : <div role="status">
           {shopifyCheckout.pending.length > 0 && <p>Para continuar en Shopify, quita del carrito los productos pendientes de vincular: {shopifyCheckout.pending.join(', ')}.</p>}
-          {shopifyCheckout.quantityLimits.length > 0 && <p>Deja una unidad por ficha para aplicar el envío disponible: {shopifyCheckout.quantityLimits.join(', ')}.</p>}
+          {shopifyCheckout.quantityLimits.length > 0 && <p>Deja una unidad por producto, contando los que incluye cada combo: {shopifyCheckout.quantityLimits.join(', ')}.</p>}
           {shopifyCheckout.needsSeparateCheckout && <p>Estos productos tienen tarifas de prueba separadas. Prueba un grupo de productos a la vez.</p>}
         </div>}
       </section>}

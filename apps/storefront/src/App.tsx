@@ -572,9 +572,9 @@ export default function App() {
           <div className="uv-scale instrument-frame" data-testid="uv-scale" data-reveal>
             <FrameTrim />
             <div className="scale-head">
-              <span className="eyebrow">Escala OMS</span>
+              <span className="eyebrow">Escala UV global · OMS</span>
               <span>
-                UV {reading.value ?? "—"} · {band.name}
+                {place} · UV {reading.value ?? "—"} · {band.name}
               </span>
             </div>
             <div className="scale-items">

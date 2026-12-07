@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { ProductGallery } from './ProductGallery'
+import PartnerProducts from './ReferralOffers'
 import { cjTestCatalog } from './lib/cj-test-catalog'
 import { FrameTrim } from './FrameTrim'
 import { CourierComparison } from './CourierComparison'
@@ -11,6 +12,7 @@ import { useDemoReferral } from './lib/use-demo-referral'
 
 const usd = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' })
 const maxPreviewQuantity = 10
+const storefrontAnchors = new Set(['#referidos', '#tiendas', '#guia-de-compra'])
 const cjProducts = cjTestCatalog.products
 const cjIds = new Set(cjProducts.map(({ dropi_id }) => String(dropi_id)))
 const cartStorageKey = isCjTestMode ? 'solara.cj-test-cart.v1' : isTestMode ? 'solara.test-cart.v1' : 'solara.preview-cart.v1'
@@ -51,13 +53,14 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
 }) {
   const [cart, setCart] = useState(readCart)
   const { referral, pending: referralPending } = useDemoReferral()
-  const initialReferralLink = useRef(window.location.hash === '#referidos')
+  const initialStorefrontAnchor = useRef(window.location.hash)
 
   useEffect(() => {
-    if (catalog.status === 'loading' || !initialReferralLink.current) return
-    initialReferralLink.current = false
-    if (window.location.hash === '#referidos') {
-      document.getElementById('referidos')?.scrollIntoView({ behavior: 'instant' })
+    if (catalog.status === 'loading') return
+    const target = initialStorefrontAnchor.current
+    initialStorefrontAnchor.current = ''
+    if (storefrontAnchors.has(target) && window.location.hash === target) {
+      document.getElementById(target.slice(1))?.scrollIntoView({ behavior: 'instant' })
     }
   }, [catalog.status])
 
@@ -122,6 +125,7 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
     <section className="products-section page-width" id="productos" aria-labelledby="products-title">
       <div className="eyebrow">{isCjTestMode ? 'CJdropshipping · Catálogo de pruebas' : 'Protección solar · Demo de hackatón'}</div>
       <h2 id="products-title" data-reveal>Catálogo.</h2>
+      {!isTestMode && !isCjTestMode && <p><a className="store-cart-link" data-sound="nav" href="#tiendas">Ver accesorios de SHEIN y Temu</a></p>}
       {catalog.status === 'loading' && <p role="status">Cargando catálogo…</p>}
       {catalog.status === 'error' && <div role="status">
         <p>No pudimos cargar el catálogo.</p>
@@ -207,6 +211,8 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
       </div>
       <a className="store-cart-link" href="#comprar" data-sound="nav">Ver carrito ({count})</a>
     </section>}
+
+    {!isTestMode && !isCjTestMode && <PartnerProducts />}
 
     <section className="buy-section page-width" id="comprar" aria-labelledby="cart-title">
       <div className="eyebrow">Vista previa</div>

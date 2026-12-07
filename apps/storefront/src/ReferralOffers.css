@@ -1,0 +1,83 @@
+.referral-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 0.75rem;
+  margin-block: 1rem;
+}
+
+.referral-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--paper);
+  scroll-margin-top: 5rem;
+}
+
+.referral-card .store-gallery {
+  margin: 0;
+  border-bottom: 1px solid var(--ink);
+}
+
+.referral-card .store-gallery-frame {
+  aspect-ratio: 4 / 3;
+  background: var(--paper);
+}
+
+.referral-card .store-gallery-frame img {
+  width: 100%;
+  height: 100%;
+  padding: 0.65rem;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+.referral-card-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  flex: 1;
+  padding: 0.85rem;
+}
+
+.referral-card-info h3,
+.referral-card-info p {
+  margin: 0;
+}
+
+.referral-card-info h3 {
+  font-size: 1.2rem;
+  line-height: 1.2;
+}
+
+.referral-card-market {
+  font: 0.75rem / 1.4 var(--font-mono);
+}
+
+.referral-link,
+.referral-guide-link {
+  align-self: flex-start;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
+.referral-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  font-weight: 700;
+}
+
+.referral-guide {
+  display: grid;
+  gap: 0.6rem;
+  padding-inline-start: 1.25rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .referral-card[data-reveal] {
+      animation-range: entry 0% entry 130px, exit max(-80px, calc(100% - 230px)) exit 100%;
+    }
+  }
+}

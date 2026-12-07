@@ -8,7 +8,6 @@ const recipient = new PublicKey('Wdip4qTLHXX7rLQxx31HnmLf55GJzMNXyCJB8ko7ZoJ')
 const tokenProgram = new PublicKey('TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA')
 const associatedTokenProgram = new PublicKey('ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL')
 const lighthouseProgram = new PublicKey('L2TExMFKdjpN9kozasaurPirfHy9P8sbXoAN1qA3S95')
-const amount = 1_000_000n
 const decimals = 6
 const connection = new Connection('https://api.devnet.solana.com', {
   commitment: 'confirmed',
@@ -54,11 +53,22 @@ async function assertDevnet() {
   if (await connection.getGenesisHash() !== genesisHash) throw new Error('No se pudo verificar Solana Devnet.')
 }
 
-export function buildDevnetTransfer(payer: PublicKey, reference: PublicKey, blockhash: string) {
+export const formatDevnetUsdc = (cents: number) => usdcNumber.format(cents / 100)
+
+const usdcNumber = new Intl.NumberFormat('es-EC', { maximumFractionDigits: 2 })
+
+function toUsdcMinorUnits(cents: number) {
+  if (!Number.isSafeInteger(cents) || cents < 1 || BigInt(cents) * 10_000n > 0xffffffffffffffffn) {
+    throw new RangeError('Importe de prueba inválido.')
+  }
+  return BigInt(cents) * 10_000n
+}
+
+export function buildDevnetTransfer(payer: PublicKey, reference: PublicKey, blockhash: string, amountCents = 100) {
   // SPL Token TransferChecked: instruction discriminator, u64 amount, u8 decimals.
   const data = Buffer.alloc(10)
   data[0] = 12
-  new DataView(data.buffer, data.byteOffset, data.byteLength).setBigUint64(1, amount, true)
+  new DataView(data.buffer, data.byteOffset, data.byteLength).setBigUint64(1, toUsdcMinorUnits(amountCents), true)
   data[9] = decimals
 
   return new Transaction({ feePayer: payer, recentBlockhash: blockhash }).add(
@@ -119,7 +129,8 @@ export function matchesDevnetTransfer(expected: Transaction, signed: Transaction
   return tokenInstructions === 1 && limits <= 1 && prices <= 1 && assertions <= 3
 }
 
-export async function signDevnetPayment(onSigned: (receipt: DevnetReceipt) => void) {
+export async function signDevnetPayment(onSigned: (receipt: DevnetReceipt) => void, amountCents = 100) {
+  const amount = toUsdcMinorUnits(amountCents)
   const provider = (window as Window & { phantom?: { solana?: PhantomProvider } }).phantom?.solana
   if (!provider?.isPhantom) throw new Error('Abre esta página en un navegador con la extensión Phantom.')
   await assertDevnet()
@@ -135,15 +146,15 @@ export async function signDevnetPayment(onSigned: (receipt: DevnetReceipt) => vo
     connection.getLatestBlockhash(),
   ])
   if (!sourceInfo || BigInt((await connection.getTokenAccountBalance(source)).value.amount) < amount) {
-    throw new Error('La cuenta de Phantom necesita al menos 1 USDC de Solana Devnet.')
+    throw new Error(`La cuenta de Phantom necesita al menos ${formatDevnetUsdc(amountCents)} USDC de Solana Devnet.`)
   }
   if (!destinationInfo?.owner.equals(tokenProgram)) {
     throw new Error('La cuenta receptora de Devnet no está disponible.')
   }
 
   const reference = Keypair.generate().publicKey
-  const transaction = buildDevnetTransfer(payer, reference, block.blockhash)
-  const expected = buildDevnetTransfer(payer, reference, block.blockhash)
+  const transaction = buildDevnetTransfer(payer, reference, block.blockhash, amountCents)
+  const expected = buildDevnetTransfer(payer, reference, block.blockhash, amountCents)
   const fee = (await connection.getFeeForMessage(transaction.compileMessage())).value
   if (fee === null) throw new Error('Devnet no devolvió la comisión de red. Inténtalo de nuevo.')
   if (lamports < fee) throw new Error('La cuenta de Phantom necesita SOL de Devnet para la comisión de red.')
@@ -168,7 +179,8 @@ export async function signDevnetPayment(onSigned: (receipt: DevnetReceipt) => vo
   return receipt
 }
 
-export async function checkDevnetPayment(receipt: DevnetReceipt): Promise<DevnetResult> {
+export async function checkDevnetPayment(receipt: DevnetReceipt, amountCents = 100): Promise<DevnetResult> {
+  const amount = toUsdcMinorUnits(amountCents)
   await assertDevnet()
   const status = (await connection.getSignatureStatuses([receipt.signature], { searchTransactionHistory: true })).value[0]
   if (status?.err) return 'failed'

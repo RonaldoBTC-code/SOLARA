@@ -42,6 +42,16 @@ test('accepts Phantom assertions and rejects unrelated instructions or fee chang
   assert.equal(matchesDevnetTransfer(expected, higherFee), false)
 })
 
+test('encodes the CJ checkout total in USDC and rejects a changed amount', () => {
+  const payer = Keypair.generate().publicKey
+  const reference = Keypair.generate().publicKey
+  const blockhash = PublicKey.default.toBase58()
+  const transaction = buildDevnetTransfer(payer, reference, blockhash, 1184)
+  assert.equal(transaction.instructions[2].data.readBigUInt64LE(1), 11_840_000n)
+  assert.equal(matchesDevnetTransfer(transaction, buildDevnetTransfer(payer, reference, blockhash)), false)
+  assert.throws(() => buildDevnetTransfer(payer, reference, blockhash, 11.84), RangeError)
+})
+
 test('restores only well-formed Devnet receipts', () => {
   const receipt = {
     signature: bs58.encode(new Uint8Array(64)),

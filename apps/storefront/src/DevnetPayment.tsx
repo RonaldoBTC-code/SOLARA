@@ -1,16 +1,15 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { FrameTrim } from './FrameTrim'
-import { checkDevnetPayment, isDevnetReceipt, signDevnetPayment, type DevnetReceipt, type DevnetResult } from './lib/solana-devnet'
+import { checkDevnetPayment, formatDevnetUsdc, isDevnetReceipt, signDevnetPayment, type DevnetReceipt, type DevnetResult } from './lib/solana-devnet'
 
-const receiptKey = 'solara.devnet-payment.v1'
-const messages: Record<DevnetResult, string> = {
+const defaultReceiptKey = 'solara.devnet-payment.v1'
+const messages: Record<Exclude<DevnetResult, 'finalized'>, string> = {
   pending: 'Esperando confirmación en Solana Devnet.',
-  finalized: 'Transferencia confirmada en Devnet · 1 USDC de prueba.',
   failed: 'La transferencia de prueba falló en Devnet.',
   expired: 'La firma venció en Devnet. Puedes iniciar otra prueba.',
 }
 
-function loadReceipt() {
+function loadReceipt(receiptKey: string) {
   try {
     const value: unknown = JSON.parse(sessionStorage.getItem(receiptKey) ?? 'null')
     return isDevnetReceipt(value) ? value : null
@@ -19,12 +18,20 @@ function loadReceipt() {
   }
 }
 
-export default function DevnetPayment() {
-  const [receipt, setReceipt] = useState(loadReceipt)
+export default function DevnetPayment({ amountCents = 100, scope }: { amountCents?: number; scope?: string }) {
+  const receiptKey = scope ? `${defaultReceiptKey}.${scope}.${amountCents}` : defaultReceiptKey
+  const amount = formatDevnetUsdc(amountCents)
+  const [receipt, setReceipt] = useState(() => loadReceipt(receiptKey))
   const [notice, setNotice] = useState('')
   const [result, setResult] = useState<DevnetResult>('pending')
   const [busy, setBusy] = useState(false)
   const inProgress = useRef(false)
+  const active = useRef(false)
+
+  useLayoutEffect(() => {
+    active.current = true
+    return () => { active.current = false }
+  }, [])
 
   useEffect(() => {
     if (!receipt) return
@@ -32,7 +39,7 @@ export default function DevnetPayment() {
     let timer: ReturnType<typeof setTimeout>
 
     async function poll(current: DevnetReceipt, remaining: number) {
-      const next = await checkDevnetPayment(current).catch(() => 'pending' as const)
+      const next = await checkDevnetPayment(current, amountCents).catch(() => 'pending' as const)
       if (cancelled) return
       setResult(next)
       if (next === 'pending' && remaining > 0) {
@@ -45,7 +52,7 @@ export default function DevnetPayment() {
       cancelled = true
       clearTimeout(timer)
     }
-  }, [receipt])
+  }, [amountCents, receipt])
 
   async function run() {
     if (inProgress.current) return
@@ -55,11 +62,12 @@ export default function DevnetPayment() {
     let signed = false
     try {
       await signDevnetPayment((next) => {
+        if (!active.current) throw new Error('Cambió el carrito antes de enviar la transferencia.')
         sessionStorage.setItem(receiptKey, JSON.stringify(next))
         signed = true
         setResult('pending')
         setReceipt(next)
-      })
+      }, amountCents)
       setNotice('')
     } catch (error) {
       const rejected = typeof error === 'object' && error !== null && 'code' in error && error.code === 4001
@@ -78,7 +86,7 @@ export default function DevnetPayment() {
     inProgress.current = true
     setBusy(true)
     try {
-      setResult(await checkDevnetPayment(current))
+      setResult(await checkDevnetPayment(current, amountCents))
       setNotice('')
     } catch {
       setNotice('Devnet no respondió. Puedes volver a verificar esta misma firma.')
@@ -94,12 +102,12 @@ export default function DevnetPayment() {
       <h3 id="solana-devnet-title">Prueba con Phantom</h3>
       <span>Solana Devnet</span>
     </header>
-    <p>Transfiere <strong>1 USDC de prueba</strong> a la cuenta de demostración. Esta transferencia se registra en Devnet y queda fuera de los pedidos de SOLARA.</p>
-    <p>En Phantom, selecciona Solana Devnet. Necesitas 1 USDC de esa red y SOL de prueba para la comisión.</p>
+    <p>Transfiere <strong>{amount} USDC de prueba</strong> a la cuenta de demostración. Esta transferencia se registra en Devnet y queda fuera de los pedidos de SOLARA.</p>
+    <p>En Phantom, selecciona Solana Devnet. Necesitas {amount} USDC de esa red y SOL de prueba para la comisión.</p>
     <div className="trade-actions">
       {(!receipt || result === 'expired' || result === 'failed') &&
         <button type="button" className="button button-dark button-small" disabled={busy} onClick={run}>
-          Probar 1 USDC con Phantom
+          Probar {amount} USDC con Phantom
         </button>}
       {receipt && <>
         {result === 'pending' &&
@@ -111,6 +119,6 @@ export default function DevnetPayment() {
         </a>
       </>}
     </div>
-    {(receipt || notice) && <div role="status">{receipt && <p>{messages[result]}</p>}{notice && <p>{notice}</p>}</div>}
+    {(receipt || notice) && <div role="status">{receipt && <p>{result === 'finalized' ? `Transferencia confirmada en Devnet · ${amount} USDC de prueba.` : messages[result]}</p>}{notice && <p>{notice}</p>}</div>}
   </section>
 }

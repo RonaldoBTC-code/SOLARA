@@ -21,6 +21,24 @@ test('quotes the combo in Guayaquil and Cuenca using the existing reference rate
   }
 })
 
+test('quotes Gintracom only for one of each TOCOBO stick at the declared prices', () => {
+  const cotton = { productId: 134506, unitPriceCents: 1500, quantity: 1 }
+  const cica = { productId: 134507, unitPriceCents: 1500, quantity: 1 }
+  const subtotal = cotton.unitPriceCents + cica.unitPriceCents
+
+  for (const [city, cents, total] of [['quito', 350, 3350], ['guayaquil', 511, 3511], ['cuenca', 511, 3511]]) {
+    assert.deepEqual(quoteDemoShipping([cica, cotton], city), {
+      status: 'quoted', shipments: [{ warehouse: 'Envío Dropi', carrier: 'GINTRACOM', cents }], cents,
+    })
+    assert.equal(subtotal + cents, total)
+  }
+
+  for (const lines of [[cotton], [cotton, cotton], [cotton, { ...cica, quantity: 2 }],
+    [cotton, { ...cica, unitPriceCents: 1499 }], [cotton, cica, combo[0]]]) {
+    assert.deepEqual(quoteDemoShipping(lines, 'quito'), { status: 'no-quote' })
+  }
+})
+
 test('handles unavailability and uses both warehouse rates for a split', () => {
   assert.equal(quoteDemoShipping(combo, 'cuenca', 'out-of-stock').status, 'out-of-stock')
   assert.equal(quoteDemoShipping(combo, 'cuenca', 'no-quote').status, 'no-quote')

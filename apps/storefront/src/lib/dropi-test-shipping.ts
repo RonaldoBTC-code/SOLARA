@@ -6,7 +6,7 @@ export type CheckoutCartLine = {
   quantity: number
 }
 
-export const dropiQuoteDate = '5–6 dic. 2026'
+export const dropiQuoteDate = '5–7 dic. 2026'
 export const shippingDestinations = [
   { id: 'guayaquil', name: 'Guayaquil' },
   { id: 'cuenca', name: 'Cuenca' },
@@ -120,6 +120,14 @@ const retroQuote: ShippingQuote = {
   rates: { guayaquil: retroRates, cuenca: retroRates },
 }
 
+const tocoboQuote: ShippingQuote = {
+  rates: {
+    quito: [{ carrier: 'GINTRACOM', costCents: 350 }],
+    guayaquil: [{ carrier: 'GINTRACOM', costCents: 511 }],
+    cuenca: [{ carrier: 'GINTRACOM', costCents: 511 }],
+  },
+}
+
 function includesQuotedUnit(lines: readonly CheckoutCartLine[], id: keyof typeof referencePrices) {
   return lines.some((line) => line.productId === id && line.quantity === 1 && line.unitPriceCents === referencePrices[id])
 }
@@ -130,6 +138,7 @@ export function getDropiTestQuote(lines: readonly CheckoutCartLine[]): ShippingQ
       if (includesQuotedUnit(lines, 179293)) return accessoriesQuote
       if (includesQuotedUnit(lines, 144782)) return hydrationQuote
     }
+    if (includesQuotedUnit(lines, 134506) && includesQuotedUnit(lines, 134507)) return tocoboQuote
     if (includesQuotedUnit(lines, 151535) && includesQuotedUnit(lines, 151830)) return retroQuote
     return undefined
   }

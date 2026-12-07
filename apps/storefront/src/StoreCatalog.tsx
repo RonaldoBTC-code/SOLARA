@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'rea
 import { ProductGallery } from './ProductGallery'
 import ReferralOffers from './ReferralOffers'
 import { FrameTrim } from './FrameTrim'
+import { CourierComparison } from './CourierComparison'
 import { DemoTrade, type AffiliateVisit } from './DemoTrade'
 import type { CatalogState, StoreOffer, StoreProduct } from './lib/catalog'
 import { activeReferral, providerNames, type ShipmentLine } from './lib/demo-commerce'
@@ -210,6 +211,7 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
       <p className="commerce-note">{isCjTestMode
         ? 'Los precios de los productos son costos de referencia de CJ en USD.'
         : 'Carrito de demostración. La simulación se guarda en este navegador.'}</p>
+      {!isTestMode && <p><a className="button button-outline button-small" data-sound="nav" href="#couriers">Comparar couriers Miami → Ecuador</a></p>}
       {!isTestMode && !isCjTestMode && <ReferralOffers />}
       {isCjTestMode && <Suspense fallback={<p role="status">Cargando cotización de CJ…</p>}>
         <CjTestCheckout lines={checkoutLines} subtotal={subtotal} />
@@ -221,5 +223,6 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
         shipmentLines={checkoutLines} subtotal={subtotal} commissionCents={simulatedCommission}
         referral={referral} referralPending={referralPending} visit={visit} />}
     </section>
+    {!isTestMode && <CourierComparison />}
   </>
 }

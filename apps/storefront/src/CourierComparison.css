@@ -1,0 +1,119 @@
+.courier-section {
+  margin-block: clamp(2.5rem, 8vw, 6rem);
+}
+
+.courier-section h2 {
+  margin-block: 0.35rem;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  line-height: 1;
+}
+
+.courier-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr));
+  gap: 0.75rem;
+  padding: 1rem;
+}
+
+.courier-controls label {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.courier-controls select {
+  min-height: 2.75rem;
+  padding-inline: 0.5rem;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  font: inherit;
+}
+
+.courier-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 0.75rem;
+}
+
+.courier-card {
+  display: flex;
+  min-width: 0;
+  padding: 1rem;
+}
+
+.courier-card-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.courier-card h3 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.courier-card dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: 0.65rem;
+  padding-block: 0.6rem;
+  margin-block: 0.65rem 0;
+  border-block: 1px solid var(--ink);
+}
+
+.courier-card dt,
+.courier-card .courier-price-label,
+.courier-note {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.courier-card dd {
+  margin: 0.25rem 0 0;
+  font-weight: 700;
+}
+
+.courier-card p {
+  margin: 0.55rem 0;
+}
+
+.courier-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
+  margin-top: auto;
+  padding-top: 0.4rem;
+}
+
+.courier-actions a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+.courier-selection:not(:empty) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .courier-card[data-reveal] {
+      animation-range: entry 0% entry 145px, exit max(-80px, calc(100% - 220px)) exit 100%;
+    }
+
+    .courier-card dl {
+      translate: 0 calc(var(--apart) * 20px);
+    }
+  }
+}

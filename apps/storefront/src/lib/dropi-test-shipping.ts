@@ -6,10 +6,11 @@ export type CheckoutCartLine = {
   quantity: number
 }
 
-export const dropiQuoteDate = '5 dic. 2026'
+export const dropiQuoteDate = '5–6 dic. 2026'
 export const shippingDestinations = [
   { id: 'guayaquil', name: 'Guayaquil' },
   { id: 'cuenca', name: 'Cuenca' },
+  { id: 'quito', name: 'Quito' },
 ] as const
 
 type Destination = (typeof shippingDestinations)[number]['id']
@@ -17,7 +18,7 @@ type Destination = (typeof shippingDestinations)[number]['id']
 type ShippingRate = { carrier: string; costCents: number }
 type ShippingQuote = {
   origin?: string
-  rates: Record<Destination, ShippingRate[]>
+  rates: Partial<Record<Destination, ShippingRate[]>>
 }
 type ProductQuote = ShippingQuote & { unitPriceCents: number }
 
@@ -35,6 +36,12 @@ const quotes: Readonly<Partial<Record<number, ProductQuote>>> = {
     rates: {
       guayaquil: [...commonRates, { carrier: 'VELOCES', costCents: 529 }],
       cuenca: commonRates,
+      quito: [
+        { carrier: 'GINTRACOM', costCents: 343 },
+        { carrier: 'SERVIENTREGA', costCents: 365 },
+        { carrier: 'LAARCOURIER', costCents: 380 },
+        { carrier: 'VELOCES', costCents: 414 },
+      ],
     },
   },
   78455: {

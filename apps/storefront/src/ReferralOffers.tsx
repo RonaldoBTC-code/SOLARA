@@ -8,12 +8,12 @@ import { getReferralLink, referralProviders, type ReferralOffer } from './lib/re
 const productDetails: Partial<Record<string, { provider: ReferralOffer['provider']; image: string; description: string }>> = {
   'shein-visera-deportiva-eeuu': {
     provider: 'shein',
-    image: 'https://img.ltwebstatic.com/images3_spmp/2025/01/04/03/1735989907535bf752e71d2c4f74a302441b8c91aa_thumbnail_405x552.jpg',
+    image: '/products/solara-shein-visera-cutout.webp',
     description: 'Visera unisex de copa abierta para correr, caminar o entrenar al aire libre.',
   },
   'temu-gorra-malla-eeuu': {
     provider: 'temu',
-    image: 'https://img.kwcdn.com/product/fancy/788e891e-efd0-4925-bb7d-cce200da2e48.jpg?imageView2/2/w/360/q/80/format/avif',
+    image: '/products/solara-temu-gorra-cutout.webp',
     description: 'Gorra ligera con paneles de malla para caminatas y actividades al aire libre.',
   },
 }

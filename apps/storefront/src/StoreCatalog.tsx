@@ -6,6 +6,7 @@ import { FrameTrim } from './FrameTrim'
 import { CourierComparison } from './CourierComparison'
 import { DemoTrade } from './DemoTrade'
 import type { CatalogState, StoreOffer, StoreProduct } from './lib/catalog'
+import { catalogCategories, productCategory, type CatalogCategory } from './lib/catalog-categories'
 import { providerNames, type ShipmentLine } from './lib/demo-commerce'
 import { isCjTestMode, isTestMode } from './lib/store-catalog'
 import { useDemoReferral } from './lib/use-demo-referral'
@@ -14,12 +15,13 @@ const usd = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' 
 const maxPreviewQuantity = 10
 const productsPerPage = 18
 const noProducts: StoreProduct[] = []
+const normalizeSearch = (value: string) => value.trim().toLocaleLowerCase('es').normalize('NFD').replace(/\p{M}/gu, '')
 const storefrontAnchors = new Set(['#referidos', '#tiendas', '#guia-de-compra'])
 const cjProducts = cjTestCatalog.products
 const cjIds = new Set(cjProducts.map(({ dropi_id }) => String(dropi_id)))
 const cartStorageKey = isCjTestMode ? 'solara.cj-test-cart.v1' : isTestMode ? 'solara.test-cart.v1' : 'solara.preview-cart.v1'
 const TestCheckout = import.meta.env.DEV && isTestMode ? lazy(() => import('./TestCheckout')) : null
-const CjTestCheckout = lazy(() => import('./CjTestCheckout'))
+const CjDestinationCheckout = lazy(() => import('./CjDestinationCheckout'))
 
 type CartItem = { id: string; name: string; priceCents: number; commissionCents: number; products: readonly StoreProduct[] }
 
@@ -55,6 +57,7 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
 }) {
   const [cart, setCart] = useState(readCart)
   const [productSearch, setProductSearch] = useState('')
+  const [category, setCategory] = useState<CatalogCategory | ''>('')
   const [productLimit, setProductLimit] = useState(productsPerPage)
   const [productJump, setProductJump] = useState('')
   const { referral, pending: referralPending } = useDemoReferral()
@@ -87,6 +90,7 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
       const index = products.findIndex(({ dropi_id }) => String(dropi_id) === id)
       if (index === -1) return
       setProductSearch('')
+      setCategory('')
       setProductLimit((limit) => Math.max(limit, (Math.floor(index / productsPerPage) + 1) * productsPerPage))
       setProductJump(`producto-${id}`)
     }
@@ -108,13 +112,18 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
     return () => cancelAnimationFrame(frame)
   }, [productJump])
 
-  const query = productSearch.trim().toLocaleLowerCase('es').normalize('NFD').replace(/\p{M}/gu, '')
-  const matchingProducts = query ? products.filter((product) =>
-    product.name.toLocaleLowerCase('es').normalize('NFD').replace(/\p{M}/gu, '').includes(query),
-  ) : products
+  const query = normalizeSearch(productSearch)
+  const matchesQuery = (name: string) => normalizeSearch(name).includes(query)
+  const matchingProducts = products.filter((product) =>
+    (!category || productCategory(product) === category) && matchesQuery(product.name),
+  )
   const visibleProducts = matchingProducts.slice(0, productLimit)
-
   const combos = catalog.status === 'ready' ? catalog.combos : []
+  const matchingCombos = !category || category === 'Combos'
+    ? combos.filter(({ name }) => matchesQuery(name))
+    : []
+  const resultCount = matchingProducts.length + matchingCombos.length
+
   const offers = catalog.status === 'ready' ? catalog.offers : undefined
   const offerKey = (offer: StoreOffer) => offer.product_id === null ? `combo:${offer.combo_slug}` : String(offer.product_id)
   const primary = new Map(offers?.filter((offer) => offer.provider === 'dropi' && offer.channel === 'storefront').map((offer) => [offerKey(offer), offer]))
@@ -174,16 +183,26 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
       </div>}
       {catalog.status === 'ready' && products.length === 0 && <p role="status">Por ahora no hay productos publicados.</p>}
       {products.length > productsPerPage && <div className="catalog-search">
-        <label htmlFor="catalog-search">Buscar en el catálogo</label>
-        <input id="catalog-search" type="search" placeholder="Gafas, sombrero, protector solar…"
-          value={productSearch} onChange={(event) => {
-            setProductSearch(event.target.value)
+        <label>Buscar en el catálogo
+          <input type="search" placeholder="Gafas, sombrero, protector solar…"
+            value={productSearch} onChange={(event) => {
+              setProductSearch(event.target.value)
+              setProductLimit(productsPerPage)
+            }} />
+        </label>
+        <label>Categoría
+          <select value={category} onChange={(event) => {
+            setCategory(event.target.value as CatalogCategory | '')
             setProductLimit(productsPerPage)
-          }} />
-        <span role="status">{matchingProducts.length} {matchingProducts.length === 1 ? 'producto' : 'productos'}</span>
+          }}>
+            <option value="">Todas las categorías</option>
+            {catalogCategories.map((name) => <option key={name}>{name}</option>)}
+          </select>
+        </label>
+        <span role="status">{resultCount} {resultCount === 1 ? 'resultado' : 'resultados'}</span>
       </div>}
-      {query && matchingProducts.length === 0 && <p>No encontramos productos con ese nombre.</p>}
-      {(visibleProducts.length > 0 || (!query && combos.length > 0)) && <>
+      {(query || category) && resultCount === 0 && <p>No encontramos productos con esos filtros.</p>}
+      {(visibleProducts.length > 0 || matchingCombos.length > 0) && <>
         <div className="sun-panel" data-reveal>
           {panelDecoration}
           <div className="store-product-grid">
@@ -192,7 +211,7 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
               <ProductGallery name={product.name} urls={product.image_urls} cutout={product.spf === null || product.image_urls.some((url) => url.startsWith('/products/') && url.endsWith('.webp'))} />
               <div className="product-info">
                 <div className="product-meta">
-                  <span>{isTestMode || isCjTestMode ? 'Pruebas' : 'Vista previa'}</span>
+                  <span>{isTestMode || isCjTestMode ? 'Pruebas' : productCategory(product)}</span>
                   {product.spf !== null && <span className="product-fps">FPS <strong>{product.spf}</strong></span>}
                   <span>{isCjTestMode ? 'CJdropshipping' : offers === undefined || primary.has(String(product.dropi_id))
                     ? `Dropi #${primary.get(String(product.dropi_id))?.supplier_sku ?? product.dropi_id}`
@@ -212,7 +231,7 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
                 <BackupOffers offers={alternatives(String(product.dropi_id))} />
               </div>
             </article>)}
-            {!query && combos.map((combo) => <article className="product-card store-preview-card instrument-frame" key={combo.slug} data-reveal>
+            {matchingCombos.map((combo) => <article className="product-card store-preview-card instrument-frame" key={combo.slug} data-reveal>
               <FrameTrim />
               <div className="store-combo-gallery">
                 {combo.products.map((product) => <ProductGallery key={product.dropi_id} name={product.name} urls={product.image_urls} cutout />)}
@@ -246,7 +265,7 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
 
     {!isTestMode && !isCjTestMode && <section className="products-section page-width" id="referidos" aria-labelledby="international-products-title">
       <h2 id="international-products-title" data-reveal>Accesorios con envío internacional.</h2>
-      <p className="commerce-note">Agrégalos a tu carrito de SOLARA. El flete de prueba disponible aplica a una visera y una gorra juntas con destino a Nueva York (10001).</p>
+      <p className="commerce-note">Agrégalos a tu carrito de SOLARA. El flete de prueba disponible aplica a una visera y una gorra juntas con destino a Nueva York (10001) o Madrid (28001).</p>
       <div className="store-product-grid">
         {cjProducts.map((product) => <article id={`producto-${product.dropi_id}`} className="product-card store-preview-card instrument-frame" key={product.dropi_id} data-reveal>
           <FrameTrim />
@@ -275,7 +294,15 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
       <div className="buy-list instrument-frame" data-reveal>
         <FrameTrim />
         {lines.map(({ item, quantity }) => <article className="store-cart-row" key={item.id}>
-          <div><strong>{item.name}</strong><span>{usd.format(item.priceCents / 100)} por unidad</span></div>
+          <div className="store-cart-item">
+            <div className="store-cart-thumbs">
+              {item.products.map((product) => <ProductGallery key={product.dropi_id} name={product.name} urls={product.image_urls.slice(0, 1)} cutout />)}
+            </div>
+            <div className="store-cart-description">
+              <strong>{item.name}</strong>
+              <span>{usd.format(item.priceCents / 100)} por unidad</span>
+            </div>
+          </div>
           <div className="store-quantity" role="group" aria-label={`Cantidad de ${item.name}`}>
             <button type="button" className="button button-outline button-small" data-sound="cart-remove" onClick={() => changeQuantity(item.id, -1)} aria-label="Quitar una unidad">−</button>
             <strong aria-label={`${quantity} unidades`}>{quantity}</strong>
@@ -296,7 +323,7 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
       {!isTestMode && !isCjTestMode && <p><a className="store-cart-link" data-sound="nav" href="#referidos">Ver accesorios con envío internacional</a></p>}
       {localCartLines.length > 0 && cjLines.length > 0 && <p className="commerce-note">Tu carrito tiene dos envíos. Revisa el subtotal y el flete de cada envío por separado.</p>}
       {(isCjTestMode || cjLines.length > 0) && <Suspense fallback={<p role="status">Cargando cotización de CJ…</p>}>
-        <CjTestCheckout lines={cjLines} subtotal={cjSubtotal} />
+        <CjDestinationCheckout lines={cjLines} subtotal={cjSubtotal} />
       </Suspense>}
       {TestCheckout && subtotal > 0 && <Suspense fallback={<p role="status">Cargando checkout de pruebas…</p>}>
         <TestCheckout key={JSON.stringify(checkoutLines)} lines={checkoutLines} subtotalCents={subtotal} />

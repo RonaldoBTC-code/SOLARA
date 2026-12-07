@@ -1176,18 +1176,18 @@ a { color: inherit; text-decoration: none; }
   border-bottom: 1px solid var(--ink);
 }
 
-.store-cart-row > div:first-child {
+.store-cart-description {
   display: flex;
   flex-direction: column;
   gap: 4px;
   min-width: 0;
 }
 
-.store-cart-row > div:first-child strong {
+.store-cart-description strong {
   font-size: 16px;
 }
 
-.store-cart-row > div:first-child span {
+.store-cart-description span {
   font: 10px/1.5 var(--font-mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -2071,7 +2071,7 @@ a { color: inherit; text-decoration: none; }
 
 .catalog-search {
   display: grid;
-  grid-template-columns: minmax(0, 22rem) auto;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
   gap: 0.45rem 0.9rem;
   align-items: center;
   margin-block: 1rem;
@@ -2079,10 +2079,12 @@ a { color: inherit; text-decoration: none; }
 }
 
 .catalog-search label {
-  grid-column: 1 / -1;
+  display: grid;
+  gap: 0.35rem;
 }
 
-.catalog-search input {
+.catalog-search input,
+.catalog-search select {
   min-width: 0;
   min-height: 2.75rem;
   padding: 0.55rem 0.7rem;
@@ -2111,4 +2113,50 @@ a { color: inherit; text-decoration: none; }
       animation-range: entry 0% entry 150px, exit max(-80px, calc(100% - 230px)) exit 100%;
     }
   }
+}
+
+.store-cart-item {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.store-cart-thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  max-width: 7.5rem;
+}
+
+.store-cart-description {
+  min-width: 0;
+  flex: 1 1 7rem;
+  overflow-wrap: anywhere;
+}
+
+.store-cart-thumbs .store-gallery {
+  width: 2.55rem;
+  min-height: 0;
+  margin: 0;
+  border: 1px solid var(--ink);
+}
+
+.store-cart-thumbs .store-gallery::after {
+  display: none;
+}
+
+.store-cart-thumbs .store-gallery-frame {
+  aspect-ratio: 1;
+  padding: 0.15rem;
+}
+
+.store-cart-thumbs .store-gallery-placeholder {
+  height: 2.55rem;
+  padding: 0.15rem;
+  font-size: 0.5rem;
+}
+
+.store-cart-thumbs .store-gallery-placeholder p {
+  margin: 0;
 }

@@ -1,10 +1,11 @@
 const shopifyStore = 'https://mvj0yg-qd.myshopify.com'
 
 // Add each Dropi product after checking its variant, stock and shipping profile in Shopify.
-const dropiVariants: Readonly<Record<string, { id: string; shippingProfile: 'duo' | 'bars' }>> = {
+const dropiVariants: Readonly<Record<string, { id: string; shippingProfile: string }>> = {
   '148108': { id: '71318904930492', shippingProfile: 'duo' },
   '134506': { id: '71319127130300', shippingProfile: 'bars' },
   '134507': { id: '71319127097532', shippingProfile: 'bars' },
+  '40580': { id: '71319127425212', shippingProfile: 'disaar' },
 }
 
 type CheckoutLine = { item: { id: string; name: string }; quantity: number }

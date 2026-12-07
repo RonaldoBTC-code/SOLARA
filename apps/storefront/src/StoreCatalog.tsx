@@ -379,7 +379,7 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
         </> : <div role="status">
           {shopifyCheckout.pending.length > 0 && <p>Para continuar en Shopify, quita del carrito los productos pendientes de vincular: {shopifyCheckout.pending.join(', ')}.</p>}
           {shopifyCheckout.quantityLimits.length > 0 && <p>Deja una unidad por ficha para aplicar el envío disponible: {shopifyCheckout.quantityLimits.join(', ')}.</p>}
-          {shopifyCheckout.needsSeparateCheckout && <p>Completa el checkout del dúo por separado de las barras individuales.</p>}
+          {shopifyCheckout.needsSeparateCheckout && <p>Estos productos tienen tarifas de prueba separadas. Prueba un grupo de productos a la vez.</p>}
         </div>}
       </section>}
       {!isTestMode && <p><a className="button button-outline button-small" data-sound="nav" href={storeHref("#couriers")}>Comparar couriers Miami → Ecuador</a></p>}

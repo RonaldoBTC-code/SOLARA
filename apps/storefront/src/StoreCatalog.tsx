@@ -2,6 +2,7 @@ import { createPortal } from 'react-dom'
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { ProductGallery } from './ProductGallery'
 import PartnerProducts from './ReferralOffers'
+import { KoreanSunCatalog } from './KoreanSunCatalog'
 import { cjTestCatalog } from './lib/cj-test-catalog'
 import { FrameTrim } from './FrameTrim'
 import { CourierComparison } from './CourierComparison'
@@ -187,7 +188,7 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
     <section className="products-section page-width" id="productos" aria-labelledby="products-title">
       <div className="eyebrow">{isCjTestMode ? 'CJdropshipping · Catálogo de pruebas' : 'Protección solar · Demo de hackatón'}</div>
       <h2 id="products-title" data-reveal>Catálogo.</h2>
-      {!isTestMode && !isCjTestMode && <p><a className="store-cart-link" data-sound="nav" href="#tiendas">Ver accesorios de SHEIN y Temu</a></p>}
+      {!isTestMode && !isCjTestMode && <p><a className="store-cart-link" data-sound="nav" href="#tiendas">Ver accesorios de SHEIN y Temu</a> <a className="store-cart-link" data-sound="nav" href="#protectores-coreanos">Ver protectores solares coreanos</a></p>}
       {catalog.status === 'loading' && <p role="status">Cargando catálogo…</p>}
       {catalog.status === 'error' && <div role="status">
         <p>No pudimos cargar el catálogo.</p>
@@ -273,6 +274,8 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
         <a className="store-cart-link" href={cartHref()}>Ver carrito ({count})</a>
       </>}
     </section>
+
+    {!isTestMode && !isCjTestMode && <KoreanSunCatalog />}
 
     {!isTestMode && !isCjTestMode && <section className="products-section page-width" id="referidos" aria-labelledby="international-products-title">
       <h2 id="international-products-title" data-reveal>Accesorios con envío internacional.</h2>

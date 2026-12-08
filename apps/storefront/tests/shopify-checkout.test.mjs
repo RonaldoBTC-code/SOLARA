@@ -55,3 +55,9 @@ test('expands the accessory combo into the same two Shopify variants and blocks 
   const changedBundle = { ...accessoryBundle, item: { ...accessoryBundle.item, priceCents: 3190 } }
   assert.equal(getShopifyCheckout([changedBundle]).href, null)
 })
+
+test('uses the branded checkout only on the confirmed Shopify domain', () => {
+  const branded = "https://solaraec.myshopify.com"
+  assert.equal(getShopifyCheckout([duo], branded).href, branded + '/cart/71318904930492:1')
+  assert.equal(getShopifyCheckout([duo], branded + '.example').href, shop + '/cart/71318904930492:1')
+})

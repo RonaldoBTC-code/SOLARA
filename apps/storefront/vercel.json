@@ -14,7 +14,17 @@
     },
     {
       "source": "/api/dropi-quote",
+      "headers": [{ "key": "Vary", "value": "Origin" }]
+    },
+    {
+      "source": "/api/dropi-quote",
+      "has": [{ "type": "header", "key": "origin", "value": "^https://mvj0yg-qd[.]myshopify[.]com$" }],
       "headers": [{ "key": "Access-Control-Allow-Origin", "value": "https://mvj0yg-qd.myshopify.com" }]
+    },
+    {
+      "source": "/api/dropi-quote",
+      "has": [{ "type": "header", "key": "origin", "value": "^https://solaraec[.]myshopify[.]com$" }],
+      "headers": [{ "key": "Access-Control-Allow-Origin", "value": "https://solaraec.myshopify.com" }]
     }
   ]
 }

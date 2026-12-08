@@ -1,4 +1,5 @@
-const shopifyStore = 'https://mvj0yg-qd.myshopify.com'
+const brandedShopifyStore = "https://solaraec.myshopify.com"
+const originalShopifyStore = 'https://mvj0yg-qd.myshopify.com'
 
 // Add each Dropi product after checking its variant, stock and shipping profile in Shopify.
 const dropiVariants: Readonly<Record<string, { id: string; shippingProfile: string }>> = {
@@ -19,7 +20,7 @@ type CheckoutLine = {
   quantity: number
 }
 
-export function getShopifyCheckout(lines: readonly CheckoutLine[]) {
+export function getShopifyCheckout(lines: readonly CheckoutLine[], origin = globalThis.location?.origin) {
   if (!lines.length) return null
 
   const variantIds = new Set<string>()
@@ -50,6 +51,7 @@ export function getShopifyCheckout(lines: readonly CheckoutLine[]) {
     }
   }
 
+  const shopifyStore = origin === brandedShopifyStore ? brandedShopifyStore : originalShopifyStore
   const needsSeparateCheckout = shippingProfiles.size > 1
   return {
     href: pending.length || quantityLimits.length || needsSeparateCheckout

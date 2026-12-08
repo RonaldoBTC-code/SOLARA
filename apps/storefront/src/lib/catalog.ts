@@ -1,4 +1,5 @@
 import { supabasePublishableKey, supabaseUrl } from './supabase'
+import { shopifyCatalogUrl } from './storefront-assets'
 
 export type StoreProduct = {
   dropi_id: number
@@ -65,7 +66,24 @@ export async function isActiveDemoPromoter(code: string, signal: AbortSignal) {
   return rows.some((row) => row.code === code)
 }
 
+async function loadShopifyCatalog(url: string, signal: AbortSignal): Promise<ReadyCatalog> {
+  const response = await fetch(url, { signal })
+  if (!response.ok) throw new Error(`Shopify catalog request failed (${response.status})`)
+  const catalog: ReadyCatalog = await response.json()
+  const prices: Record<string, number | null> = JSON.parse(document.getElementById('solara-shopify-prices')?.textContent || '{}')
+  for (const product of catalog.products) {
+    const price = prices[product.dropi_id]
+    if (typeof price === 'number' && Number.isSafeInteger(price) && price > 0) product.reference_price_cents = price
+  }
+  const byId = new Map(catalog.products.map((product) => [product.dropi_id, product]))
+  for (const combo of catalog.combos) {
+    combo.products = combo.products.map((item) => byId.get(item.dropi_id) ?? item)
+  }
+  return catalog
+}
+
 export async function loadCatalog(signal: AbortSignal) {
+  if (shopifyCatalogUrl) return loadShopifyCatalog(shopifyCatalogUrl, signal)
   const [products, comboRows, offers] = await Promise.all([
     readListedRows<StoreProduct>('store_products',
       'dropi_id,name,spf,package_size,description,reference_price_cents,image_urls,demo_commission_cents', 'dropi_id', signal),

@@ -1,6 +1,22 @@
-<div id="root" data-asset-origin="https://solara-ecuador-demo.vercel.app">
-  <p>SOLARA · <a href="https://solara-ecuador-demo.vercel.app/">Ver el catálogo de protección solar</a></p>
+{%- assign asset_directory = 'solara.svg' | asset_url | split: 'solara.svg' | first -%}
+<div
+  id="root"
+  data-shopify-assets="{{ asset_directory | escape }}"
+  data-shopify-catalog="{{ 'solara-catalog.json' | asset_url | escape }}"
+>
+  <p>SOLARA · <a href="{{ routes.all_products_collection_url }}">Ver el catálogo de protección solar</a></p>
 </div>
+
+{%- assign linked_products = '40580:protector-solar-50spf-uva-uvb,78455:mangas-con-proteccion-solar-uv-transpi,179293:sombrero-tactico-plegable-con-proteccion,134506:bloqueador-solar-tocobo-cotton,134507:bloqueador-solar-tocobo-cica-cooling,148108:protector-solar-tocobo-cotton-cicacoolin' | split: ',' -%}
+<script type="application/json" id="solara-shopify-prices">
+  {
+    {%- for link in linked_products -%}
+      {%- assign pair = link | split: ':' -%}
+      {%- assign product = all_products[pair[1]] -%}
+      {{ pair[0] | json }}: {{ product.selected_or_first_available_variant.price | json }}{% unless forloop.last %},{% endunless %}
+    {%- endfor -%}
+  }
+</script>
 
 {% schema %}
 {

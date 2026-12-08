@@ -609,7 +609,7 @@ export default function App() {
               </div>
               {hasSupabase && import.meta.env.VITE_SOLARA_DEMO !== "1"
                 ? <NewsletterForm />
-                : <p>El registro para alertas UV se habilitará después de la demo.</p>}
+                : <p>El registro para alertas UV se habilitará próximamente.</p>}
             </div>
           </div>
         </section>

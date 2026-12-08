@@ -6,17 +6,15 @@
     <meta name="theme-color" content="#f2ebe6">
     <meta name="description" content="Consulta el índice UV de tu ciudad y explora el catálogo SOLARA.">
     <link rel="canonical" href="{{ canonical_url }}">
-    <link rel="icon" href="https://solara-ecuador-demo.vercel.app/solara.svg" type="image/svg+xml">
-    <link rel="preconnect" href="https://solara-ecuador-demo.vercel.app" crossorigin>
+    <link rel="icon" href="{{ 'solara.svg' | asset_url }}" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://solara-ecuador-demo.vercel.app/shopify-entry.css" crossorigin="anonymous">
+    {% render 'solara-bundle' %}
     <title>SOLARA — Protección solar de altura</title>
     {{ content_for_header }}
   </head>
   <body>
     {{ content_for_layout }}
-    <script type="module" src="https://solara-ecuador-demo.vercel.app/shopify-entry.js" crossorigin="anonymous"></script>
   </body>
 </html>

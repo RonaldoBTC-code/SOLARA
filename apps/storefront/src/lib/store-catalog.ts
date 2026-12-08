@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { loadCatalog, type CatalogState } from './catalog'
 import { cjTestCatalog } from './cj-test-catalog'
+import { isShopifyStorefront } from './storefront-assets'
 
 const checkoutMode = new URLSearchParams(window.location.search).get('checkout')
 export const isTestMode = import.meta.env.DEV && checkoutMode === 'pruebas'
-export const isCjTestMode = checkoutMode === 'cj'
+export const isCjTestMode = !isShopifyStorefront && checkoutMode === 'cj'
 
 export function useStoreCatalog() {
   const [catalog, setCatalog] = useState<CatalogState>({ status: 'loading' })

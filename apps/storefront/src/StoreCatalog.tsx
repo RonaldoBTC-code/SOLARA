@@ -15,6 +15,7 @@ import { isCjTestMode, isTestMode } from './lib/store-catalog'
 import { useDemoReferral } from './lib/use-demo-referral'
 import { cartHref, isCartPage, storeHref } from './lib/store-navigation'
 import { getShopifyCheckout } from './lib/shopify-checkout'
+import { isShopifyStorefront } from './lib/storefront-assets'
 
 const usd = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' })
 const maxPreviewQuantity = 10
@@ -22,11 +23,11 @@ const productsPerPage = 18
 const noProducts: StoreProduct[] = []
 const normalizeSearch = (value: string) => value.trim().toLocaleLowerCase('es').normalize('NFD').replace(/\p{M}/gu, '')
 const storefrontAnchors = new Set(['#referidos', '#tiendas', '#guia-de-compra', '#couriers'])
-const cjProducts = cjTestCatalog.products
+const cjProducts = isShopifyStorefront ? [] : cjTestCatalog.products
 const cjIds = new Set(cjProducts.map(({ dropi_id }) => String(dropi_id)))
 const cartStorageKey = isCjTestMode ? 'solara.cj-test-cart.v1' : isTestMode ? 'solara.test-cart.v1' : 'solara.preview-cart.v1'
 const TestCheckout = import.meta.env.DEV && isTestMode ? lazy(() => import('./TestCheckout')) : null
-const CjDestinationCheckout = lazy(() => import('./CjDestinationCheckout'))
+const CjDestinationCheckout = isShopifyStorefront ? null : lazy(() => import('./CjDestinationCheckout'))
 
 type CartItem = { id: string; name: string; priceCents: number; commissionCents: number; products: readonly StoreProduct[] }
 
@@ -189,7 +190,7 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
   return <>
     {!isCartPage && <>
     <section className="products-section page-width" id="productos" aria-labelledby="products-title">
-      <div className="eyebrow">{isCjTestMode ? 'CJdropshipping · Catálogo de pruebas' : 'Protección solar · Demo de hackatón'}</div>
+      <div className="eyebrow">{isCjTestMode ? 'CJdropshipping · Catálogo de pruebas' : isShopifyStorefront ? 'Protección solar · SOLARA' : 'Protección solar · Demo de hackatón'}</div>
       <h2 id="products-title" data-reveal>Catálogo.</h2>
       {!isTestMode && !isCjTestMode && <p><a className="store-cart-link" data-sound="nav" href="#tiendas">Ver accesorios de SHEIN y Temu</a> <a className="store-cart-link" data-sound="nav" href="#protectores-coreanos">Ver protectores solares coreanos</a></p>}
       {catalog.status === 'loading' && <p role="status">Cargando catálogo…</p>}
@@ -282,7 +283,7 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
 
     {!isTestMode && !isCjTestMode && <section className="products-section page-width" id="referidos" aria-labelledby="international-products-title">
       <h2 id="international-products-title" data-reveal>Accesorios con envío internacional.</h2>
-      <p className="commerce-note" data-reveal="lower">Prueba el carrito con una visera y una gorra juntas a Nueva York (10001) o Madrid (28001). Para los demás accesorios, consulta stock y flete por país en la ficha de CJ.</p>
+      <p className="commerce-note" data-reveal="lower">{isShopifyStorefront ? 'Consulta el stock y el flete en cada tienda.' : 'Prueba el carrito con una visera y una gorra juntas a Nueva York (10001) o Madrid (28001). Para los demás accesorios, consulta stock y flete por país en la ficha de CJ.'}</p>
       <div className="store-product-grid">
         {cjProducts.map((product) => <article id={`producto-${product.dropi_id}`} className="product-card store-preview-card instrument-frame" key={product.dropi_id} data-reveal>
           <FrameTrim />
@@ -385,7 +386,7 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
       {!isTestMode && <p><a className="button button-outline button-small" data-sound="nav" href={storeHref("#couriers")}>Comparar couriers Miami → Ecuador</a></p>}
       {!isTestMode && !isCjTestMode && <p><a className="store-cart-link" data-sound="nav" href={storeHref("#referidos")}>Ver accesorios con envío internacional</a></p>}
       {localCartLines.length > 0 && cjLines.length > 0 && <p className="commerce-note">Tu carrito tiene dos envíos. Revisa el subtotal y el flete de cada envío por separado.</p>}
-      {(isCjTestMode || cjLines.length > 0) && <Suspense fallback={<p role="status">Cargando cotización de CJ…</p>}>
+      {CjDestinationCheckout && (isCjTestMode || cjLines.length > 0) && <Suspense fallback={<p role="status">Cargando cotización de CJ…</p>}>
         <CjDestinationCheckout lines={cjLines} subtotal={cjSubtotal} />
       </Suspense>}
       {TestCheckout && subtotal > 0 && <Suspense fallback={<p role="status">Cargando checkout de pruebas…</p>}>

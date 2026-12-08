@@ -6,14 +6,14 @@ import { EcuadorDeliveryFields } from './EcuadorDeliveryFields'
 import type { EcuadorDelivery } from './lib/ecuador-delivery'
 import { activeReferral, applyDemoSaleEvent, demoCommission, quoteDemoShipping, type DemoQuote, type DemoSale, type DemoScenario, type Referral, type SaleEvent, type ShipmentLine } from './lib/demo-commerce'
 import { referencePrices } from './lib/catalog-prices'
-import { storefrontAsset } from './lib/storefront-assets'
+import { isShopifyStorefront, storefrontAsset } from './lib/storefront-assets'
 
 const usd = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' })
 const decimal = new Intl.NumberFormat('es-EC', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const format = (cents: number) => usd.format(cents / 100)
 const ledgerKey = 'solara.trade-demo.v1'
-const DevnetPayment = lazy(() => import('./DevnetPayment'))
-const showDevnetPayment = new URLSearchParams(window.location.search).get('solana') === 'devnet'
+const DevnetPayment = isShopifyStorefront ? null : lazy(() => import('./DevnetPayment'))
+const showDevnetPayment = !isShopifyStorefront && new URLSearchParams(window.location.search).get('solana') === 'devnet'
 const scenarios: { id: DemoScenario; name: string }[] = [
   { id: 'reference', name: 'Cotización de referencia' },
   { id: 'out-of-stock', name: 'Dropi sin stock' },
@@ -76,7 +76,7 @@ export function DemoTrade({ itemsLabel, shipmentLines, subtotal, commissionCents
   const [notice, setNotice] = useState('')
   const [liveResult, setLiveResult] = useState<LiveResult>()
   const [line] = shipmentLines
-  const supportsLiveQuote = region === 'EC' && ['quito', 'guayaquil', 'cuenca'].includes(destination.city) &&
+  const supportsLiveQuote = !isShopifyStorefront && region === 'EC' && ['quito', 'guayaquil', 'cuenca'].includes(destination.city) &&
     shipmentLines.length === 1 &&
     line?.productId === 148108 && line.quantity === 1 && line.unitPriceCents === referencePrices[148108] &&
     subtotal === referencePrices[148108]
@@ -132,7 +132,7 @@ export function DemoTrade({ itemsLabel, shipmentLines, subtotal, commissionCents
   return <>
     <section className="trade-box instrument-frame" data-reveal="lower" aria-labelledby="trade-quote-title">
       <FrameTrim />
-      <header className="trade-head"><h3 id="trade-quote-title">Envío y pedido simulado</h3><span>Dropi principal · Jetby respaldo</span></header>
+      <header className="trade-head"><h3 id="trade-quote-title">{isShopifyStorefront ? 'Estimación de envío' : 'Envío y pedido simulado'}</h3><span>{isShopifyStorefront ? 'Dropi · Ecuador' : 'Dropi principal · Jetby respaldo'}</span></header>
       {subtotal > 0 ? <>
         <div className="trade-controls">
           <label>Mercado de envío <select value={region} onChange={(event) => setRegion(event.target.value === 'EC' ? 'EC' : 'international')}>
@@ -145,15 +145,15 @@ export function DemoTrade({ itemsLabel, shipmentLines, subtotal, commissionCents
           </label>}
           {region === 'EC' && <>
           <EcuadorDeliveryFields value={destination} onChange={setDestination} />
-          <label>Escenario de prueba <select value={scenario} onChange={(event) => setScenario(event.target.value as DemoScenario)}>
+          {!isShopifyStorefront && <label>Escenario de prueba <select value={scenario} onChange={(event) => setScenario(event.target.value as DemoScenario)}>
             {scenarios.map((option) => <option value={option.id} key={option.id}>
               {option.id === 'reference' && supportsLiveQuote ? 'Cotización de Dropi' : option.name}
             </option>)}
-          </select></label></>}
-          <label>Moneda de prueba <select value={method} onChange={(event) => setMethod(event.target.value as TestPaymentMethod)}>
+          </select></label>}</>}
+          {!isShopifyStorefront && <label>Moneda de prueba <select value={method} onChange={(event) => setMethod(event.target.value as TestPaymentMethod)}>
             <option value="usd">USD</option>
             <option value="usdc">USDC en Solana</option>
-          </select></label>
+          </select></label>}
         </div>
         {region === 'EC' && <p className="commerce-note">La entrega a domicilio depende de la cobertura de la dirección.</p>}
         <div role="status" className="trade-quote">
@@ -165,7 +165,7 @@ export function DemoTrade({ itemsLabel, shipmentLines, subtotal, commissionCents
                 <strong>{format(shipment.cents)}</strong>
               </p>)}
             </div>
-            <p className="trade-total">Total simulado <strong>{format(total)} USD</strong></p>
+            <p className="trade-total">{isShopifyStorefront ? 'Total estimado' : 'Total simulado'} <strong>{format(total)} USD</strong></p>
             {charge.currency === 'USDC' && <p>Equivalente de prueba en Solana <strong>{decimal.format(Number(charge.minorUnits) / 10 ** charge.decimals)} USDC</strong></p>}
             <small>{liveQuote ? 'Cotización en vivo de Dropi' :
               `${liveCity ? 'Consulta en vivo no disponible. ' : ''}Tarifas de referencia de Dropi del ${dropiQuoteDate}`}
@@ -184,9 +184,9 @@ export function DemoTrade({ itemsLabel, shipmentLines, subtotal, commissionCents
             : 'No hay una tarifa de referencia para este carrito y destino.'}</p>}
         </div>
         {method === 'usdc' && <p>Simulación de 1 USD por 1 USDC. La prueba se registra localmente en el navegador.</p>}
-        <button type="button" className="button button-dark button-small" onClick={simulateCheckout} disabled={quote.status !== 'quoted' || referralPending}>Registrar pedido simulado</button>
+        {!isShopifyStorefront && <button type="button" className="button button-dark button-small" onClick={simulateCheckout} disabled={quote.status !== 'quoted' || referralPending}>Registrar pedido simulado</button>}
       </> : <p>Agrega un producto o combo para probar el flete y ver el total.</p>}
-      {shopperSale && <div className="trade-sale">
+      {!isShopifyStorefront && shopperSale && <div className="trade-sale">
         <strong>{shopperSale.label}</strong>
         <p>{shopperSale.delivered ? 'Entregado' : 'Entrega pendiente'} · {shopperSale.paid ? 'Cobrado' : 'Cobro pendiente'} · Comisión {saleStatus(shopperSale).toLowerCase()}</p>
         {!shopperSale.reversed && <div className="trade-actions">
@@ -194,10 +194,10 @@ export function DemoTrade({ itemsLabel, shipmentLines, subtotal, commissionCents
             <button key={event} type="button" className="button button-outline button-small" onClick={() => update(shopperSale, event)}>{labels[event]}</button>)}
         </div>}
       </div>}
-      <p className="trade-promoter">Promotor de la visita: <strong>{referralPending ? 'verificando enlace…' : promoter ?? 'sin atribución'}</strong> · Comisión confirmada: <strong>{format(demoCommission(sales, promoter))}</strong></p>
+      {!isShopifyStorefront && <p className="trade-promoter">Promotor de la visita: <strong>{referralPending ? 'verificando enlace…' : promoter ?? 'sin atribución'}</strong> · Comisión confirmada: <strong>{format(demoCommission(sales, promoter))}</strong></p>}
       {notice && <span role="status">{notice}</span>}
     </section>
-    {showDevnetPayment && <Suspense fallback={<p role="status">Cargando la prueba de Solana Devnet…</p>}>
+    {showDevnetPayment && DevnetPayment && <Suspense fallback={<p role="status">Cargando la prueba de Solana Devnet…</p>}>
       <DevnetPayment />
     </Suspense>}
   </>

@@ -326,10 +326,10 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
     {showDemoExtras && <CourierComparison />}
     {cartPreviewTarget && createPortal(<div className="mini-cart instrument-frame">
       <FrameTrim />
-      <strong>Tu carrito</strong>
-      {catalog.status === 'loading' ? <p>Consultando tu carrito…</p>
+      <strong>Su carrito</strong>
+      {catalog.status === 'loading' ? <p>Consultando su carrito…</p>
         : catalog.status === 'error' ? <p>El catálogo no está disponible.</p>
-        : count === 0 ? <p>Tu carrito está vacío.</p>
+        : count === 0 ? <p>Su carrito está vacío.</p>
         : <>
           <ul>
             {lines.slice(0, 4).map(({ item, quantity }) => <li key={item.id}>
@@ -347,7 +347,7 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
 
     {isCartPage && <section className="buy-section page-width cart-page" id="comprar" aria-labelledby="cart-title">
       <a className="store-cart-link" href={storeHref("#productos")} data-sound="nav">Volver a productos</a>
-      <h2 id="cart-title" data-reveal>Tu carrito.</h2>
+      <h2 id="cart-title" data-reveal>Su carrito.</h2>
       <div className="buy-list instrument-frame" data-reveal>
         <FrameTrim />
         {lines.map(({ item, quantity }) => <article className="store-cart-row" key={item.id}>
@@ -368,9 +368,9 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
         </article>)}
         <div className="shipping" role="status">
           {catalog.status === 'ready' ? <>
-            <span>{count ? `Subtotal referencial · ${count} ${count === 1 ? 'unidad' : 'unidades'}` : 'Tu carrito está vacío.'}</span>
+            <span>{count ? `${isShopifyStorefront ? 'Subtotal' : 'Subtotal referencial'} · ${count} ${count === 1 ? 'unidad' : 'unidades'}` : 'Su carrito está vacío.'}</span>
             <strong>{usd.format(subtotal / 100)}</strong>
-          </> : <span>{catalog.status === 'loading' ? 'Comprobando tu carrito…' : 'El carrito depende de un catálogo disponible.'}</span>}
+          </> : <span>{catalog.status === 'loading' ? 'Comprobando su carrito…' : 'El carrito depende de un catálogo disponible.'}</span>}
         </div>
       </div>
       <p className="commerce-note">{isCjTestMode

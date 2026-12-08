@@ -182,7 +182,7 @@ export async function identifyLocation(latitude: number, longitude: number, sign
     longitude: String(longitude),
     localityLanguage: 'es',
   }, signal)
-  const city = data.city?.trim() || data.locality?.trim() || 'Tu ubicación'
+  const city = data.city?.trim() || data.locality?.trim() || 'Su ubicación'
   const cityName = city.toLocaleLowerCase('es')
   const known = data.countryCode === 'EC'
     ? Object.values(provinces).find(({ capital }) => capital.city.toLocaleLowerCase('es') === cityName)?.capital

@@ -342,7 +342,7 @@ export default function App() {
   const { location } = reading;
   const place = formatPlace(location);
   const city = location.city;
-  const locationTitle = city === "Tu ubicación" ? "El sol en tu ubicación." : `El sol de ${city}.`;
+  const locationTitle = city === "Su ubicación" ? "El sol en su ubicación." : `El sol de ${city}.`;
   const elevation = location.elevation;
   const altitude = elevation === undefined ? "—" : `${altitudeFormat.format(elevation)} m`;
   const latitude = formatLatitude(location.latitude);
@@ -369,7 +369,7 @@ export default function App() {
     {
       big: peakUv === null ? "—" : String(Math.round(peakUv)),
       label: "Máximo en la curva de hoy",
-      text: peakUv === null ? "Aún no hay una previsión por hora para este lugar." : "El UV suele subir al acercarse el mediodía. Consulta la curva local en la portada.",
+      text: peakUv === null ? "Aún no hay una previsión por hora para este lugar." : "El UV suele subir al acercarse el mediodía. Consulte la curva local en la portada.",
       color: "var(--uv-4)",
     },
     {
@@ -485,7 +485,7 @@ export default function App() {
             <div className="location-reading">
               <span role="status">{reading.phase === "loading" ? "Consultando el índice UV…" : reading.phase === "offline" ? `Lectura no disponible · ${place}` : `${readingLabel} · ${place}`}</span>
               <span className="location-credit">Datos de <a href="https://currentuvindex.com/" target="_blank" rel="noreferrer">Current UV Index</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a> · Lectura redondeada</span>
-              {reading.source === "reference" && reading.phase !== "loading" && <span>Quito como referencia. Usa tu ubicación, elige una provincia o busca una ciudad.</span>}
+              {reading.source === "reference" && reading.phase !== "loading" && <span>Quito como referencia. Use su ubicación, elija una provincia o busque una ciudad.</span>}
               {reading.source === "province" && typeof selection === "string" && selection !== "device" && <span>{provinces[selection].name} · Referencia en la capital provincial.</span>}
               {reading.source === "city" && <span>{typeof selection !== "string" && selection.isCountry
                 ? "Lectura en un punto de referencia del país, con su hora local."
@@ -663,16 +663,16 @@ function NewsletterForm() {
 
   const message = {
     idle: "Te avisaremos cuando el envío diario esté activo.",
-    busy: "Guardando tu correo…",
+    busy: "Guardando su correo…",
     saved: "Correo guardado. Te avisaremos cuando el envío diario esté activo.",
     unconfigured: "El registro de correos aún no está conectado.",
-    error: "No pudimos guardar tu correo. Inténtalo de nuevo.",
+    error: "No pudimos guardar su correo. Inténtelo de nuevo.",
   }[status];
 
   return (
     <form className="newsletter-form newsletter-state" onSubmit={subscribe}>
       <div>
-        <input type="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="tu@correo.ec" aria-label="Tu correo electrónico" />
+        <input type="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="su@correo.ec" aria-label="Su correo electrónico" />
         <button type="submit" className="button button-dark" disabled={status === "busy" || status === "saved"}>{status === "saved" ? "Listo" : "Suscribirme"}</button>
       </div>
       <span role="status">{message}</span>

@@ -22,13 +22,13 @@ const protection = [
 
 export function uvGuidance(value: number) {
   if (value <= 2) return {
-    text: 'Riesgo bajo. Si sales con sol directo, usa gafas de sol con protección UV.',
+    text: 'Riesgo bajo. Si sale con sol directo, use gafas de sol con protección UV.',
     products: protection.filter(({ id }) => id === 151535),
   }
   return {
     text: value <= 7
-      ? 'Busca sombra al mediodía. Cubre brazos y nuca y usa gafas con protección UV y protector solar.'
-      : 'Evita el sol directo al mediodía. Busca sombra y combina ropa que cubra la piel, sombrero de ala ancha, gafas con protección UV y protector solar.',
+      ? 'Busque sombra al mediodía. Cubra brazos y nuca, y use gafas con protección UV y protector solar.'
+      : 'Evite el sol directo al mediodía. Busque sombra y combine ropa que cubra la piel, sombrero de ala ancha, gafas con protección UV y protector solar.',
     products: protection,
   }
 }
@@ -137,7 +137,7 @@ export function useUvReading(enabled = true) {
       const latitude = Number(coords.latitude.toFixed(2))
       const longitude = Number(coords.longitude.toFixed(2))
       void identifyLocation(latitude, longitude, signal)
-        .catch((): SolarLocation => ({ city: 'Tu ubicación', country: '', latitude, longitude }))
+        .catch((): SolarLocation => ({ city: 'Su ubicación', country: '', latitude, longitude }))
         .then((location) => load({
           ...location,
           elevation: typeof coords.altitude === 'number' && Number.isFinite(coords.altitude)

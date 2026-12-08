@@ -190,7 +190,7 @@ export function DemoTrade({ itemsLabel, shipmentLines, subtotal, commissionCents
         </div>
         {method === 'usdc' && <p>Simulación de 1 USD por 1 USDC. La prueba se registra localmente en el navegador.</p>}
         {!isShopifyStorefront && <button type="button" className="button button-dark button-small" onClick={simulateCheckout} disabled={quote.status !== 'quoted' || referralPending}>Registrar pedido simulado</button>}
-      </> : <p>Agrega un producto o combo para probar el flete y ver el total.</p>}
+      </> : <p>{isShopifyStorefront ? 'Agregue un producto o combo para estimar el envío y ver el total.' : 'Agrega un producto o combo para probar el flete y ver el total.'}</p>}
       {!isShopifyStorefront && shopperSale && <div className="trade-sale">
         <strong>{shopperSale.label}</strong>
         <p>{shopperSale.delivered ? 'Entregado' : 'Entrega pendiente'} · {shopperSale.paid ? 'Cobrado' : 'Cobro pendiente'} · Comisión {saleStatus(shopperSale).toLowerCase()}</p>

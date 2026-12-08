@@ -14,7 +14,7 @@ export function WorldCitySearch({ onSelect }: { onSelect: (city: WorldCity) => v
     event.preventDefault()
     const name = query.trim()
     if (name.length < 2) {
-      setMessage('Escribe al menos dos caracteres.')
+      setMessage('Escriba al menos dos caracteres.')
       return
     }
 
@@ -27,9 +27,9 @@ export function WorldCitySearch({ onSelect }: { onSelect: (city: WorldCity) => v
       const cities = await searchWorldCities(name, controller.signal)
       if (controller.signal.aborted) return
       setResults(cities)
-      setMessage(cities.length ? 'Elige una ciudad.' : 'Sin resultados. Prueba con el nombre de la ciudad y el país.')
+      setMessage(cities.length ? 'Elija una ciudad.' : 'Sin resultados. Pruebe con el nombre de la ciudad y el país.')
     } catch {
-      if (!controller.signal.aborted) setMessage('No pudimos buscar ciudades. Inténtalo de nuevo.')
+      if (!controller.signal.aborted) setMessage('No pudimos buscar ciudades. Inténtelo de nuevo.')
     }
   }
 

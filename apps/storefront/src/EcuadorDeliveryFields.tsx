@@ -16,14 +16,14 @@ export function EcuadorDeliveryFields({ value, onChange }: {
         const city = deliveryCities(province)[0]?.id ?? ''
         onChange({ province, city })
       }}>
-        <option value="">Selecciona una provincia</option>
+        <option value="">Seleccione una provincia</option>
         {provinceOptions.map(([key, { name }]) => <option key={key} value={key}>{name}</option>)}
       </select>
     </label>
     <label>Ciudad o cantón de entrega
       <select autoComplete="address-level2" value={value.city} disabled={cities.length === 0}
         onChange={(event) => onChange({ ...value, city: event.target.value })}>
-        {cities.length === 0 && <option value="">Selecciona una provincia primero</option>}
+        {cities.length === 0 && <option value="">Seleccione primero una provincia</option>}
         {cities.map(({ id, name }) => <option value={id} key={id}>{name}</option>)}
         {cities.length > 0 && <option value="other">Otra ciudad o parroquia</option>}
       </select>

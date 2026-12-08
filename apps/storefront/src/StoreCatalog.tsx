@@ -14,7 +14,7 @@ import { providerNames, type ShipmentLine } from './lib/demo-commerce'
 import { isCjTestMode, isTestMode } from './lib/store-catalog'
 import { useDemoReferral } from './lib/use-demo-referral'
 import { cartHref, isCartPage, storeHref } from './lib/store-navigation'
-import { getShopifyCheckout } from './lib/shopify-checkout'
+import { getShopifyCheckout, maxCheckoutQuantity } from './lib/shopify-checkout'
 import { isShopifyStorefront } from './lib/storefront-assets'
 
 const usd = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' })
@@ -378,9 +378,8 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
           <p>Shopify confirma el total y el envío de los productos vinculados.</p>
           <a className="button button-dark button-small" href={shopifyCheckout.href} data-sound="nav">Continuar a Shopify</a>
         </> : <div role="status">
-          {shopifyCheckout.pending.length > 0 && <p>Para continuar en Shopify, quita del carrito los productos pendientes de vincular: {shopifyCheckout.pending.join(', ')}.</p>}
-          {shopifyCheckout.quantityLimits.length > 0 && <p>Deja una unidad por producto, contando los que incluye cada combo: {shopifyCheckout.quantityLimits.join(', ')}.</p>}
-          {shopifyCheckout.needsSeparateCheckout && <p>Estos productos tienen tarifas de prueba separadas. Prueba un grupo de productos a la vez.</p>}
+          {shopifyCheckout.pending.length > 0 && <p>Para continuar con el pago, retire del carrito los productos que aún no están a la venta: {shopifyCheckout.pending.join(', ')}.</p>}
+          {shopifyCheckout.quantityLimits.length > 0 && <p>Puede comprar hasta {maxCheckoutQuantity} unidades de cada producto, contando las que incluye cada combo: {shopifyCheckout.quantityLimits.join(', ')}.</p>}
         </div>}
       </section>}
       {!isTestMode && <p><a className="button button-outline button-small" data-sound="nav" href={storeHref("#couriers")}>Comparar couriers Miami → Ecuador</a></p>}

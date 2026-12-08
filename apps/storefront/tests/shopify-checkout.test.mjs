@@ -29,29 +29,34 @@ test('hands off the duo and both individual bars to their Shopify variants', () 
   assert.equal(getShopifyCheckout([disaar]).href, `${shop}/cart/71319127425212:1`)
 })
 
-test('withholds the checkout for unsupported cart lines and untested shipping combinations', () => {
+test('withholds the checkout for unlinked products and mixes linked shipping profiles', () => {
   const mixed = getShopifyCheckout([duo, line('1500000631', 'Visera CJ'), line('combo:mangas', 'Combo')])
   assert.equal(mixed.href, null)
   assert.deepEqual(mixed.pending, ['Visera CJ', 'Combo'])
   const unsupported = getShopifyCheckout([line('48882', 'Botella sin vincular')])
   assert.equal(unsupported.hasLinkedProducts, false)
   assert.equal(unsupported.href, null)
-  assert.equal(getShopifyCheckout([duo, cotton]).needsSeparateCheckout, true)
-  assert.equal(getShopifyCheckout([duo, cotton]).href, null)
-  assert.equal(getShopifyCheckout([duo, disaar]).href, null)
-  const multiple = getShopifyCheckout([line('148108', 'Dúo TOCOBO', 2)])
-  assert.equal(multiple.href, null)
-  assert.deepEqual(multiple.quantityLimits, ['Dúo TOCOBO'])
+  assert.equal(getShopifyCheckout([duo, cotton]).href, `${shop}/cart/71318904930492:1,71319127130300:1`)
+  assert.equal(getShopifyCheckout([duo, disaar]).href, `${shop}/cart/71318904930492:1,71319127425212:1`)
 })
 
-test('expands the accessory combo into the same two Shopify variants and blocks duplicates', () => {
+test('sends quantities to Shopify and caps each variant', () => {
+  assert.equal(getShopifyCheckout([line('148108', 'Dúo TOCOBO', 3)]).href, `${shop}/cart/71318904930492:3`)
+  const tooMany = getShopifyCheckout([line('148108', 'Dúo TOCOBO', 11)])
+  assert.equal(tooMany.href, null)
+  assert.deepEqual(tooMany.quantityLimits, ['Dúo TOCOBO'])
+  assert.equal(getShopifyCheckout([line('148108', 'Dúo TOCOBO', 0)]).href, null)
+  assert.equal(getShopifyCheckout([line('148108', 'Dúo TOCOBO', 2)]).shippingCents, undefined)
+})
+
+test('expands the accessory combo into the same two Shopify variants and adds up repeats', () => {
   assert.equal(getShopifyCheckout([sleeves]).href, `${shop}/cart/71319129489596:1`)
   assert.equal(getShopifyCheckout([hat]).href, `${shop}/cart/71319129522364:1`)
   assert.equal(getShopifyCheckout([accessoryBundle]).href, `${shop}/cart/71319129489596:1,71319129522364:1`)
   assert.equal(getShopifyCheckout([accessoryBundle]).href, getShopifyCheckout([sleeves, hat]).href)
-  assert.equal(getShopifyCheckout([sleeves, accessoryBundle]).href, null)
-  assert.deepEqual(getShopifyCheckout([accessoryBundle, hat]).quantityLimits, ['Sombrero'])
-  assert.equal(getShopifyCheckout([{ ...accessoryBundle, quantity: 2 }]).href, null)
+  assert.equal(getShopifyCheckout([sleeves, accessoryBundle]).href, `${shop}/cart/71319129489596:2,71319129522364:1`)
+  assert.equal(getShopifyCheckout([{ ...accessoryBundle, quantity: 2 }]).href, `${shop}/cart/71319129489596:2,71319129522364:2`)
+  assert.deepEqual(getShopifyCheckout([{ ...accessoryBundle, quantity: 10 }, hat]).quantityLimits, ['Sombrero'])
   const changedBundle = { ...accessoryBundle, item: { ...accessoryBundle.item, priceCents: 3190 } }
   assert.equal(getShopifyCheckout([changedBundle]).href, null)
 })
@@ -74,7 +79,7 @@ test('uses native bundle variants and exposes only the shipping rate verified fo
     const result = getShopifyCheckout([bundle])
     assert.equal(result.href, shop + '/cart/' + variant + ':1')
     assert.equal(result.shippingCents, 512)
-    assert.equal(getShopifyCheckout([bundle, sleeves]).href, null)
+    assert.equal(getShopifyCheckout([bundle, sleeves]).shippingCents, undefined)
   }
   const bottle = line('144782', 'Botella')
   bottle.item.priceCents = 1890

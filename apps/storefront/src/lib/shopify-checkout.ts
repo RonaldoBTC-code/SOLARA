@@ -33,10 +33,13 @@ type CheckoutLine = {
   quantity: number
 }
 
+// Tope por variante, igual al del carrito. Shopify valida el stock real al pagar.
+export const maxCheckoutQuantity = 10
+
 export function getShopifyCheckout(lines: readonly CheckoutLine[], origin = globalThis.location?.origin) {
   if (!lines.length) return null
 
-  const variantIds = new Set<string>()
+  const quantities = new Map<string, number>()
   const pending: string[] = []
   const quantityLimits: string[] = []
   const shippingProfiles = new Set<string>()
@@ -57,26 +60,28 @@ export function getShopifyCheckout(lines: readonly CheckoutLine[], origin = glob
     const variants = bundle?.variantId
       ? [{ id: bundle.variantId, shippingProfile: item.id }]
       : productIds.map((id) => dropiVariants[id])
-    if (quantity !== 1 || variants.some(({ id }) => variantIds.has(id))) {
+    if (!Number.isSafeInteger(quantity) || quantity < 1) {
       quantityLimits.push(item.name)
+      continue
     }
     for (const { id, shippingProfile } of variants) {
-      variantIds.add(id)
+      const total = (quantities.get(id) ?? 0) + quantity
+      if (total > maxCheckoutQuantity) quantityLimits.push(item.name)
+      quantities.set(id, total)
       shippingProfiles.add(shippingProfile)
     }
   }
 
+  // Shopify suma la tarifa de cada perfil de envío, así que un carrito puede mezclar productos.
   const shopifyStore = origin === brandedShopifyStore ? brandedShopifyStore : originalShopifyStore
-  const needsSeparateCheckout = shippingProfiles.size > 1
-  const canCheckOut = !pending.length && !quantityLimits.length && !needsSeparateCheckout
+  const canCheckOut = !pending.length && !quantityLimits.length && quantities.size > 0
   const [line] = lines
-  const rate = canCheckOut && lines.length === 1 ? fixedEcuadorRates[line.item.id] : undefined
+  const rate = canCheckOut && lines.length === 1 && line.quantity === 1 ? fixedEcuadorRates[line.item.id] : undefined
   return {
-    href: canCheckOut ? `${shopifyStore}/cart/${[...variantIds].map((id) => `${id}:1`).join(',')}` : null,
+    href: canCheckOut ? `${shopifyStore}/cart/${[...quantities].map(([id, count]) => `${id}:${count}`).join(',')}` : null,
     shippingCents: rate?.priceCents === line.item.priceCents ? rate?.shippingCents : undefined,
     pending,
-    quantityLimits,
-    needsSeparateCheckout,
+    quantityLimits: [...new Set(quantityLimits)],
     hasLinkedProducts: shippingProfiles.size > 0,
   }
 }

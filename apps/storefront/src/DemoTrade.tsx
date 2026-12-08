@@ -6,6 +6,7 @@ import { EcuadorDeliveryFields } from './EcuadorDeliveryFields'
 import type { EcuadorDelivery } from './lib/ecuador-delivery'
 import { activeReferral, applyDemoSaleEvent, demoCommission, quoteDemoShipping, type DemoQuote, type DemoSale, type DemoScenario, type Referral, type SaleEvent, type ShipmentLine } from './lib/demo-commerce'
 import { referencePrices } from './lib/catalog-prices'
+import { storefrontAsset } from './lib/storefront-assets'
 
 const usd = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' })
 const decimal = new Intl.NumberFormat('es-EC', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -30,7 +31,7 @@ const labels: Record<SaleEvent, string> = {
 type LiveResult = { city: string; quote: DemoQuote | null }
 
 async function fetchDropiQuote(city: string, signal: AbortSignal): Promise<DemoQuote | null> {
-  const response = await fetch(`/api/dropi-quote?city=${encodeURIComponent(city)}`, { signal })
+  const response = await fetch(storefrontAsset(`/api/dropi-quote?city=${encodeURIComponent(city)}`), { signal })
   if (!response.ok) return null
   const data: { status?: string; cents?: number; carrier?: string } = await response.json()
   if (data.status === 'no-quote' || data.status === 'out-of-stock') return { status: data.status }

@@ -13,6 +13,7 @@ import { useStoreCatalog } from "./lib/store-catalog";
 import type { StoreProduct } from "./lib/catalog";
 import { subscribeToUvUpdates } from "./lib/subscriptions";
 import { hasSupabase } from "./lib/supabase";
+import { storefrontAsset } from "./lib/storefront-assets";
 import "./App.css";
 
 const RAYS = Array.from({ length: 12 }, (_, index) => index * 30);
@@ -249,7 +250,7 @@ function Advice({ level, value, loading, products }: { level: string; value: num
 function CityImage({ location, className }: { location: SolarLocation; className?: string }) {
   const [failed, setFailed] = useState(false);
   if (location.photo && !failed) return (
-    <img className={className} src={location.photo.src} alt={`Vista de ${location.photo.place ?? location.city}`}
+    <img className={className} src={storefrontAsset(location.photo.src)} alt={`Vista de ${location.photo.place ?? location.city}`}
       width={960} height={640} loading={className === "split-photo" ? "eager" : "lazy"} decoding="async" referrerPolicy="no-referrer"
       onError={() => setFailed(true)} />
   );

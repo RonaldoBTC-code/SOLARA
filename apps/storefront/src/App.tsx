@@ -66,7 +66,10 @@ function App() {
     else navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
         if (signal.aborted) return
-        void fetch(`https://api.open-meteo.com/v1/forecast?latitude=${coords.latitude}&longitude=${coords.longitude}&current=uv_index&daily=uv_index_max&timezone=auto`, { signal: AbortSignal.any([signal, AbortSignal.timeout(8000)]) })
+        const latitude = Number(coords.latitude)
+        const longitude = Number(coords.longitude)
+        if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) { loadQuito(); return }
+        void fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude.toFixed(2)}&longitude=${longitude.toFixed(2)}&current=uv_index&daily=uv_index_max&timezone=auto`, { signal: AbortSignal.any([signal, AbortSignal.timeout(8000)]) })
           .then((response) => { if (!response.ok) throw new Error('UV unavailable'); return response.json() })
           .then((data: { current?: { uv_index?: number }; daily?: { uv_index_max?: number[] } }) => {
             const value = data.current?.uv_index ?? data.daily?.uv_index_max?.[0]

@@ -20,7 +20,16 @@ function DisaarCutout({ name }: { name: string }) {
   </figure>
 }
 
-export function ProductGallery({ name, urls }: { name: string; urls: string[] }) {
+function isHttpsUrl(value: string) {
+  try {
+    return new URL(value).protocol === 'https:'
+  } catch {
+    return false
+  }
+}
+
+export function ProductGallery({ name, urls: rawUrls }: { name: string; urls: string[] }) {
+  const urls = rawUrls.filter(isHttpsUrl)
   const [selectedIndex, setSelectedIndex] = useState(0)
   const [failedUrl, setFailedUrl] = useState<string>()
   const position = urls[selectedIndex] ? selectedIndex : 0

@@ -19,6 +19,8 @@ import { isShopifyStorefront } from './lib/storefront-assets'
 
 const usd = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' })
 const maxPreviewQuantity = 10
+// En Ecuador el precio al consumidor debe mostrarse con impuestos; Shopify cobra el mismo valor.
+const priceNote = 'Precio final en USD, IVA incluido'
 const productsPerPage = 18
 const noProducts: StoreProduct[] = []
 const normalizeSearch = (value: string) => value.trim().toLocaleLowerCase('es').normalize('NFD').replace(/\p{M}/gu, '')
@@ -27,7 +29,10 @@ const cjProducts = isShopifyStorefront ? [] : cjTestCatalog.products
 const cjIds = new Set(cjProducts.map(({ dropi_id }) => String(dropi_id)))
 const cartStorageKey = isCjTestMode ? 'solara.cj-test-cart.v1' : isTestMode ? 'solara.test-cart.v1' : 'solara.preview-cart.v1'
 const TestCheckout = import.meta.env.DEV && isTestMode ? lazy(() => import('./TestCheckout')) : null
-const CjDestinationCheckout = isShopifyStorefront ? null : lazy(() => import('./CjDestinationCheckout'))
+// La comparación con MODE se resuelve al compilar, así Vite no emite el módulo en el paquete de Shopify.
+const CjDestinationCheckout = import.meta.env.MODE === 'shopify' || isShopifyStorefront ? null : lazy(() => import('./CjDestinationCheckout'))
+// Catálogos de terceros, comparador de couriers y ofertas de respaldo: solo en la demo, nunca en la tienda.
+const showDemoExtras = !isShopifyStorefront && !isTestMode && !isCjTestMode
 
 type CartItem = { id: string; name: string; priceCents: number; commissionCents: number; products: readonly StoreProduct[] }
 
@@ -192,7 +197,7 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
     <section className="products-section page-width" id="productos" aria-labelledby="products-title">
       <div className="eyebrow">{isCjTestMode ? 'CJdropshipping · Catálogo de pruebas' : isShopifyStorefront ? 'Protección solar · SOLARA' : 'Protección solar · Demo de hackatón'}</div>
       <h2 id="products-title" data-reveal>Catálogo.</h2>
-      {!isTestMode && !isCjTestMode && <p><a className="store-cart-link" data-sound="nav" href="#tiendas">Ver accesorios de SHEIN y Temu</a> <a className="store-cart-link" data-sound="nav" href="#protectores-coreanos">Ver protectores solares coreanos</a></p>}
+      {showDemoExtras && <p><a className="store-cart-link" data-sound="nav" href="#tiendas">Ver accesorios de SHEIN y Temu</a> <a className="store-cart-link" data-sound="nav" href="#protectores-coreanos">Ver protectores solares coreanos</a></p>}
       {catalog.status === 'loading' && <p role="status">Cargando catálogo…</p>}
       {catalog.status === 'error' && <div role="status">
         <p>No pudimos cargar el catálogo.</p>
@@ -229,12 +234,12 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
                 <div className="product-meta">
                   <span>{isTestMode || isCjTestMode ? 'Pruebas' : productCategory(product)}</span>
                   {product.spf !== null && <span className="product-fps">FPS <strong>{product.spf}</strong></span>}
-                  <span>{isCjTestMode ? 'CJdropshipping' : offers === undefined || primary.has(String(product.dropi_id))
+                  {!isShopifyStorefront && <span>{isCjTestMode ? 'CJdropshipping' : offers === undefined || primary.has(String(product.dropi_id))
                     ? `Dropi #${primary.get(String(product.dropi_id))?.supplier_sku ?? product.dropi_id}`
-                    : 'Sin oferta directa'}</span>
+                    : 'Sin oferta directa'}</span>}
                 </div>
                 <h3>{product.name}</h3>
-                <p>{product.package_size} · Precio referencial en USD</p>
+                <p>{product.package_size} · {isShopifyStorefront ? priceNote : 'Precio referencial en USD'}</p>
                 {product.description && <p>{product.description}</p>}
                 <div className="product-buy">
                   <strong>{usd.format(product.reference_price_cents / 100)}</strong>
@@ -244,7 +249,7 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
                     onClick={() => changeQuantity(product.dropi_id, 1)}
                     disabled={!available(String(product.dropi_id)) || cart[product.dropi_id] === maxPreviewQuantity}>Agregar al carrito</button>
                 </div>
-                <BackupOffers offers={alternatives(String(product.dropi_id))} />
+                {showDemoExtras && <BackupOffers offers={alternatives(String(product.dropi_id))} />}
               </div>
             </article>)}
             {matchingCombos.map((combo) => <article className="product-card store-preview-card instrument-frame" key={combo.slug} data-reveal>
@@ -253,7 +258,7 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
                 {combo.products.map((product) => <ProductGallery key={product.dropi_id} name={product.name} urls={product.image_urls} cutout />)}
               </div>
               <div className="product-info">
-                <div className="product-meta"><span>Combo</span><span>{available(`combo:${combo.slug}`) ? 'Dropi' : 'Sin oferta directa'}</span></div>
+                <div className="product-meta"><span>Combo</span>{!isShopifyStorefront && <span>{available(`combo:${combo.slug}`) ? 'Dropi' : 'Sin oferta directa'}</span>}</div>
                 <h3>{combo.name}</h3>
                 <p>{combo.description}</p>
                 <div className="product-buy">
@@ -266,7 +271,7 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
                     Agregar combo
                   </button>
                 </div>
-                <BackupOffers offers={alternatives(`combo:${combo.slug}`)} />
+                {showDemoExtras && <BackupOffers offers={alternatives(`combo:${combo.slug}`)} />}
               </div>
             </article>)}
           </div>
@@ -279,9 +284,9 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
       </>}
     </section>
 
-    {!isTestMode && !isCjTestMode && <KoreanSunCatalog />}
+    {showDemoExtras && <KoreanSunCatalog />}
 
-    {!isTestMode && !isCjTestMode && <section className="products-section page-width" id="referidos" aria-labelledby="international-products-title">
+    {showDemoExtras && <section className="products-section page-width" id="referidos" aria-labelledby="international-products-title">
       <h2 id="international-products-title" data-reveal>Accesorios con envío internacional.</h2>
       <p className="commerce-note" data-reveal="lower">{isShopifyStorefront ? 'Consulta el stock y el flete en cada tienda.' : 'Prueba el carrito con una visera y una gorra juntas a Nueva York (10001) o Madrid (28001). Para los demás accesorios, consulta stock y flete por país en la ficha de CJ.'}</p>
       <div className="store-product-grid">
@@ -316,9 +321,9 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
       <a className="store-cart-link" href={cartHref()} data-sound="nav">Ver carrito ({count})</a>
     </section>}
 
-    {!isTestMode && !isCjTestMode && <PartnerProducts />}
+    {showDemoExtras && <PartnerProducts />}
 
-    {!isTestMode && <CourierComparison />}
+    {showDemoExtras && <CourierComparison />}
     {cartPreviewTarget && createPortal(<div className="mini-cart instrument-frame">
       <FrameTrim />
       <strong>Tu carrito</strong>
@@ -382,8 +387,8 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
           {shopifyCheckout.quantityLimits.length > 0 && <p>Puede comprar hasta {maxCheckoutQuantity} unidades de cada producto, contando las que incluye cada combo: {shopifyCheckout.quantityLimits.join(', ')}.</p>}
         </div>}
       </section>}
-      {!isTestMode && <p><a className="button button-outline button-small" data-sound="nav" href={storeHref("#couriers")}>Comparar couriers Miami → Ecuador</a></p>}
-      {!isTestMode && !isCjTestMode && <p><a className="store-cart-link" data-sound="nav" href={storeHref("#referidos")}>Ver accesorios con envío internacional</a></p>}
+      {showDemoExtras && <p><a className="button button-outline button-small" data-sound="nav" href={storeHref("#couriers")}>Comparar couriers Miami → Ecuador</a></p>}
+      {showDemoExtras && <p><a className="store-cart-link" data-sound="nav" href={storeHref("#referidos")}>Ver accesorios con envío internacional</a></p>}
       {localCartLines.length > 0 && cjLines.length > 0 && <p className="commerce-note">Tu carrito tiene dos envíos. Revisa el subtotal y el flete de cada envío por separado.</p>}
       {CjDestinationCheckout && (isCjTestMode || cjLines.length > 0) && <Suspense fallback={<p role="status">Cargando cotización de CJ…</p>}>
         <CjDestinationCheckout lines={cjLines} subtotal={cjSubtotal} />

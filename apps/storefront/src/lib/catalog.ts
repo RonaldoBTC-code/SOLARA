@@ -1,5 +1,6 @@
 import { supabasePublishableKey, supabaseUrl } from './supabase'
 import { shopifyCatalogUrl } from './storefront-assets'
+import { applyShopifyPrices } from './shopify-catalog'
 
 export type StoreProduct = {
   dropi_id: number
@@ -71,17 +72,7 @@ async function loadShopifyCatalog(url: string, signal: AbortSignal): Promise<Rea
   if (!response.ok) throw new Error(`Shopify catalog request failed (${response.status})`)
   const catalog: ReadyCatalog = await response.json()
   const prices: Record<string, number | null> = JSON.parse(document.getElementById('solara-shopify-prices')?.textContent || '{}')
-  for (const product of catalog.products) {
-    const price = prices[product.dropi_id]
-    if (typeof price === 'number' && Number.isSafeInteger(price) && price > 0) product.reference_price_cents = price
-  }
-  const byId = new Map(catalog.products.map((product) => [product.dropi_id, product]))
-  for (const combo of catalog.combos) {
-    combo.products = combo.products.map((item) => byId.get(item.dropi_id) ?? item)
-    const price = prices[`combo-${combo.slug}`]
-    if (typeof price === 'number' && Number.isSafeInteger(price) && price > 0) combo.priceCents = price
-  }
-  return catalog
+  return applyShopifyPrices(catalog, prices)
 }
 
 export async function loadCatalog(signal: AbortSignal) {

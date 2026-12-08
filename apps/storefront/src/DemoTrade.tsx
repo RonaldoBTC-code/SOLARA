@@ -12,7 +12,7 @@ const usd = new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' 
 const decimal = new Intl.NumberFormat('es-EC', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const format = (cents: number) => usd.format(cents / 100)
 const ledgerKey = 'solara.trade-demo.v1'
-const DevnetPayment = isShopifyStorefront ? null : lazy(() => import('./DevnetPayment'))
+const DevnetPayment = import.meta.env.MODE === 'shopify' || isShopifyStorefront ? null : lazy(() => import('./DevnetPayment'))
 const showDevnetPayment = !isShopifyStorefront && new URLSearchParams(window.location.search).get('solana') === 'devnet'
 const scenarios: { id: DemoScenario; name: string }[] = [
   { id: 'reference', name: 'Cotización de referencia' },
@@ -140,10 +140,10 @@ export function DemoTrade({ itemsLabel, shipmentLines, subtotal, commissionCents
       <header className="trade-head"><h3 id="trade-quote-title">{isShopifyStorefront ? 'Estimación de envío' : 'Envío y pedido simulado'}</h3><span>{isShopifyStorefront ? 'Dropi · Ecuador' : 'Dropi principal · Jetby respaldo'}</span></header>
       {subtotal > 0 ? <>
         <div className="trade-controls">
-          <label>Mercado de envío <select value={region} onChange={(event) => setRegion(event.target.value === 'EC' ? 'EC' : 'international')}>
+          {!isShopifyStorefront && <label>Mercado de envío <select value={region} onChange={(event) => setRegion(event.target.value === 'EC' ? 'EC' : 'international')}>
             <option value="EC">Ecuador</option>
             <option value="international">Otro país</option>
-          </select></label>
+          </select></label>}
           {region === 'international' && <label>País de entrega
             <input value={destinationCountry} onChange={(event) => setDestinationCountry(event.target.value)}
               maxLength={75} autoComplete="country-name" placeholder="Escribe el país" />

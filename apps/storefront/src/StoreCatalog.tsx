@@ -394,6 +394,7 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
       </Suspense>}
       {!isTestMode && !isCjTestMode && (localCartLines.length > 0 || cjLines.length === 0) && <DemoTrade itemsLabel={localCartLines.map(({ item, quantity }) => `${quantity} × ${item.name}`).join(' · ')}
         shipmentLines={localCheckoutLines} subtotal={subtotal - cjSubtotal} commissionCents={simulatedCommission}
+        shopifyShippingCents={shopifyCheckout?.shippingCents}
         referral={referral} referralPending={referralPending} />}
     </section>}
   </>

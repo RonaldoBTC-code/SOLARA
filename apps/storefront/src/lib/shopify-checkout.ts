@@ -9,10 +9,23 @@ const dropiVariants: Readonly<Record<string, { id: string; shippingProfile: stri
   '40580': { id: '71319127425212', shippingProfile: 'disaar' },
   '78455': { id: '71319129489596', shippingProfile: 'accessories' },
   '179293': { id: '71319129522364', shippingProfile: 'accessories' },
+  '144782': { id: '71320245862588', shippingProfile: 'folding-bottle' },
+  '151535': { id: '71320246878396', shippingProfile: 'retro-sunglasses' },
+  '151830': { id: '71319863689404', shippingProfile: 'parasol' },
 }
 
-const dropiBundles: Readonly<Record<string, { productIds: number[]; priceCents: number }>> = {
+const dropiBundles: Readonly<Record<string, { productIds: number[]; priceCents: number; variantId?: string }>> = {
   'combo:mangas-sombrero': { productIds: [78455, 179293], priceCents: 3280 },
+  'combo:botella-mangas': { productIds: [144782, 78455], priceCents: 3290, variantId: '71320249172156' },
+  'combo:gafas-sombrilla': { productIds: [151535, 151830], priceCents: 3380, variantId: '71320249204924' },
+}
+
+const fixedEcuadorRates: Readonly<Record<string, { priceCents: number; shippingCents: number }>> = {
+  '144782': { priceCents: 1890, shippingCents: 504 },
+  '151535': { priceCents: 1890, shippingCents: 504 },
+  '151830': { priceCents: 1690, shippingCents: 503 },
+  'combo:botella-mangas': { priceCents: 3290, shippingCents: 512 },
+  'combo:gafas-sombrilla': { priceCents: 3380, shippingCents: 512 },
 }
 
 type CheckoutLine = {
@@ -41,7 +54,9 @@ export function getShopifyCheckout(lines: readonly CheckoutLine[], origin = glob
       continue
     }
 
-    const variants = productIds.map((id) => dropiVariants[id])
+    const variants = bundle?.variantId
+      ? [{ id: bundle.variantId, shippingProfile: item.id }]
+      : productIds.map((id) => dropiVariants[id])
     if (quantity !== 1 || variants.some(({ id }) => variantIds.has(id))) {
       quantityLimits.push(item.name)
     }
@@ -53,9 +68,12 @@ export function getShopifyCheckout(lines: readonly CheckoutLine[], origin = glob
 
   const shopifyStore = origin === brandedShopifyStore ? brandedShopifyStore : originalShopifyStore
   const needsSeparateCheckout = shippingProfiles.size > 1
+  const canCheckOut = !pending.length && !quantityLimits.length && !needsSeparateCheckout
+  const [line] = lines
+  const rate = canCheckOut && lines.length === 1 ? fixedEcuadorRates[line.item.id] : undefined
   return {
-    href: pending.length || quantityLimits.length || needsSeparateCheckout
-      ? null : `${shopifyStore}/cart/${[...variantIds].map((id) => `${id}:1`).join(',')}`,
+    href: canCheckOut ? `${shopifyStore}/cart/${[...variantIds].map((id) => `${id}:1`).join(',')}` : null,
+    shippingCents: rate?.priceCents === line.item.priceCents ? rate?.shippingCents : undefined,
     pending,
     quantityLimits,
     needsSeparateCheckout,

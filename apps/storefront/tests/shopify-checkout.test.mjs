@@ -33,7 +33,7 @@ test('withholds the checkout for unsupported cart lines and untested shipping co
   const mixed = getShopifyCheckout([duo, line('1500000631', 'Visera CJ'), line('combo:mangas', 'Combo')])
   assert.equal(mixed.href, null)
   assert.deepEqual(mixed.pending, ['Visera CJ', 'Combo'])
-  const unsupported = getShopifyCheckout([line('144782', 'Botella')])
+  const unsupported = getShopifyCheckout([line('48882', 'Botella sin vincular')])
   assert.equal(unsupported.hasLinkedProducts, false)
   assert.equal(unsupported.href, null)
   assert.equal(getShopifyCheckout([duo, cotton]).needsSeparateCheckout, true)
@@ -60,4 +60,24 @@ test('uses the branded checkout only on the confirmed Shopify domain', () => {
   const branded = "https://solaraec.myshopify.com"
   assert.equal(getShopifyCheckout([duo], branded).href, branded + '/cart/71318904930492:1')
   assert.equal(getShopifyCheckout([duo], branded + '.example').href, shop + '/cart/71318904930492:1')
+})
+test('uses native bundle variants and exposes only the shipping rate verified for the full cart', () => {
+  const cases = [
+    ['botella-mangas', 3290, [144782, 78455], '71320249172156'],
+    ['gafas-sombrilla', 3380, [151535, 151830], '71320249204924'],
+  ]
+  for (const [slug, priceCents, ids, variant] of cases) {
+    const bundle = {
+      quantity: 1,
+      item: { id: 'combo:' + slug, name: slug, priceCents, products: ids.map((dropi_id) => ({ dropi_id })) },
+    }
+    const result = getShopifyCheckout([bundle])
+    assert.equal(result.href, shop + '/cart/' + variant + ':1')
+    assert.equal(result.shippingCents, 512)
+    assert.equal(getShopifyCheckout([bundle, sleeves]).href, null)
+  }
+  const bottle = line('144782', 'Botella')
+  bottle.item.priceCents = 1890
+  assert.equal(getShopifyCheckout([bottle]).href, shop + '/cart/71320245862588:1')
+  assert.equal(getShopifyCheckout([bottle]).shippingCents, 504)
 })

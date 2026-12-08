@@ -59,13 +59,14 @@ function saleStatus(sale: DemoSale) {
   return sale.paid && sale.delivered ? 'Confirmada' : 'Pendiente'
 }
 
-export function DemoTrade({ itemsLabel, shipmentLines, subtotal, commissionCents, referral, referralPending }: {
+export function DemoTrade({ itemsLabel, shipmentLines, subtotal, commissionCents, referral, referralPending, shopifyShippingCents }: {
   itemsLabel: string
   shipmentLines: readonly ShipmentLine[]
   subtotal: number
   commissionCents: number
   referral: Referral | null
   referralPending: boolean
+  shopifyShippingCents?: number
 }) {
   const [region, setRegion] = useState<'EC' | 'international'>('EC')
   const [destination, setDestination] = useState<EcuadorDelivery>({ province: 'guayas', city: 'guayaquil' })
@@ -76,7 +77,8 @@ export function DemoTrade({ itemsLabel, shipmentLines, subtotal, commissionCents
   const [notice, setNotice] = useState('')
   const [liveResult, setLiveResult] = useState<LiveResult>()
   const [line] = shipmentLines
-  const supportsLiveQuote = !isShopifyStorefront && region === 'EC' && ['quito', 'guayaquil', 'cuenca'].includes(destination.city) &&
+  const isVerifiedCity = region === 'EC' && ['quito', 'guayaquil', 'cuenca'].includes(destination.city)
+  const supportsLiveQuote = !isShopifyStorefront && isVerifiedCity &&
     shipmentLines.length === 1 &&
     line?.productId === 148108 && line.quantity === 1 && line.unitPriceCents === referencePrices[148108] &&
     subtotal === referencePrices[148108]
@@ -84,8 +86,11 @@ export function DemoTrade({ itemsLabel, shipmentLines, subtotal, commissionCents
   const matchingResult = liveCity && liveResult?.city === liveCity ? liveResult : undefined
   const quotePending = Boolean(liveCity && !matchingResult)
   const liveQuote = matchingResult?.quote
+  const fixedShopifyQuote: DemoQuote | undefined = isShopifyStorefront && isVerifiedCity && shopifyShippingCents !== undefined
+    ? { status: 'quoted', cents: shopifyShippingCents, shipments: [{ warehouse: 'Ecuador', carrier: 'Fulfillment Dropi', cents: shopifyShippingCents }] }
+    : undefined
   const quote: DemoQuote = quotePending ? { status: 'no-quote' } :
-    liveQuote ?? quoteDemoShipping(shipmentLines, destination.city, scenario, region)
+    fixedShopifyQuote ?? liveQuote ?? quoteDemoShipping(shipmentLines, destination.city, scenario, region)
   const total = quote.status === 'quoted' ? subtotal + quote.cents : null
   const charge = total === null ? null : getTestCharge(total, method)
   const paymentLabel = method === 'usdc' ? 'USDC en Solana (simulado)' : 'USD (simulado)'
@@ -167,7 +172,7 @@ export function DemoTrade({ itemsLabel, shipmentLines, subtotal, commissionCents
             </div>
             <p className="trade-total">{isShopifyStorefront ? 'Total estimado' : 'Total simulado'} <strong>{format(total)} USD</strong></p>
             {charge.currency === 'USDC' && <p>Equivalente de prueba en Solana <strong>{decimal.format(Number(charge.minorUnits) / 10 ** charge.decimals)} USDC</strong></p>}
-            <small>{liveQuote ? 'Cotización en vivo de Dropi' :
+            <small>{fixedShopifyQuote ? 'Tarifa fija de Shopify para este carrito' : liveQuote ? 'Cotización en vivo de Dropi' :
               `${liveCity ? 'Consulta en vivo no disponible. ' : ''}Tarifas de referencia de Dropi del ${dropiQuoteDate}`}
               {' · Sin cobro contra entrega.'}</small>
           </> : <p>{quotePending ? 'Consultando el flete en Dropi…'

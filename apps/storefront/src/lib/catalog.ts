@@ -78,6 +78,8 @@ async function loadShopifyCatalog(url: string, signal: AbortSignal): Promise<Rea
   const byId = new Map(catalog.products.map((product) => [product.dropi_id, product]))
   for (const combo of catalog.combos) {
     combo.products = combo.products.map((item) => byId.get(item.dropi_id) ?? item)
+    const price = prices[`combo-${combo.slug}`]
+    if (typeof price === 'number' && Number.isSafeInteger(price) && price > 0) combo.priceCents = price
   }
   return catalog
 }

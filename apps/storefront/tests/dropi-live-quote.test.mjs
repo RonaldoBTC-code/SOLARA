@@ -61,3 +61,25 @@ test('keeps the demo available without a Vercel credential', async (t) => {
   assert.equal(result.code, 503)
   assert.deepEqual(result.body, { status: 'unavailable' })
 })
+test('keeps provider authorization details out of the public response and logs only a classification', async (t) => {
+  const original = process.env.DROPI_INTEGRATION_KEY
+  process.env.DROPI_INTEGRATION_KEY = 'test-credential'
+  t.after(() => {
+    if (original === undefined) delete process.env.DROPI_INTEGRATION_KEY
+    else process.env.DROPI_INTEGRATION_KEY = original
+  })
+  const warning = t.mock.method(console, 'warn', () => {})
+  t.mock.method(globalThis, 'fetch', async () => Response.json({
+    message: 'Access denied',
+    ip: '192.0.2.10',
+    detail: 'private provider detail',
+  }, { status: 401 }))
+
+  const result = await request('quito')
+  assert.equal(result.code, 502)
+  assert.deepEqual(result.body, { status: 'unavailable' })
+  assert.deepEqual(warning.mock.calls[0].arguments, [
+    'Dropi quote unavailable',
+    { stage: 'product', httpStatus: 401, reason: 'egress-ip-denied' },
+  ])
+})

@@ -374,7 +374,7 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
         <FrameTrim />
         <h3 id="shopify-checkout-title">Checkout de Shopify</h3>
         {shopifyCheckout.href ? <>
-          <p>Shopify confirma el total y el envío. La tienda está en pruebas y requiere acceso de visitante.</p>
+          <p>Shopify confirma el total y el envío de los productos vinculados.</p>
           <a className="button button-dark button-small" href={shopifyCheckout.href} data-sound="nav">Continuar a Shopify</a>
         </> : <div role="status">
           {shopifyCheckout.pending.length > 0 && <p>Para continuar en Shopify, quita del carrito los productos pendientes de vincular: {shopifyCheckout.pending.join(', ')}.</p>}

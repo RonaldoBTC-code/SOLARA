@@ -7,9 +7,20 @@ const destinations = {
   cuenca: { id: 876, name: 'CUENCA', cod_dane: '201001003011' },
 }
 
-function unavailable(res, stage, httpStatus) {
-  console.warn('Dropi quote unavailable', { stage, httpStatus })
+function unavailable(res, stage, httpStatus, reason) {
+  console.warn('Dropi quote unavailable', { stage, httpStatus, reason })
   return res.status(502).json({ status: 'unavailable' })
+}
+
+async function upstreamError(res, stage, response) {
+  let reason
+  if (response.status === 401 || response.status === 403) {
+    const data = await response.json().catch(() => null)
+    // Log the classification without storing the provider response.
+    reason = data?.message === 'Access denied' && typeof data.ip === 'string'
+      ? 'egress-ip-denied' : 'authorization-rejected'
+  }
+  return unavailable(res, stage, response.status, reason)
 }
 
 export default async function handler(req, res) {
@@ -33,7 +44,7 @@ export default async function handler(req, res) {
     const productResponse = await fetch(`${dropi}/products/v2/${productId}`, {
       headers, signal, redirect: 'error',
     })
-    if (!productResponse.ok) return unavailable(res, 'product', productResponse.status)
+    if (!productResponse.ok) return upstreamError(res, 'product', productResponse)
     const { isSuccess, objects: product } = await productResponse.json()
     if (isSuccess !== true || Number(product?.id) !== productId) {
       return unavailable(res, 'product-response')
@@ -61,7 +72,7 @@ export default async function handler(req, res) {
         destination_phone: '0000000000',
       }),
     })
-    if (!response.ok) return unavailable(res, 'quote', response.status)
+    if (!response.ok) return upstreamError(res, 'quote', response)
     const result = await response.json()
     if (result.isSuccess !== true || !Array.isArray(result.objects)) {
       return unavailable(res, 'quote-response')

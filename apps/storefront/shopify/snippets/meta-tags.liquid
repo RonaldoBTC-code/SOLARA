@@ -17,6 +17,10 @@
   name="theme-color"
   content=""
 >
+<meta
+  name="referrer"
+  content="strict-origin-when-cross-origin"
+>
 
 {%- liquid
   assign og_title = page_title | default: shop.name
@@ -36,6 +40,10 @@
 <meta
   property="og:site_name"
   content="{{ shop.name }}"
+>
+<meta
+  property="og:locale"
+  content="es_EC"
 >
 <meta
   property="og:url"

@@ -4,8 +4,25 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f2ebe6">
-    <meta name="description" content="Consulta el índice UV de tu ciudad y explora el catálogo SOLARA.">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    {%- liquid
+      assign solara_title = 'SOLARA — Protección solar de altura'
+      assign solara_description = page_description | default: 'Consulte el índice UV de su ciudad y compre protección solar con envío a todo Ecuador.'
+      assign solara_image = 'quito-sun.jpg' | asset_url | prepend: 'https:'
+    -%}
+    <meta name="description" content="{{ solara_description | escape }}">
     <link rel="canonical" href="{{ canonical_url }}">
+    <meta property="og:site_name" content="{{ shop.name | escape }}">
+    <meta property="og:locale" content="es_EC">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ canonical_url }}">
+    <meta property="og:title" content="{{ solara_title | escape }}">
+    <meta property="og:description" content="{{ solara_description | escape }}">
+    <meta property="og:image" content="{{ solara_image }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ solara_title | escape }}">
+    <meta name="twitter:description" content="{{ solara_description | escape }}">
+    <meta name="twitter:image" content="{{ solara_image }}">
     <link rel="icon" href="{{ 'solara.svg' | asset_url }}" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

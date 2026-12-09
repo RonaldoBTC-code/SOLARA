@@ -3,7 +3,9 @@
 ## Estado
 
 - El medidor UV funciona sin Supabase. El catálogo y las suscripciones requieren configurar el cliente de Supabase.
-- El catálogo muestra las fichas publicadas de `public.store_products`. El navegador puede consultarlas y guardar las cantidades del carrito localmente.
+- El medidor usa la ubicación del navegador con permiso. Envía coordenadas redondeadas a Current UV Index para el pronóstico y a BigDataCloud para el nombre de la ciudad. La tienda no guarda estas coordenadas. Si la ubicación no está disponible, muestra Quito como referencia. El selector incluye las [24 provincias de Ecuador y sus capitales](https://www.sela.org/celac/celac/estados-miembros/ecuador/), usadas como punto de referencia para el pronóstico, con hora local de Galápagos cuando corresponde.
+- La portada y la sección de contexto adaptan la ciudad, la altitud y la latitud. Las fotos de Wikimedia Commons incluyen crédito y licencia. Si no se encuentra una foto local, se muestra una ilustración solar.
+- El catálogo consulta `store_products`, `store_combos` y `store_combo_items`. Las fotos de accesorios se sirven desde Supabase Storage. El carrito conserva sus cantidades en el navegador.
 - El formulario de índice UV guarda el correo en `public.uv_subscriptions` cuando Supabase está conectado.
 - La migración restringe la escritura pública a correo y origen; RLS impide leer, modificar o borrar suscripciones desde el navegador.
 - No se envían correos todavía. Hace falta elegir un proveedor de correo y configurar su secreto en una Edge Function.
@@ -19,7 +21,7 @@ Las [migraciones de suscripciones, catálogo e imágenes](../supabase/migrations
 
 ## Usar Lovable
 
-El [estudio visual de SOLARA](https://lovable.dev/projects/81d3f0d5-10f7-43a8-a444-0f5553759a8a) es una vista previa separada y sin publicar. Usa un UV de muestra y un sonido retro opcional. El código de la tienda se mantiene en este repositorio.
+El [estudio visual de SOLARA](https://lovable.dev/projects/81d3f0d5-10f7-43a8-a444-0f5553759a8a) es una vista previa separada y sin publicar. La tienda en este repositorio incorpora el diseño de su revisión `0df8aa0`, con tres portadas, el radiómetro, paneles animados y sonido retro opcional. Usa el índice UV y la previsión horaria de [Current UV Index](https://currentuvindex.com/api), el catálogo y las suscripciones de Supabase, y el carrito de SOLARA.
 
 Lovable no importa repositorios existentes mediante Git sync. La primera conexión crea un repositorio nuevo. La opción **Upload code** importa un ZIP y puede migrar el proyecto al backend integrado, así que verifica el backend antes de aceptar la importación si necesitas conservar Supabase externo.
 
@@ -31,5 +33,7 @@ Deja Git sync desactivado para conservar `RonaldoBTC-code/SOLARA` como único re
 - [Supabase externo en Lovable](https://docs.lovable.dev/integrations/supabase)
 
 ## Siguiente etapa comercial
+
+La [demo pública de SOLARA](https://solara-ecuador-demo.vercel.app/) se despliega en Vercel desde GitHub. Usa `VITE_SOLARA_DEMO=1` para mantener deshabilitado el registro de alertas UV en la demo. Los cobros y los pedidos siguen cerrados.
 
 La [guía de Dropi Ecuador](DROPI.md) explica cómo verificar el acceso a la API y qué falta para habilitar pedidos.

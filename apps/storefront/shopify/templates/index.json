@@ -1,0 +1,7 @@
+{
+  "layout": "solara",
+  "sections": {
+    "main": { "type": "solara-storefront" }
+  },
+  "order": ["main"]
+}

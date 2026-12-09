@@ -6,7 +6,8 @@ import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  // shopify/ es el tema Horizon de Shopify; lo valida `shopify theme check`, no ESLint.
+  globalIgnores(['dist', 'shopify']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [

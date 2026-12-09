@@ -362,7 +362,7 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
           </div>
           <div className="store-quantity" role="group" aria-label={`Cantidad de ${item.name}`}>
             <button type="button" className="button button-outline button-small" data-sound="cart-remove" onClick={() => changeQuantity(item.id, -1)} aria-label="Quitar una unidad">−</button>
-            <strong aria-label={`${quantity} unidades`}>{quantity}</strong>
+            <strong aria-label={`${quantity} ${quantity === 1 ? 'unidad' : 'unidades'}`}>{quantity}</strong>
             <button type="button" className="button button-outline button-small" data-sound="cart-add" onClick={() => changeQuantity(item.id, 1)} disabled={quantity === maxPreviewQuantity} aria-label="Agregar una unidad">+</button>
           </div>
         </article>)}

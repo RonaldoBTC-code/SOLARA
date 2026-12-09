@@ -39,7 +39,7 @@
           "type": "text",
           "name": "t:names.text",
           "settings": {
-            "text": "<p>The link may be incorrect, or the page has been removed. </p>",
+            "text": "<p>Es posible que el enlace sea incorrecto o que la página ya no exista.</p>",
             "width": "100%",
             "max_width": "normal",
             "alignment": "center",

@@ -52,7 +52,7 @@
             "text_LWt8Pz": {
               "type": "text",
               "settings": {
-                "text": "<h2>Join our email list</h2>",
+                "text": "<h2>Reciba novedades de SOLARA</h2>",
                 "width": "100%",
                 "max_width": "normal",
                 "alignment": "left",
@@ -76,7 +76,7 @@
             "text_f9CFLH": {
               "type": "text",
               "settings": {
-                "text": "<p>Get exclusive deals and early access to new products.</p>",
+                "text": "<p>Ofertas exclusivas y acceso anticipado a nuevos productos.</p>",
                 "width": "100%",
                 "max_width": "normal",
                 "alignment": "left",
@@ -119,7 +119,7 @@
             "input_type_preset": "paragraph",
             "style_class": "button-unstyled",
             "display_type": "arrow",
-            "label": "Sign up",
+            "label": "Suscribirse",
             "integrated_button": true,
             "button_type_preset": "paragraph",
             "padding-block-start": 0,
@@ -128,10 +128,19 @@
             "padding-inline-end": 0
           },
           "blocks": {}
+        },
+        "menu_legal_solara": {
+          "type": "menu",
+          "settings": {
+            "menu": "footer",
+            "heading": "Información"
+          },
+          "blocks": {}
         }
       },
       "block_order": [
         "group_H6VpwJ",
+        "menu_legal_solara",
         "email_signup_crihX7"
       ],
       "name": "t:names.footer",

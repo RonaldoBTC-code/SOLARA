@@ -13,7 +13,7 @@ import { useStoreCatalog } from "./lib/store-catalog";
 import type { StoreProduct } from "./lib/catalog";
 import { subscribeToUvUpdates } from "./lib/subscriptions";
 import { hasSupabase } from "./lib/supabase";
-import { storefrontAsset } from "./lib/storefront-assets";
+import { isShopifyStorefront, storefrontAsset } from "./lib/storefront-assets";
 import "./App.css";
 
 const RAYS = Array.from({ length: 12 }, (_, index) => index * 30);
@@ -622,18 +622,28 @@ export default function App() {
             <div className="footer-brand" ref={footerBrand}>
               <Brand light rays />
             </div>
-            <nav className="footer-links" aria-label="Marca">
-              <span>Marca</span>
-              <a data-sound="nav" href={storeHref("#productos")}>
-                Productos
-              </a>
-              <a data-sound="nav" href={storeHref("#quito")}>
-                Por qué aquí
-              </a>
-              <a data-sound="nav" href={cartHref()}>
-                Carrito
-              </a>
-            </nav>
+            <div className="footer-nav-group">
+              <nav className="footer-links" aria-label="Marca">
+                <span>Marca</span>
+                <a data-sound="nav" href={storeHref("#productos")}>
+                  Productos
+                </a>
+                <a data-sound="nav" href={storeHref("#quito")}>
+                  Por qué aquí
+                </a>
+                <a data-sound="nav" href={cartHref()}>
+                  Carrito
+                </a>
+              </nav>
+              {isShopifyStorefront && <nav className="footer-links" aria-label="Información legal">
+                <span>Información</span>
+                <a href="/policies/shipping-policy">Envíos</a>
+                <a href="/policies/refund-policy">Cambios y devoluciones</a>
+                <a href="/policies/terms-of-service">Términos y condiciones</a>
+                <a href="/policies/privacy-policy">Privacidad</a>
+                <a href="/pages/contact">Contacto</a>
+              </nav>}
+            </div>
           </div>
           <div className="footer-bottom" data-reveal="lower">
             <span>© 2026 SOLARA · Quito, Ecuador</span>

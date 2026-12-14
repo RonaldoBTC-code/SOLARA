@@ -80,6 +80,9 @@ test('uses native bundle variants and exposes only the shipping rate verified fo
     assert.equal(result.href, shop + '/cart/' + variant + ':1')
     assert.equal(result.shippingCents, 512)
     assert.equal(getShopifyCheckout([bundle, sleeves]).shippingCents, undefined)
+    const repriced = getShopifyCheckout([{ ...bundle, item: { ...bundle.item, priceCents: priceCents + 100 } }])
+    assert.equal(repriced.href, shop + '/cart/' + variant + ':1')
+    assert.equal(repriced.shippingCents, undefined)
   }
   const bottle = line('144782', 'Botella')
   bottle.item.priceCents = 1890

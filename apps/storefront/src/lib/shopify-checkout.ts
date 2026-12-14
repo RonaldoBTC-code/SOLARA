@@ -45,7 +45,8 @@ export function getShopifyCheckout(lines: readonly CheckoutLine[], origin = glob
   const shippingProfiles = new Set<string>()
   for (const { item, quantity } of lines) {
     const bundle = Object.hasOwn(dropiBundles, item.id) ? dropiBundles[item.id] : undefined
-    if (bundle && (item.priceCents !== bundle.priceCents || item.products.length !== bundle.productIds.length ||
+    if (bundle && ((!bundle.variantId && item.priceCents !== bundle.priceCents) ||
+      item.products.length !== bundle.productIds.length ||
       !bundle.productIds.every((id) => item.products.some((product) => product.dropi_id === id)))) {
       pending.push(item.name)
       continue

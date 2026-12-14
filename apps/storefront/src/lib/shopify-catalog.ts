@@ -12,9 +12,17 @@ export function applyShopifyPrices(catalog: ReadyCatalog, prices: Record<string,
   const byId = new Map(products.map((product) => [product.dropi_id, product]))
   const combos = catalog.combos.flatMap((combo) => {
     const items = combo.products.map((item) => byId.get(item.dropi_id))
-    if (items.some((item) => item === undefined)) return []
     const price = prices[`combo-${combo.slug}`]
-    return [{ ...combo, products: items as StoreProduct[], priceCents: validPrice(price) ? price : combo.priceCents }]
+    if (!validPrice(price) || items.some((item) => item === undefined)) return []
+    return [{ ...combo, products: items as StoreProduct[], priceCents: price }]
   })
   return { ...catalog, products, combos }
+}
+
+export function retainAvailableCartItems(cart: Readonly<Record<string, number>>, catalog: ReadyCatalog) {
+  const availableIds = new Set([
+    ...catalog.products.map(({ dropi_id }) => String(dropi_id)),
+    ...catalog.combos.map(({ slug }) => `combo:${slug}`),
+  ])
+  return Object.fromEntries(Object.entries(cart).filter(([id]) => availableIds.has(id)))
 }

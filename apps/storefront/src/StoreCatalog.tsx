@@ -9,6 +9,7 @@ import { FrameTrim } from './FrameTrim'
 import { CourierComparison } from './CourierComparison'
 import { DemoTrade } from './DemoTrade'
 import type { CatalogState, StoreOffer, StoreProduct } from './lib/catalog'
+import { retainAvailableCartItems } from './lib/shopify-catalog'
 import { catalogCategories, productCategory, type CatalogCategory } from './lib/catalog-categories'
 import { providerNames, type ShipmentLine } from './lib/demo-commerce'
 import { isCjTestMode, isTestMode } from './lib/store-catalog'
@@ -86,11 +87,15 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
 
   useEffect(() => {
     try {
-      localStorage.setItem(cartStorageKey, JSON.stringify(cart))
+      if (isShopifyStorefront && catalog.status !== 'ready') return
+      const savedCart = isShopifyStorefront && catalog.status === 'ready'
+        ? retainAvailableCartItems(cart, catalog)
+        : cart
+      localStorage.setItem(cartStorageKey, JSON.stringify(savedCart))
     } catch {
       // The cart still works for the current visit if the browser blocks storage.
     }
-  }, [cart])
+  }, [cart, catalog])
 
   useEffect(() => {
     const restoreCart = (event: PageTransitionEvent) => {

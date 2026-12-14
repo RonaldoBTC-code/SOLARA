@@ -2,7 +2,9 @@
 
 Demo ecuatoriana de protección solar con estética retro de radiómetro. Consulta el índice UV de tu ubicación o busca una ciudad y explora el catálogo.
 
-[Abrir la demo en Vercel](https://solara-ecuador-demo.vercel.app/)
+[Abrir SOLARA en Shopify](https://solaraec.myshopify.com/) · [Envíos y validación del checkout](docs/SHOPIFY-ENVIOS.md)
+
+[Abrir la demo histórica en Vercel](https://solara-ecuador-demo.vercel.app/)
 
 [![Estado de GitHub Actions](https://github.com/RonaldoBTC-code/SOLARA/actions/workflows/storefront.yml/badge.svg)](https://github.com/RonaldoBTC-code/SOLARA/actions/workflows/storefront.yml)
 

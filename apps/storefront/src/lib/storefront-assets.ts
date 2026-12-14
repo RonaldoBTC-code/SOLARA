@@ -1,6 +1,12 @@
 const storefront = document.getElementById('root')?.dataset
 export const isShopifyStorefront = import.meta.env.MODE === 'shopify' || storefront?.shopifyAssets !== undefined
 export const shopifyCatalogUrl = storefront?.shopifyCatalog
+export const shopifyCountry = storefront?.shopifyCountry ?? ''
+export const shopifyCountries: { code: string; name: string }[] =
+  JSON.parse(document.getElementById('solara-shopify-countries')?.textContent || '[]')
+
+export const shopifyStock: Readonly<Record<string, number>> =
+  JSON.parse(document.getElementById('solara-shopify-stock')?.textContent || '{}')
 
 function isHttpsUrl(value: string) {
   try {

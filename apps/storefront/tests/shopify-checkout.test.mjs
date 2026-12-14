@@ -89,3 +89,27 @@ test('uses native bundle variants and exposes only the shipping rate verified fo
   assert.equal(getShopifyCheckout([bottle]).href, shop + '/cart/71320245862588:1')
   assert.equal(getShopifyCheckout([bottle]).shippingCents, 504)
 })
+
+test('keeps both CJ accessories in the selected checkout market and applies its quantity limit', () => {
+  const visor = line('1500000631', 'Visera CJ')
+  const cap = line('1500000632', 'Gorra CJ')
+
+  for (const country of ['US', 'CA', 'ES', 'MX']) {
+    const result = getShopifyCheckout(
+      [{ ...visor, quantity: 2 }, { ...cap, quantity: 2 }],
+      'https://solaraec.myshopify.com',
+      country,
+    )
+    const checkout = new URL(result.href)
+    assert.equal(checkout.pathname, '/buy/71320391844028:2,71320391876796:2')
+    assert.equal(checkout.searchParams.get('context/address_country'), country)
+    assert.equal(result.shippingCents, undefined)
+  }
+
+  assert.equal(getShopifyCheckout([visor, cap], shop, 'EC').href, null)
+  assert.equal(getShopifyCheckout([duo, cap], shop, 'MX').href, null)
+  assert.equal(new URL(getShopifyCheckout([{ ...visor, quantity: 4 }], shop, 'CA').href).pathname, '/buy/71320391844028:4')
+  const overLimit = getShopifyCheckout([{ ...visor, quantity: 2 }, { ...cap, quantity: 3 }], shop, 'CA')
+  assert.equal(overLimit.href, null)
+  assert.deepEqual(overLimit.quantityLimits, ['Visera CJ', 'Gorra CJ'])
+})

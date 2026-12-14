@@ -1,5 +1,7 @@
 import { supabasePublishableKey, supabaseUrl } from './supabase'
-import { shopifyCatalogUrl } from './storefront-assets'
+import { shopifyCatalogUrl, shopifyCountry } from './storefront-assets'
+import { cjTestCatalog } from './cj-test-catalog'
+import { isCjShopifyCountry } from './shopify-checkout'
 import { applyShopifyPrices } from './shopify-catalog'
 
 export type StoreProduct = {
@@ -68,10 +70,21 @@ export async function isActiveDemoPromoter(code: string, signal: AbortSignal) {
 }
 
 async function loadShopifyCatalog(url: string, signal: AbortSignal): Promise<ReadyCatalog> {
+  const prices: Record<string, number | null> = JSON.parse(document.getElementById('solara-shopify-prices')?.textContent || '{}')
+  if (isCjShopifyCountry(shopifyCountry)) {
+    const [visor, cap] = cjTestCatalog.products
+    return applyShopifyPrices({
+      products: [
+        { ...visor, name: 'Visera plegable de ala ancha', description: 'Ala envolvente y diseño plegable para llevar al aire libre.' },
+        { ...cap, name: 'Gorra ligera de verano', description: 'Visera frontal y panel de malla para actividades al aire libre.' },
+      ],
+      combos: [],
+    }, prices)
+  }
+
   const response = await fetch(url, { signal })
   if (!response.ok) throw new Error(`Shopify catalog request failed (${response.status})`)
   const catalog: ReadyCatalog = await response.json()
-  const prices: Record<string, number | null> = JSON.parse(document.getElementById('solara-shopify-prices')?.textContent || '{}')
   return applyShopifyPrices(catalog, prices)
 }
 

@@ -51,6 +51,24 @@ Mercados CJ ampliados por región con las tarifas existentes. Controles con dos 
 | Jalisco | Guadalajara 44100 | 10,16 | 73,76 |
 
 Se cotizaron las 14 combinaciones por destino con CJ. Los controles de checkout cubren una dirección por región, sin ejecutar el pago.
+
+## Carrito sincronizado
+
+El cliente web usa el carrito de Shopify del navegador. Al cargar lee las variantes de Shopify, antes de modificar comprueba que las cantidades coincidan y antes de ir a /checkout vuelve a leerlas. Una línea desconocida o un cambio en otra pestaña detienen la operación. Al cambiar de catálogo desde el selector de país se guarda una copia local de las cantidades del catálogo anterior. Las cuatro regiones internacionales comparten los productos CJ. En el primer acceso prevalece Shopify sobre el carrito local de versiones anteriores.
+
+Ejecutar `npm test` en apps/storefront. Para la revisión manual, usar una sesión nueva por mercado, agregar las dos referencias, recargar, comprobar cantidades y después quitar ambas. No confirmar el pago. El 16 de diciembre la API del carrito devolvió estos resultados en USD.
+
+| Mercado | Referencias | Códigos con tarifa | Subtotal | Envío | Suma |
+| --- | --- | --- | ---: | ---: | ---: |
+| Ecuador | Un combo de cada tipo | 170401, 090101, 010101, 200350 | 66,70 | 7,66 | 74,36 |
+| EE. UU. | Dos viseras y dos gorras | 10001, 33101 | 63,60 | 11,96 | 75,56 |
+| Canadá | Dos viseras y dos gorras | M5V 3L9, V6B 1A1 | 63,60 | 8,72 | 72,32 |
+| España | Dos viseras y dos gorras | 28001, 08001 | 63,60 | 8,17 | 71,77 |
+| México | Dos viseras y dos gorras | 06000, 44100 | 63,60 | 10,16 | 73,76 |
+
+El código 200101 quedó sin tarifa. La suma solo incluye subtotal y envío. Repetir en el checkout antes de una campaña si cambian los precios o destinos.
+
+TikTok Ecuador tiene conjuntos de dos artículos individuales. Shopify rechazó publicar los productos paquete en ese canal. No anunciar el precio del conjunto como si el descuento se aplicara al elegir dos artículos separados. El precio de combo exige elegir el paquete en SOLARA.
 4. Tras cambiar precios o perfiles, revisa que los intervalos activos recorran todos los centavos del subtotal una sola vez. Conserva las tarifas específicas como intervalos de un solo importe y actualiza la referencia con cotizaciones de Dropi por proveedor.
 
 [Combinación de tarifas en Shopify](https://help.shopify.com/en/manual/fulfillment/setup/shipping-profiles/combined-shipping-rates)

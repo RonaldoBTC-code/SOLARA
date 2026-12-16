@@ -36,6 +36,15 @@ export const cjShopifyVariants = {
 const cjShopifyCountries = new Set(['US', 'CA', 'ES', 'MX'])
 export const isCjShopifyCountry = (country: string) => cjShopifyCountries.has(country)
 
+export function cartVariants(country: string): Record<string, string> {
+  if (isCjShopifyCountry(country)) return { ...cjShopifyVariants }
+  if (country !== 'EC') return {}
+  return Object.fromEntries([
+    ...Object.entries(dropiVariants).map(([key, variant]) => [key, variant.id]),
+    ...Object.entries(dropiBundles).flatMap(([key, bundle]) => bundle.variantId ? [[key, bundle.variantId]] : []),
+  ])
+}
+
 type CheckoutLine = {
   item: { id: string; name: string; priceCents: number; products: readonly { dropi_id: number }[] }
   quantity: number

@@ -10,6 +10,7 @@ import { CourierComparison } from './CourierComparison'
 import { DemoTrade } from './DemoTrade'
 import type { CatalogState, StoreOffer, StoreProduct } from './lib/catalog'
 import { retainAvailableCartItems } from './lib/shopify-catalog'
+import { equalBasket, reconcile, rememberSwitch, restoreMarket } from './lib/native-cart'
 import { catalogCategories, productCategory, type CatalogCategory } from './lib/catalog-categories'
 import { providerNames, type ShipmentLine } from './lib/demo-commerce'
 import { isCjTestMode, isTestMode } from './lib/store-catalog'
@@ -56,10 +57,13 @@ function BackupOffers({ offers }: { offers: StoreOffer[] }) {
   ))
 }
 
-function ShippingCountry({ returnTo }: { returnTo: string }) {
+function ShippingCountry({ returnTo, busy }: { returnTo: string; busy: boolean }) {
   if (shopifyCountries.length < 2) return null
 
-  return <form action="/localization" method="post" className="catalog-countries">
+  return <form action="/localization" method="post" className="catalog-countries" onSubmit={e => {
+    try { rememberSwitch(shopifyCountry, String(new FormData(e.currentTarget).get('country_code'))) }
+    catch { e.preventDefault(); window.alert('Permite guardar el carrito en este navegador antes de cambiar de país.') }
+  }}>
     <input type="hidden" name="form_type" value="localization" />
     <input type="hidden" name="utf8" value="✓" />
     <input type="hidden" name="_method" value="put" />
@@ -69,7 +73,7 @@ function ShippingCountry({ returnTo }: { returnTo: string }) {
         {shopifyCountries.map(({ code, name }) => <option key={code} value={code}>{name}</option>)}
       </select>
     </label>
-    <button type="submit" className="button button-outline button-small" data-sound="nav">Cambiar país</button>
+    <button type="submit" disabled={busy} className="button button-outline button-small" data-sound="nav">Cambiar país</button>
     {cjShopifyMarket && <p>Entregamos en {cjDeliveryAreas[shopifyCountry]}. Hasta {maxCjCheckoutQuantity} accesorios por envío.</p>}
     {shopifyCountry === 'EC' && <p>En Galápagos entregamos solo en Puerto Ayora, códigos 200102 y 200350.</p>}
   </form>
@@ -98,7 +102,10 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
   panelDecoration: ReactNode
   cartPreviewTarget: HTMLDivElement | null
 }) {
-  const [cart, setCart] = useState(readCart)
+  const [cart, setCart] = useState<Record<string, number>>(() => isShopifyStorefront ? {} : readCart())
+  const [sync, setSync] = useState<'ready' | 'loading' | 'error' | 'changed'>(isShopifyStorefront ? 'loading' : 'ready')
+  const busy = useRef(false)
+  const [revision, refresh] = useState(0)
   const [productSearch, setProductSearch] = useState('')
   const [category, setCategory] = useState<CatalogCategory | ''>('')
   const [productLimit, setProductLimit] = useState(productsPerPage)
@@ -117,7 +124,7 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
 
   useEffect(() => {
     try {
-      if (isShopifyStorefront && catalog.status !== 'ready') return
+      if (isShopifyStorefront && (catalog.status !== 'ready' || sync !== 'ready')) return
       const savedCart = isShopifyStorefront && catalog.status === 'ready'
         ? retainAvailableCartItems(cart, catalog)
         : cart
@@ -125,15 +132,42 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
     } catch {
       // The cart still works for the current visit if the browser blocks storage.
     }
-  }, [cart, catalog])
+  }, [cart, catalog, sync])
 
   useEffect(() => {
-    const restoreCart = (event: PageTransitionEvent) => {
-      if (event.persisted) setCart(readCart())
+    let active = true
+    async function reload() {
+      if (!isShopifyStorefront || busy.current || catalog.status !== 'ready') return
+      busy.current = true
+      setSync('loading')
+      try {
+        const next = await restoreMarket(shopifyCountry, () => retainAvailableCartItems(readCart(), catalog))
+        if (!active) return
+        if (!equalBasket(next, retainAvailableCartItems(next, catalog))) throw Error('market')
+        setCart(next)
+        setSync('ready')
+      } catch {
+        if (active) setSync('error')
+      } finally {
+        if (active) busy.current = false
+      }
     }
+    function restoreCart(event: PageTransitionEvent) {
+      if (!event.persisted) return
+      if (isShopifyStorefront) void reload()
+      else setCart(readCart())
+    }
+    function onVisible() { if (!document.hidden) void reload() }
+    void reload()
     window.addEventListener('pageshow', restoreCart)
-    return () => window.removeEventListener('pageshow', restoreCart)
-  }, [])
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      active = false
+      busy.current = false
+      window.removeEventListener('pageshow', restoreCart)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
+  }, [catalog, revision])
 
   const products = catalog.status === 'ready' ? catalog.products : noProducts
   useEffect(() => {
@@ -223,7 +257,21 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
       (!cjShopifyMarket || Object.values(quantities).reduce((sum, quantity) => sum + quantity, 0) < maxCjCheckoutQuantity)
   }
 
-  function changeQuantity(id: string | number, change: number) {
+  async function changeQuantity(id: string | number, change: number) {
+    if (isShopifyStorefront) {
+      if (busy.current || sync !== 'ready' || (change > 0 && !canAdd(id))) return
+      const next = { ...cart, [id]: (cart[id] ?? 0) + change }
+      if (next[id] <= 0) delete next[id]
+      busy.current = true
+      setSync('loading')
+      try {
+        setCart(await reconcile(shopifyCountry, cart, next))
+        setSync('ready')
+      } catch {
+        setSync('changed')
+      } finally { busy.current = false }
+      return
+    }
     setCart((current) => {
       if (change > 0 && !canAdd(id, current)) return current
       const quantity = Math.max(0, (current[id] ?? 0) + change)
@@ -234,12 +282,18 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
     })
   }
 
+  const cartStatus = sync === 'ready' ? null : sync === 'loading'
+    ? <p role="status">Sincronizando carrito…</p>
+    : <div role="alert"><p>{sync === 'changed' ? 'El carrito o el stock cambió. Actualiza antes de continuar.' : 'No se pudo verificar el carrito de Shopify.'}</p>
+      <button type="button" className="button button-outline" onClick={() => refresh(n => n + 1)}>Actualizar carrito</button>
+      <a className="button button-outline" href="/cart">Revisar en Shopify</a></div>
   return <>
     {!isCartPage && <>
     <section className="products-section page-width" id="productos" aria-labelledby="products-title">
       <div className="eyebrow">{isCjTestMode ? 'CJdropshipping · Catálogo de pruebas' : isShopifyStorefront ? 'Protección solar · SOLARA' : 'Protección solar · Demo de hackatón'}</div>
       <h2 id="products-title" data-reveal>Catálogo.</h2>
-      {isShopifyStorefront && <ShippingCountry returnTo="/#productos" />}
+      {isShopifyStorefront && <ShippingCountry returnTo="/#productos" busy={sync === 'loading'} />}
+      {cartStatus}
       {showDemoExtras && <p><a className="store-cart-link" data-sound="nav" href="#tiendas">Ver accesorios de SHEIN y Temu</a> <a className="store-cart-link" data-sound="nav" href="#protectores-coreanos">Ver protectores solares coreanos</a></p>}
       {catalog.status === 'loading' && <p role="status">Cargando catálogo…</p>}
       {catalog.status === 'error' && <div role="status">
@@ -290,7 +344,7 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
                     data-sound="cart-add"
                     aria-label={`Agregar ${product.name} al carrito`}
                     onClick={() => changeQuantity(product.dropi_id, 1)}
-                    disabled={!available(String(product.dropi_id)) || !canAdd(product.dropi_id)}>Agregar al carrito</button>
+                    disabled={sync !== 'ready' || !available(String(product.dropi_id)) || !canAdd(product.dropi_id)}>Agregar al carrito</button>
                 </div>
                 {showDemoExtras && <BackupOffers offers={alternatives(String(product.dropi_id))} />}
               </div>
@@ -310,7 +364,7 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
                     data-sound="cart-add"
                     aria-label={`Agregar ${combo.name.toLocaleLowerCase('es')} al carrito`}
                     onClick={() => changeQuantity(`combo:${combo.slug}`, 1)}
-                    disabled={!available(`combo:${combo.slug}`) || cart[`combo:${combo.slug}`] === maxPreviewQuantity}>
+                    disabled={sync !== 'ready' || !available(`combo:${combo.slug}`) || !canAdd(`combo:${combo.slug}`)}>
                     Agregar combo
                   </button>
                 </div>
@@ -391,7 +445,8 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
     {isCartPage && <section className="buy-section page-width cart-page" id="comprar" aria-labelledby="cart-title">
       <a className="store-cart-link" href={storeHref("#productos")} data-sound="nav">Volver a productos</a>
       <h2 id="cart-title" data-reveal>Su carrito.</h2>
-      {isShopifyStorefront && <ShippingCountry returnTo="/?vista=carrito#comprar" />}
+      {isShopifyStorefront && <ShippingCountry returnTo="/?vista=carrito#comprar" busy={sync === 'loading'} />}
+      {cartStatus}
       <div className="buy-list instrument-frame" data-reveal>
         <FrameTrim />
         {lines.map(({ item, quantity }) => <article className="store-cart-row" key={item.id}>
@@ -405,9 +460,9 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
             </div>
           </div>
           <div className="store-quantity" role="group" aria-label={`Cantidad de ${item.name}`}>
-            <button type="button" className="button button-outline button-small" data-sound="cart-remove" onClick={() => changeQuantity(item.id, -1)} aria-label="Quitar una unidad">−</button>
+            <button type="button" className="button button-outline button-small" data-sound="cart-remove" onClick={() => changeQuantity(item.id, -1)} disabled={sync !== 'ready'} aria-label="Quitar una unidad">−</button>
             <strong aria-label={`${quantity} ${quantity === 1 ? 'unidad' : 'unidades'}`}>{quantity}</strong>
-            <button type="button" className="button button-outline button-small" data-sound="cart-add" onClick={() => changeQuantity(item.id, 1)} disabled={!canAdd(item.id)} aria-label="Agregar una unidad">+</button>
+            <button type="button" className="button button-outline button-small" data-sound="cart-add" onClick={() => changeQuantity(item.id, 1)} disabled={sync !== 'ready' || !canAdd(item.id)} aria-label="Agregar una unidad">+</button>
           </div>
         </article>)}
         <div className="shipping" role="status">
@@ -419,13 +474,25 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
       </div>
       <p className="commerce-note">{isCjTestMode
         ? 'Los precios de los productos son costos de referencia de CJ en USD.'
-        : 'El carrito se guarda en este navegador.'}</p>
-      {shopifyCheckout?.hasLinkedProducts && <section className="trade-box instrument-frame" data-reveal="lower" aria-labelledby="shopify-checkout-title">
+        : isShopifyStorefront ? 'Shopify verifica las cantidades antes del pago.' : 'El carrito se guarda en este navegador.'}</p>
+      {sync === 'ready' && shopifyCheckout?.hasLinkedProducts && <section className="trade-box instrument-frame" data-reveal="lower" aria-labelledby="shopify-checkout-title">
         <FrameTrim />
         <h3 id="shopify-checkout-title">Checkout de Shopify</h3>
         {shopifyCheckout.href ? <>
           <p>Shopify confirma el total y el envío de los productos vinculados.</p>
-          <a className="button button-dark button-small" href={shopifyCheckout.href} data-sound="nav">Continuar a Shopify</a>
+          <a className="button button-dark button-small" href={isShopifyStorefront ? '/checkout' : shopifyCheckout.href} data-sound="nav"
+            onClick={async e => {
+              if (!isShopifyStorefront) return
+              e.preventDefault()
+              if (busy.current) return
+              busy.current = true
+              setSync('loading')
+              try {
+                if (!equalBasket(await reconcile(shopifyCountry), cart)) throw Error('changed')
+                window.location.assign('/checkout')
+              } catch { setSync('changed') }
+              finally { busy.current = false }
+            }}>Continuar al pago</a>
         </> : <div role="status">
           {shopifyCheckout.pending.length > 0 && <p>Para continuar con el pago, retire del carrito los productos que aún no están a la venta: {shopifyCheckout.pending.join(', ')}.</p>}
           {shopifyCheckout.quantityLimits.length > 0 && <p>Puede comprar hasta {cjShopifyMarket ? `${maxCjCheckoutQuantity} accesorios en total por envío` : `${maxCheckoutQuantity} unidades de cada producto, contando las que incluye cada combo`}: {shopifyCheckout.quantityLimits.join(', ')}.</p>}

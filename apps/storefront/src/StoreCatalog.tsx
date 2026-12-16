@@ -24,10 +24,10 @@ const maxPreviewQuantity = cjShopifyMarket ? maxCjCheckoutQuantity : maxCheckout
 const productQuantityLimit = (id: string | number) =>
   cjShopifyMarket ? Math.min(shopifyStock[id] ?? 0, maxPreviewQuantity) : maxPreviewQuantity
 const cjDeliveryAreas: Record<string, string> = {
-  US: 'estado de Nueva York',
-  CA: 'Ontario',
-  ES: 'Comunidad de Madrid',
-  MX: 'Ciudad de México',
+  US: 'Nueva York y Florida',
+  CA: 'Ontario y Columbia Británica',
+  ES: 'Comunidad de Madrid y provincia de Barcelona',
+  MX: 'Ciudad de México y Jalisco',
 }
 // En Ecuador el precio al consumidor debe mostrarse con impuestos; Shopify cobra el mismo valor.
 const priceNote = 'Precio final en USD, IVA incluido'
@@ -70,7 +70,8 @@ function ShippingCountry({ returnTo }: { returnTo: string }) {
       </select>
     </label>
     <button type="submit" className="button button-outline button-small" data-sound="nav">Cambiar país</button>
-    {cjShopifyMarket && <p>Zona de entrega: {cjDeliveryAreas[shopifyCountry]}. Hasta {maxCjCheckoutQuantity} accesorios por envío.</p>}
+    {cjShopifyMarket && <p>Entregamos en {cjDeliveryAreas[shopifyCountry]}. Hasta {maxCjCheckoutQuantity} accesorios por envío.</p>}
+    {shopifyCountry === 'EC' && <p>En Galápagos entregamos solo en Puerto Ayora, códigos 200102 y 200350.</p>}
   </form>
 }
 

@@ -1,6 +1,6 @@
 # SOLARA
 
-Demo ecuatoriana de protección solar con estética retro de radiómetro. Consulta el índice UV de tu ubicación o busca una ciudad y explora el catálogo.
+Tienda ecuatoriana de protección solar con un radiómetro de estilo retro. Consulta el índice UV de tu ubicación o busca una ciudad y explora el catálogo.
 
 [Abrir SOLARA en Shopify](https://solaraec.myshopify.com/) · [Envíos y validación del checkout](docs/SHOPIFY-ENVIOS.md)
 
@@ -10,16 +10,29 @@ Demo ecuatoriana de protección solar con estética retro de radiómetro. Consul
 
 ![Portada de SOLARA con el medidor UV, la foto de Quito y la previsión por hora](docs/capturas/portada.jpg)
 
-## Cómo funciona
+## Cómo funciona la tienda
 
-| Función | Estado |
-| --- | --- |
-| **Índice UV** | Current UV Index aporta la lectura y el pronóstico. Puedes usar tu ubicación, buscar una ciudad o elegir una de las 24 provincias de Ecuador. Los botones **01–03** cambian la portada. |
-| **Catálogo y carrito** | Supabase sirve las fichas, los precios y los combos. El navegador guarda las cantidades y calcula un subtotal referencial. |
-| **Suscripciones UV** | El registro de correos está desactivado en la demo. |
-| **Pagos y pedidos** | La demo simula USD y USDC en Solana. El pedido se registra en el navegador. |
+1. Consulta el índice UV de tu ubicación o busca una ciudad. El pronóstico y las recomendaciones cambian según el lugar.
+2. Elige el país de entrega. Ecuador usa el catálogo de Dropi. Estados Unidos, Canadá, España y México usan el catálogo de CJ. La cobertura depende de la zona.
+3. Agrega artículos o combos. Al cambiar de mercado, SOLARA separa el carrito ecuatoriano del internacional y contrasta las cantidades con Shopify antes del pago.
+4. Confirma el destino en Shopify para consultar el envío y el total. Las tarifas documentadas son referencias de pruebas anteriores.
 
-## Demo comercial
+## Comprobar cambios localmente
+
+Desde `apps/storefront`, con Node.js 24 y npm, ejecuta estos comandos para validar el código y generar el paquete del tema.
+
+```sh
+npm ci
+npm run lint
+npm test
+npm run build:shopify
+```
+
+La compilación es local. Publicar el tema en Shopify es un paso independiente.
+
+## Demo histórica y pruebas
+
+La simulación de pagos, los promotores de prueba y las ofertas externas de esta sección pertenecen al entorno de demostración.
 
 Abre la [demo con el promotor de prueba](https://solara-ecuador-demo.vercel.app/?ref=solara-demo). Agrega el combo de mangas y sombrero para ver su envío a Guayaquil o Cuenca. El selector de escenarios permite probar falta de stock, ausencia de tarifa y despacho separado. La confirmación del pedido, la entrega y el cobro se simulan en el navegador.
 

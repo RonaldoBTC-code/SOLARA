@@ -28,6 +28,23 @@ const fixedEcuadorRates: Readonly<Record<string, { priceCents: number; shippingC
   'combo:gafas-sombrilla': { priceCents: 3380, shippingCents: 512 },
 }
 
+export const cjShopifyVariants = {
+  '1500000631': '71320391844028',
+  '1500000632': '71320391876796',
+} as const
+
+const cjShopifyCountries = new Set(['US', 'CA', 'ES', 'MX'])
+export const isCjShopifyCountry = (country: string) => cjShopifyCountries.has(country)
+
+export function cartVariants(country: string): Record<string, string> {
+  if (isCjShopifyCountry(country)) return { ...cjShopifyVariants }
+  if (country !== 'EC') return {}
+  return Object.fromEntries([
+    ...Object.entries(dropiVariants).map(([key, variant]) => [key, variant.id]),
+    ...Object.entries(dropiBundles).flatMap(([key, bundle]) => bundle.variantId ? [[key, bundle.variantId]] : []),
+  ])
+}
+
 type CheckoutLine = {
   item: { id: string; name: string; priceCents: number; products: readonly { dropi_id: number }[] }
   quantity: number
@@ -35,15 +52,32 @@ type CheckoutLine = {
 
 // Tope por variante, igual al del carrito. Shopify valida el stock real al pagar.
 export const maxCheckoutQuantity = 10
+export const maxCjCheckoutQuantity = 4
 
-export function getShopifyCheckout(lines: readonly CheckoutLine[], origin = globalThis.location?.origin) {
+export function getShopifyCheckout(
+  lines: readonly CheckoutLine[],
+  origin = globalThis.location?.origin,
+  country = '',
+) {
   if (!lines.length) return null
 
   const quantities = new Map<string, number>()
   const pending: string[] = []
   const quantityLimits: string[] = []
   const shippingProfiles = new Set<string>()
+  const cjMarket = isCjShopifyCountry(country)
   for (const { item, quantity } of lines) {
+    if (cjMarket) {
+      const variant = cjShopifyVariants[item.id as keyof typeof cjShopifyVariants]
+      if (!variant) pending.push(item.name)
+      else if (!Number.isSafeInteger(quantity) || quantity < 1 || quantities.has(variant)) quantityLimits.push(item.name)
+      else {
+        quantities.set(variant, quantity)
+        shippingProfiles.add('cj')
+      }
+      continue
+    }
+
     const bundle = Object.hasOwn(dropiBundles, item.id) ? dropiBundles[item.id] : undefined
     if (bundle && ((!bundle.variantId && item.priceCents !== bundle.priceCents) ||
       item.products.length !== bundle.productIds.length ||
@@ -73,13 +107,21 @@ export function getShopifyCheckout(lines: readonly CheckoutLine[], origin = glob
     }
   }
 
+  if (cjMarket && [...quantities.values()].reduce((total, quantity) => total + quantity, 0) > maxCjCheckoutQuantity) {
+    quantityLimits.push(...lines.map(({ item }) => item.name))
+  }
+
   // Shopify suma la tarifa de cada perfil de envío, así que un carrito puede mezclar productos.
   const shopifyStore = origin === brandedShopifyStore ? brandedShopifyStore : originalShopifyStore
   const canCheckOut = !pending.length && !quantityLimits.length && quantities.size > 0
   const [line] = lines
-  const rate = canCheckOut && lines.length === 1 && line.quantity === 1 ? fixedEcuadorRates[line.item.id] : undefined
+  const rate = !cjMarket && canCheckOut && lines.length === 1 && line.quantity === 1 ? fixedEcuadorRates[line.item.id] : undefined
+  const items = [...quantities].map(([id, count]) => `${id}:${count}`).join(',')
+  const href = cjMarket
+    ? `${brandedShopifyStore}/buy/${items}?context%2Faddress_country=${country}`
+    : `${shopifyStore}/cart/${items}`
   return {
-    href: canCheckOut ? `${shopifyStore}/cart/${[...quantities].map(([id, count]) => `${id}:${count}`).join(',')}` : null,
+    href: canCheckOut ? href : null,
     shippingCents: rate?.priceCents === line.item.priceCents ? rate?.shippingCents : undefined,
     pending,
     quantityLimits: [...new Set(quantityLimits)],

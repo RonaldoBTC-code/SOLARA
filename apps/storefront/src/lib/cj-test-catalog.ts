@@ -3,7 +3,7 @@ import type { CheckoutCartLine } from './dropi-test-shipping'
 
 const visor: StoreProduct = {
   dropi_id: 1_500_000_631,
-  name: 'Visera plegable de ala ancha CJ',
+  name: 'Sombrero plegable de ala ancha CJ',
   spf: null,
   package_size: 'Variante A/M · 56–58 cm',
   description: 'Sombrero plegable con ala alrededor de la copa. SKU CJMZ159635801AZ.',

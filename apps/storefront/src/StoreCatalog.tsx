@@ -10,7 +10,7 @@ import { CourierComparison } from './CourierComparison'
 import { DemoTrade } from './DemoTrade'
 import type { CatalogState, StoreOffer, StoreProduct } from './lib/catalog'
 import { retainAvailableCartItems } from './lib/shopify-catalog'
-import { equalBasket, reconcile, rememberSwitch, restoreMarket } from './lib/native-cart'
+import { checkoutForMarket, equalBasket, reconcile, rememberSwitch, restoreMarket } from './lib/native-cart'
 import { catalogCategories, productCategory, type CatalogCategory } from './lib/catalog-categories'
 import { providerNames, type ShipmentLine } from './lib/demo-commerce'
 import { isCjTestMode, isTestMode } from './lib/store-catalog'
@@ -480,16 +480,17 @@ export function StoreCatalog({ catalog, retryCatalog, onCountChange, panelDecora
         <h3 id="shopify-checkout-title">Checkout de Shopify</h3>
         {shopifyCheckout.href ? <>
           <p>Shopify confirma el total y el envío de los productos vinculados.</p>
-          <a className="button button-dark button-small" href={isShopifyStorefront ? '/checkout' : shopifyCheckout.href} data-sound="nav"
+          <a className="button button-dark button-small" href={isShopifyStorefront ? checkoutForMarket(shopifyCountry, shopifyCheckout.href) : shopifyCheckout.href} data-sound="nav"
             onClick={async e => {
               if (!isShopifyStorefront) return
               e.preventDefault()
+              const destination = e.currentTarget.href
               if (busy.current) return
               busy.current = true
               setSync('loading')
               try {
                 if (!equalBasket(await reconcile(shopifyCountry), cart)) throw Error('changed')
-                window.location.assign('/checkout')
+                window.location.assign(destination)
               } catch { setSync('changed') }
               finally { busy.current = false }
             }}>Continuar al pago</a>

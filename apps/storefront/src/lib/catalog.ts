@@ -75,7 +75,7 @@ async function loadShopifyCatalog(url: string, signal: AbortSignal): Promise<Rea
     const [visor, cap] = cjTestCatalog.products
     return applyShopifyPrices({
       products: [
-        { ...visor, name: 'Visera plegable de ala ancha', description: 'Ala envolvente y diseño plegable para llevar al aire libre.' },
+        { ...visor, name: 'Sombrero plegable de ala ancha', description: 'Ala envolvente y diseño plegable para llevar al aire libre.' },
         { ...cap, name: 'Gorra ligera de verano', description: 'Visera frontal y panel de malla para actividades al aire libre.' },
       ],
       combos: [],
